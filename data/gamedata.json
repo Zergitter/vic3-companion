@@ -2229,6 +2229,15 @@
     "urbanization"
    ]
   },
+  "ABS": {
+   "color": [
+    199,
+    102,
+    22
+   ],
+   "de": "Absaroka",
+   "en": "Absaroka"
+  },
   "ABU": {
    "color": [
     113,
@@ -2291,6 +2300,51 @@
     "urbanization"
    ]
   },
+  "ACH": {
+   "color": [
+    166,
+    225,
+    217
+   ],
+   "de": "Acholi",
+   "en": "Acholi"
+  },
+  "ADG": {
+   "color": [
+    215,
+    132,
+    165
+   ],
+   "de": "Kel Adagh",
+   "en": "Kel Adagh"
+  },
+  "ADR": {
+   "color": [
+    13,
+    164,
+    56
+   ],
+   "de": "Adrar",
+   "en": "Adrar"
+  },
+  "AFG": {
+   "color": [
+    92,
+    148,
+    152
+   ],
+   "de": "Afghanistan",
+   "en": "Afghanistan"
+  },
+  "AFS": {
+   "color": [
+    130,
+    23,
+    47
+   ],
+   "de": "Freistaat",
+   "en": "Free State"
+  },
   "AGC": {
    "color": [
     255,
@@ -2311,6 +2365,51 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "AGJ": {
+   "color": [
+    111,
+    56,
+    200
+   ],
+   "de": "Angola Janga",
+   "en": "Angola Janga"
+  },
+  "AHG": {
+   "color": [
+    138,
+    168,
+    70
+   ],
+   "de": "Kel Ahaggar",
+   "en": "Kel Ahaggar"
+  },
+  "AHU": {
+   "color": [
+    187,
+    126,
+    224
+   ],
+   "de": "Anhui",
+   "en": "Anhui"
+  },
+  "AIN": {
+   "color": [
+    201,
+    197,
+    124
+   ],
+   "de": "Ainu Mosir",
+   "en": "Ainu Mosir"
+  },
+  "AIR": {
+   "color": [
+    30,
+    31,
+    162
+   ],
+   "de": "Kel Air",
+   "en": "Kel Air"
   },
   "AIT": {
    "color": [
@@ -2342,6 +2441,60 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "AJJ": {
+   "color": [
+    255,
+    105,
+    180
+   ],
+   "de": "Kel Ajjer",
+   "en": "Kel Ajjer"
+  },
+  "AJR": {
+   "color": [
+    124,
+    128,
+    93
+   ],
+   "de": "Ajuran",
+   "en": "Ajuran"
+  },
+  "ALA": {
+   "color": [
+    0,
+    140,
+    230
+   ],
+   "de": "Alba",
+   "en": "Alba"
+  },
+  "ALB": {
+   "color": [
+    181,
+    72,
+    106
+   ],
+   "de": "Albanien",
+   "en": "Albania"
+  },
+  "ALD": {
+   "color": [
+    220,
+    202,
+    96
+   ],
+   "de": "Algerien",
+   "en": "Algeria"
+  },
+  "ALI": {
+   "color": [
+    74,
+    121,
+    198
+   ],
+   "de": "Altai",
+   "en": "Altai"
   },
   "ALK": {
    "color": [
@@ -2386,6 +2539,15 @@
     "urbanization"
    ]
   },
+  "ALT": {
+   "color": [
+    115,
+    251,
+    194
+   ],
+   "de": "Los Altos",
+   "en": "Los Altos"
+  },
   "ALW": {
    "color": [
     65,
@@ -2416,6 +2578,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "AMZ": {
+   "color": [
+    42,
+    102,
+    64
+   ],
+   "de": "Amazonien",
+   "en": "Amazonia"
   },
   "ANH": {
    "color": [
@@ -2484,6 +2655,51 @@
     "standing_army",
     "urbanization"
    ]
+  },
+  "ANL": {
+   "color": [
+    240,
+    230,
+    155
+   ],
+   "de": "Andalusien",
+   "en": "Andalusia"
+  },
+  "ANU": {
+   "color": [
+    128,
+    98,
+    89
+   ],
+   "de": "Anuak",
+   "en": "Anuak"
+  },
+  "AOT": {
+   "color": [
+    47,
+    140,
+    191
+   ],
+   "de": "Aotearoa",
+   "en": "Aotearoa"
+  },
+  "APC": {
+   "color": [
+    198,
+    158,
+    109
+   ],
+   "de": "Apache",
+   "en": "Apache"
+  },
+  "ARA": {
+   "color": [
+    66,
+    111,
+    19
+   ],
+   "de": "Arabien",
+   "en": "Arabia"
   },
   "ARB": {
    "color": [
@@ -2559,6 +2775,60 @@
     "urbanization"
    ]
   },
+  "ARH": {
+   "color": [
+    232,
+    48,
+    233
+   ],
+   "de": "Arnhem",
+   "en": "Arnhem"
+  },
+  "ARK": {
+   "color": [
+    212,
+    211,
+    151
+   ],
+   "de": "Arakan",
+   "en": "Arakan"
+  },
+  "ARM": {
+   "color": [
+    128,
+    63,
+    128
+   ],
+   "de": "Armenien",
+   "en": "Armenia"
+  },
+  "ARN": {
+   "color": [
+    166,
+    68,
+    72
+   ],
+   "de": "Aragon",
+   "en": "Aragon"
+  },
+  "ARP": {
+   "color": [
+    223,
+    204,
+    125
+   ],
+   "de": "Arapaho",
+   "en": "Arapaho"
+  },
+  "ARR": {
+   "color": [
+    182,
+    165,
+    254
+   ],
+   "de": "Arrernte",
+   "en": "Arrernte"
+  },
   "ARS": {
    "color": [
     255,
@@ -2579,6 +2849,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "ASA": {
+   "color": [
+    212,
+    100,
+    141
+   ],
+   "de": "Neu-Afrika",
+   "en": "New Africa"
   },
   "ASH": {
    "color": [
@@ -2625,6 +2904,69 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "ASS": {
+   "color": [
+    111,
+    56,
+    200
+   ],
+   "de": "Assyrien",
+   "en": "Assyria"
+  },
+  "AST": {
+   "color": [
+    77,
+    139,
+    106
+   ],
+   "de": "Australien",
+   "en": "Australia"
+  },
+  "ASU": {
+   "color": [
+    104,
+    173,
+    230
+   ],
+   "de": "Asturien",
+   "en": "Asturias"
+  },
+  "ATB": {
+   "color": [
+    88,
+    105,
+    137
+   ],
+   "de": "Athabasca",
+   "en": "Athabaska"
+  },
+  "ATL": {
+   "color": [
+    115,
+    236,
+    250
+   ],
+   "de": "Antillen-Konföderation",
+   "en": "Antillean Confederation"
+  },
+  "ATR": {
+   "color": [
+    83,
+    123,
+    40
+   ],
+   "de": "Kel Ataram",
+   "en": "Kel Ataram"
+  },
+  "AUL": {
+   "color": [
+    196,
+    227,
+    240
+   ],
+   "de": "Aulihan",
+   "en": "Aulihan"
   },
   "AUS": {
    "color": [
@@ -2734,6 +3076,33 @@
     "urbanization"
    ]
   },
+  "AYI": {
+   "color": [
+    131,
+    210,
+    34
+   ],
+   "de": "Aini",
+   "en": "Anyi"
+  },
+  "AYM": {
+   "color": [
+    173,
+    211,
+    239
+   ],
+   "de": "Aymara",
+   "en": "Aymara"
+  },
+  "AZB": {
+   "color": [
+    172,
+    56,
+    32
+   ],
+   "de": "Aserbaidschan",
+   "en": "Azerbaijan"
+  },
   "BAD": {
    "color": [
     118,
@@ -2818,6 +3187,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "BAH": {
+   "color": [
+    0,
+    119,
+    140
+   ],
+   "de": "Bahamas",
+   "en": "Bahamas"
   },
   "BAL": {
    "color": [
@@ -2991,6 +3369,15 @@
     "urbanization"
    ]
   },
+  "BEI": {
+   "color": [
+    252,
+    185,
+    61
+   ],
+   "de": "Beiyang",
+   "en": "Beiyang"
+  },
   "BEL": {
    "color": [
     235,
@@ -3120,6 +3507,15 @@
     "urbanization"
    ]
   },
+  "BGL": {
+   "color": [
+    36,
+    109,
+    194
+   ],
+   "de": "Bengalen",
+   "en": "Bengal"
+  },
   "BGM": {
    "color": [
     228,
@@ -3140,6 +3536,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "BHI": {
+   "color": [
+    197,
+    206,
+    191
+   ],
+   "de": "Bahia",
+   "en": "Bahia"
   },
   "BHN": {
    "color": [
@@ -3202,6 +3607,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "BHT": {
+   "color": [
+    104,
+    68,
+    124
+   ],
+   "de": "Indien",
+   "en": "India"
   },
   "BHU": {
    "color": [
@@ -3351,6 +3765,15 @@
     "urbanization"
    ]
   },
+  "BIH": {
+   "color": [
+    252,
+    239,
+    60
+   ],
+   "de": "Bihar",
+   "en": "Bihar"
+  },
   "BIK": {
    "color": [
     255,
@@ -3381,6 +3804,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "BJA": {
+   "color": [
+    140,
+    65,
+    135
+   ],
+   "de": "Beja",
+   "en": "Beja"
   },
   "BKH": {
    "color": [
@@ -3413,6 +3845,42 @@
     "urbanization"
    ]
   },
+  "BKR": {
+   "color": [
+    71,
+    219,
+    129
+   ],
+   "de": "Baschkirien",
+   "en": "Bashkiria"
+  },
+  "BLA": {
+   "color": [
+    140,
+    166,
+    75
+   ],
+   "de": "Bilua",
+   "en": "Bilua"
+  },
+  "BLE": {
+   "color": [
+    218,
+    104,
+    44
+   ],
+   "de": "Baule",
+   "en": "Baule"
+  },
+  "BLF": {
+   "color": [
+    49,
+    72,
+    153
+   ],
+   "de": "Niitsitapi",
+   "en": "Niitsitapi"
+  },
   "BLG": {
    "color": [
     140,
@@ -3443,6 +3911,51 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "BLH": {
+   "color": [
+    125,
+    47,
+    47
+   ],
+   "de": "Belutschistan",
+   "en": "Baluchistan"
+  },
+  "BMB": {
+   "color": [
+    192,
+    90,
+    121
+   ],
+   "de": "Bemba",
+   "en": "Bemba"
+  },
+  "BMM": {
+   "color": [
+    197,
+    201,
+    163
+   ],
+   "de": "Bamum",
+   "en": "Bamum"
+  },
+  "BND": {
+   "color": [
+    60,
+    118,
+    54
+   ],
+   "de": "Bundu",
+   "en": "Bundu"
+  },
+  "BNG": {
+   "color": [
+    41,
+    135,
+    135
+   ],
+   "de": "Bangala",
+   "en": "Bangala"
   },
   "BNJ": {
    "color": [
@@ -3475,6 +3988,24 @@
     "urbanization"
    ]
   },
+  "BNN": {
+   "color": [
+    129,
+    56,
+    7
+   ],
+   "de": "Pannakwati",
+   "en": "Pannakwati"
+  },
+  "BNT": {
+   "color": [
+    59,
+    104,
+    94
+   ],
+   "de": "Banat",
+   "en": "Banat"
+  },
   "BNY": {
    "color": [
     174,
@@ -3488,6 +4019,24 @@
     "standing_army",
     "urbanization"
    ]
+  },
+  "BOB": {
+   "color": [
+    211,
+    149,
+    112
+   ],
+   "de": "Bobangi",
+   "en": "Bobangi"
+  },
+  "BOH": {
+   "color": [
+    161,
+    139,
+    40
+   ],
+   "de": "Böhmen",
+   "en": "Bohemia"
   },
   "BOL": {
    "color": [
@@ -3552,6 +4101,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "BOS": {
+   "color": [
+    240,
+    167,
+    130
+   ],
+   "de": "Bosnien-Herzegowina",
+   "en": "Bosnia-Herzegovina"
   },
   "BRA": {
    "color": [
@@ -3697,6 +4255,33 @@
     "urbanization"
    ]
   },
+  "BRI": {
+   "color": [
+    215,
+    195,
+    225
+   ],
+   "de": "Bretagne",
+   "en": "Brittany"
+  },
+  "BRK": {
+   "color": [
+    33,
+    64,
+    120
+   ],
+   "de": "Brakna",
+   "en": "Brakna"
+  },
+  "BRN": {
+   "color": [
+    236,
+    236,
+    104
+   ],
+   "de": "Borana",
+   "en": "Borana"
+  },
   "BRU": {
    "color": [
     41,
@@ -3727,6 +4312,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "BRY": {
+   "color": [
+    50,
+    50,
+    120
+   ],
+   "de": "Burjatien",
+   "en": "Buryatia"
   },
   "BRZ": {
    "color": [
@@ -3771,6 +4365,15 @@
     "urbanization"
    ]
   },
+  "BSS": {
+   "color": [
+    203,
+    48,
+    37
+   ],
+   "de": "Bassa",
+   "en": "Bassa"
+  },
   "BST": {
    "color": [
     137,
@@ -3786,6 +4389,15 @@
     "standing_army",
     "urbanization"
    ]
+  },
+  "BTG": {
+   "color": [
+    200,
+    193,
+    108
+   ],
+   "de": "Batonga",
+   "en": "Batonga"
   },
   "BTN": {
    "color": [
@@ -3863,6 +4475,15 @@
     "urbanization"
    ]
   },
+  "BUL": {
+   "color": [
+    116,
+    107,
+    140
+   ],
+   "de": "Bulgarien",
+   "en": "Bulgaria"
+  },
   "BUN": {
    "color": [
     23,
@@ -3926,6 +4547,33 @@
     "urbanization"
    ]
   },
+  "BYE": {
+   "color": [
+    172,
+    170,
+    170
+   ],
+   "de": "Belarus",
+   "en": "Belarus"
+  },
+  "BYZ": {
+   "color": [
+    147,
+    82,
+    173
+   ],
+   "de": "Byzanz",
+   "en": "Byzantium"
+  },
+  "CAL": {
+   "color": [
+    144,
+    181,
+    106
+   ],
+   "de": "Kalifornien",
+   "en": "California"
+  },
   "CAM": {
    "color": [
     127,
@@ -3957,6 +4605,78 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "CAN": {
+   "color": [
+    113,
+    53,
+    63
+   ],
+   "de": "Kanada",
+   "en": "Canada"
+  },
+  "CAR": {
+   "color": [
+    232,
+    79,
+    142
+   ],
+   "de": "Karnatik",
+   "en": "Carnatic"
+  },
+  "CAS": {
+   "color": [
+    199,
+    179,
+    66
+   ],
+   "de": "Kastilien",
+   "en": "Castile"
+  },
+  "CAT": {
+   "color": [
+    213,
+    132,
+    76
+   ],
+   "de": "Katalonien",
+   "en": "Catalonia"
+  },
+  "CAU": {
+   "color": [
+    200,
+    100,
+    55
+   ],
+   "de": "Transkaukasien",
+   "en": "Transcaucasia"
+  },
+  "CAY": {
+   "color": [
+    189,
+    187,
+    166
+   ],
+   "de": "Cayor",
+   "en": "Cayor"
+  },
+  "CCM": {
+   "color": [
+    156,
+    171,
+    67
+   ],
+   "de": "O’odham-Land",
+   "en": "O’odham Country"
+  },
+  "CEY": {
+   "color": [
+    156,
+    47,
+    47
+   ],
+   "de": "Sri Lanka",
+   "en": "Sri Lanka"
   },
   "CHC": {
    "color": [
@@ -4000,6 +4720,15 @@
     "urbanization"
    ]
   },
+  "CHE": {
+   "color": [
+    105,
+    145,
+    40
+   ],
+   "de": "Tscherokesen",
+   "en": "Cherokee"
+  },
   "CHI": {
    "color": [
     252,
@@ -4034,6 +4763,15 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "CHK": {
+   "color": [
+    99,
+    160,
+    39
+   ],
+   "de": "Chokwe",
+   "en": "Chokwe"
   },
   "CHL": {
    "color": [
@@ -4140,6 +4878,24 @@
     "urbanization"
    ]
   },
+  "CHV": {
+   "color": [
+    249,
+    125,
+    4
+   ],
+   "de": "Tschuwaschien",
+   "en": "Chuvashia"
+  },
+  "CHW": {
+   "color": [
+    116,
+    157,
+    102
+   ],
+   "de": "Chewa",
+   "en": "Chewa"
+  },
   "CIR": {
    "color": [
     75,
@@ -4181,6 +4937,24 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "CKC": {
+   "color": [
+    99,
+    236,
+    240
+   ],
+   "de": "Tschukotka",
+   "en": "Chukotka"
+  },
+  "CLI": {
+   "color": [
+    135,
+    113,
+    196
+   ],
+   "de": "Carolina",
+   "en": "Carolina"
   },
   "CLM": {
    "color": [
@@ -4225,6 +4999,15 @@
     "urbanization"
    ]
   },
+  "CMB": {
+   "color": [
+    140,
+    175,
+    130
+   ],
+   "de": "Chaamba",
+   "en": "Chaamba"
+  },
   "CMI": {
    "color": [
     17,
@@ -4255,6 +5038,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "CNW": {
+   "color": [
+    194,
+    94,
+    63
+   ],
+   "de": "Cornwall",
+   "en": "Cornwall"
   },
   "COB": {
    "color": [
@@ -4341,6 +5133,24 @@
     "urbanization"
    ]
   },
+  "COL": {
+   "color": [
+    198,
+    113,
+    133
+   ],
+   "de": "Columbia",
+   "en": "Columbia"
+  },
+  "COM": {
+   "color": [
+    96,
+    57,
+    19
+   ],
+   "de": "Comanche",
+   "en": "Comanche"
+  },
   "CON": {
    "color": [
     228,
@@ -4403,6 +5213,42 @@
     "urbanization"
    ]
   },
+  "COR": {
+   "color": [
+    68,
+    242,
+    236
+   ],
+   "de": "Korsika",
+   "en": "Corsica"
+  },
+  "COS": {
+   "color": [
+    207,
+    72,
+    60
+   ],
+   "de": "Costa Rica",
+   "en": "Costa Rica"
+  },
+  "CRE": {
+   "color": [
+    165,
+    111,
+    159
+   ],
+   "de": "Kreta",
+   "en": "Crete"
+  },
+  "CRI": {
+   "color": [
+    200,
+    202,
+    85
+   ],
+   "de": "Krim",
+   "en": "Crimea"
+  },
   "CRO": {
    "color": [
     255,
@@ -4457,6 +5303,42 @@
     "urbanization"
    ]
   },
+  "CSA": {
+   "color": [
+    190,
+    186,
+    202
+   ],
+   "de": "Konföderierte Staaten von Amerika",
+   "en": "Confederate States of America"
+  },
+  "CSC": {
+   "color": [
+    105,
+    152,
+    73
+   ],
+   "de": "Kaskadien",
+   "en": "Cascadia"
+  },
+  "CTF": {
+   "color": [
+    220,
+    147,
+    37
+   ],
+   "de": "Rat der Drei Feuer",
+   "en": "Council of Three Fires"
+  },
+  "CTR": {
+   "color": [
+    223,
+    249,
+    104
+   ],
+   "de": "Santa Catarina",
+   "en": "Santa Catarina"
+  },
   "CUB": {
    "color": [
     87,
@@ -4502,6 +5384,42 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "CYP": {
+   "color": [
+    78,
+    75,
+    39
+   ],
+   "de": "Zypern",
+   "en": "Cyprus"
+  },
+  "CYR": {
+   "color": [
+    30,
+    55,
+    80
+   ],
+   "de": "Kyrenaika",
+   "en": "Cyrenaica"
+  },
+  "CZH": {
+   "color": [
+    43,
+    89,
+    202
+   ],
+   "de": "Tschechoslowakien",
+   "en": "Czechoslovakia"
+  },
+  "DAG": {
+   "color": [
+    56,
+    172,
+    32
+   ],
+   "de": "Dagestan",
+   "en": "Dagestan"
   },
   "DAH": {
    "color": [
@@ -4555,6 +5473,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "DAK": {
+   "color": [
+    123,
+    134,
+    74
+   ],
+   "de": "Dar El Kuti",
+   "en": "Dar al Kuti"
   },
   "DEI": {
    "color": [
@@ -4664,6 +5591,15 @@
     "urbanization"
    ]
   },
+  "DES": {
+   "color": [
+    125,
+    92,
+    110
+   ],
+   "de": "Deseret",
+   "en": "Deseret"
+  },
   "DFR": {
    "color": [
     44,
@@ -4684,6 +5620,24 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "DFT": {
+   "color": [
+    167,
+    92,
+    56
+   ],
+   "de": "Dar Fertit",
+   "en": "Dar Fertit"
+  },
+  "DGR": {
+   "color": [
+    235,
+    222,
+    52
+   ],
+   "de": "Degar",
+   "en": "Degar"
   },
   "DHA": {
    "color": [
@@ -4715,6 +5669,123 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "DIN": {
+   "color": [
+    143,
+    55,
+    56
+   ],
+   "de": "Kel Dinnik",
+   "en": "Kel Dinnik"
+  },
+  "DIO": {
+   "color": [
+    123,
+    111,
+    111
+   ],
+   "de": "Diola",
+   "en": "Diola"
+  },
+  "DIR": {
+   "color": [
+    1,
+    65,
+    28
+   ],
+   "de": "Dir",
+   "en": "Dir"
+  },
+  "DKT": {
+   "color": [
+    68,
+    14,
+    98
+   ],
+   "de": "Dakota",
+   "en": "Dakota"
+  },
+  "DLA": {
+   "color": [
+    22,
+    121,
+    17
+   ],
+   "de": "Duala",
+   "en": "Duala"
+  },
+  "DLM": {
+   "color": [
+    43,
+    221,
+    159
+   ],
+   "de": "Delim",
+   "en": "Delim"
+  },
+  "DLY": {
+   "color": [
+    178,
+    121,
+    123
+   ],
+   "de": "Daly",
+   "en": "Daly"
+  },
+  "DNK": {
+   "color": [
+    78,
+    99,
+    75
+   ],
+   "de": "Dinka",
+   "en": "Dinka"
+  },
+  "DOM": {
+   "color": [
+    93,
+    194,
+    122
+   ],
+   "de": "Santo Domingo",
+   "en": "Santo Domingo"
+  },
+  "DON": {
+   "color": [
+    37,
+    168,
+    217
+   ],
+   "de": "Donkosaken-Heer",
+   "en": "Don Cossack Host"
+  },
+  "DRA": {
+   "color": [
+    255,
+    245,
+    238
+   ],
+   "de": "Dravida Nadu",
+   "en": "Dravida Nadu"
+  },
+  "DYB": {
+   "color": [
+    238,
+    39,
+    2
+   ],
+   "de": "Dyribal",
+   "en": "Dyribal"
+  },
+  "DZG": {
+   "color": [
+    78,
+    129,
+    151
+   ],
+   "de": "Danzig",
+   "en": "Danzig"
   },
   "ECU": {
    "color": [
@@ -4759,6 +5830,15 @@
     "urbanization"
    ]
   },
+  "EDE": {
+   "color": [
+    226,
+    194,
+    106
+   ],
+   "de": "Eden",
+   "en": "Eden"
+  },
   "EGY": {
    "color": [
     255,
@@ -4802,6 +5882,78 @@
     "urbanization"
    ]
   },
+  "ELS": {
+   "color": [
+    0,
+    47,
+    94
+   ],
+   "de": "El Salvador",
+   "en": "El Salvador"
+  },
+  "ENG": {
+   "color": [
+    180,
+    99,
+    58
+   ],
+   "de": "England",
+   "en": "England"
+  },
+  "EOT": {
+   "color": [
+    212,
+    11,
+    27
+   ],
+   "de": "Emirat Transjordanien",
+   "en": "Emirate of Transjordan"
+  },
+  "EQT": {
+   "color": [
+    168,
+    193,
+    183
+   ],
+   "de": "Konföderation des Äquators",
+   "en": "Confederation of the Equator"
+  },
+  "EQU": {
+   "color": [
+    236,
+    173,
+    104
+   ],
+   "de": "Äquatoria",
+   "en": "Equatoria"
+  },
+  "EST": {
+   "color": [
+    99,
+    137,
+    153
+   ],
+   "de": "Estland",
+   "en": "Estonia"
+  },
+  "ETH": {
+   "color": [
+    56,
+    120,
+    191
+   ],
+   "de": "Äthiopien",
+   "en": "Ethiopia"
+  },
+  "EWE": {
+   "color": [
+    210,
+    34,
+    131
+   ],
+   "de": "Ewe",
+   "en": "Ewe"
+  },
   "EZO": {
    "color": [
     129,
@@ -4832,6 +5984,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "FER": {
+   "color": [
+    147,
+    25,
+    25
+   ],
+   "de": "Ferner Osten",
+   "en": "Far East"
   },
   "FIN": {
    "color": [
@@ -4886,6 +6047,51 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "FJI": {
+   "color": [
+    159,
+    173,
+    219
+   ],
+   "de": "Fidschi",
+   "en": "Fiji"
+  },
+  "FLA": {
+   "color": [
+    43,
+    141,
+    172
+   ],
+   "de": "Flandern",
+   "en": "Flanders"
+  },
+  "FLR": {
+   "color": [
+    255,
+    198,
+    142
+   ],
+   "de": "Florida",
+   "en": "Florida"
+  },
+  "FND": {
+   "color": [
+    220,
+    220,
+    245
+   ],
+   "de": "Andenföderation",
+   "en": "Federation of the Andes"
+  },
+  "FNG": {
+   "color": [
+    193,
+    170,
+    57
+   ],
+   "de": "Fang",
+   "en": "Fang"
   },
   "FRA": {
    "color": [
@@ -5003,6 +6209,24 @@
     "urbanization"
    ]
   },
+  "FRS": {
+   "color": [
+    218,
+    234,
+    15
+   ],
+   "de": "Formosa",
+   "en": "Formosa"
+  },
+  "FSA": {
+   "color": [
+    106,
+    124,
+    243
+   ],
+   "de": "Freie Staaten von Amerika",
+   "en": "Free States of America"
+  },
   "FTJ": {
    "color": [
     230,
@@ -5075,6 +6299,24 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "GAL": {
+   "color": [
+    13,
+    81,
+    130
+   ],
+   "de": "Galizien-Lodomerien",
+   "en": "Galicia-Lodomeria"
+  },
+  "GAO": {
+   "color": [
+    62,
+    175,
+    151
+   ],
+   "de": "Gao",
+   "en": "Gao"
   },
   "GAR": {
    "color": [
@@ -5171,6 +6413,42 @@
     "urbanization"
    ]
   },
+  "GCO": {
+   "color": [
+    255,
+    244,
+    100
+   ],
+   "de": "Großkolumbien",
+   "en": "Gran Colombia"
+  },
+  "GEO": {
+   "color": [
+    210,
+    45,
+    45
+   ],
+   "de": "Georgien",
+   "en": "Georgia"
+  },
+  "GER": {
+   "color": [
+    147,
+    130,
+    110
+   ],
+   "de": "Deutschland",
+   "en": "Germany"
+  },
+  "GGO": {
+   "color": [
+    244,
+    228,
+    166
+   ],
+   "de": "Gogo",
+   "en": "Gogo"
+  },
   "GJM": {
    "color": [
     191,
@@ -5212,6 +6490,42 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "GLI": {
+   "color": [
+    240,
+    167,
+    130
+   ],
+   "de": "Galizien",
+   "en": "Galicia"
+  },
+  "GML": {
+   "color": [
+    77,
+    204,
+    68
+   ],
+   "de": "Kamilaroi",
+   "en": "Gamilaraay"
+  },
+  "GNG": {
+   "color": [
+    133,
+    56,
+    8
+   ],
+   "de": "Da Cheng",
+   "en": "Da Cheng"
+  },
+  "GNI": {
+   "color": [
+    73,
+    139,
+    166
+   ],
+   "de": "Guarani",
+   "en": "Guarani"
   },
   "GRE": {
    "color": [
@@ -5256,6 +6570,69 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "GRG": {
+   "color": [
+    181,
+    0,
+    39
+   ],
+   "de": "Georgia",
+   "en": "Georgia"
+  },
+  "GRI": {
+   "color": [
+    203,
+    32,
+    83
+   ],
+   "de": "Guarani",
+   "en": "Guarani"
+  },
+  "GRN": {
+   "color": [
+    27,
+    133,
+    44
+   ],
+   "de": "Grönland",
+   "en": "Greenland"
+  },
+  "GRW": {
+   "color": [
+    190,
+    16,
+    32
+   ],
+   "de": "Garawa",
+   "en": "Garawa"
+  },
+  "GUA": {
+   "color": [
+    115,
+    194,
+    251
+   ],
+   "de": "Guatemala",
+   "en": "Guatemala"
+  },
+  "GUI": {
+   "color": [
+    37,
+    102,
+    37
+   ],
+   "de": "Guizhou",
+   "en": "Guizhou"
+  },
+  "GUJ": {
+   "color": [
+    231,
+    224,
+    107
+   ],
+   "de": "Gujarat",
+   "en": "Gujarat"
   },
   "GWA": {
    "color": [
@@ -5774,6 +7151,60 @@
     "urbanization"
    ]
   },
+  "HHE": {
+   "color": [
+    126,
+    84,
+    131
+   ],
+   "de": "Hehe",
+   "en": "Hehe"
+  },
+  "HLA": {
+   "color": [
+    210,
+    184,
+    220
+   ],
+   "de": "Halia",
+   "en": "Halia"
+  },
+  "HMB": {
+   "color": [
+    180,
+    146,
+    150
+   ],
+   "de": "Hemba",
+   "en": "Hemba"
+  },
+  "HNA": {
+   "color": [
+    126,
+    164,
+    224
+   ],
+   "de": "Hunan",
+   "en": "Hunan"
+  },
+  "HND": {
+   "color": [
+    150,
+    77,
+    240
+   ],
+   "de": "Indien",
+   "en": "India"
+  },
+  "HOB": {
+   "color": [
+    255,
+    73,
+    7
+   ],
+   "de": "Hobyo",
+   "en": "Hobyo"
+  },
   "HOH": {
    "color": [
     48,
@@ -5882,6 +7313,42 @@
     "urbanization"
    ]
   },
+  "HON": {
+   "color": [
+    235,
+    240,
+    247
+   ],
+   "de": "Honduras",
+   "en": "Honduras"
+  },
+  "HRE": {
+   "color": [
+    250,
+    250,
+    245
+   ],
+   "de": "Mitteleuropa",
+   "en": "Central Europe"
+  },
+  "HRO": {
+   "color": [
+    221,
+    140,
+    40
+   ],
+   "de": "Herero",
+   "en": "Herero"
+  },
+  "HTH": {
+   "color": [
+    140,
+    210,
+    160
+   ],
+   "de": "Hanthawaddy",
+   "en": "Hathawaddy"
+  },
   "HUN": {
    "color": [
     152,
@@ -5967,6 +7434,51 @@
     "urbanization"
    ]
   },
+  "HZJ": {
+   "color": [
+    236,
+    159,
+    90
+   ],
+   "de": "Hazaradschat",
+   "en": "Hazarajat"
+  },
+  "IBE": {
+   "color": [
+    250,
+    181,
+    0
+   ],
+   "de": "Iberien",
+   "en": "Iberia"
+  },
+  "IBL": {
+   "color": [
+    142,
+    134,
+    187
+   ],
+   "de": "Ibibioland",
+   "en": "Ibibioland"
+  },
+  "IBO": {
+   "color": [
+    119,
+    24,
+    85
+   ],
+   "de": "Igbo",
+   "en": "Igbo"
+  },
+  "ICL": {
+   "color": [
+    62,
+    129,
+    155
+   ],
+   "de": "Island",
+   "en": "Iceland"
+  },
   "IDA": {
    "color": [
     31,
@@ -5997,6 +7509,24 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "IDN": {
+   "color": [
+    0,
+    128,
+    128
+   ],
+   "de": "Indonesien",
+   "en": "Indonesia"
+  },
+  "IDS": {
+   "color": [
+    45,
+    120,
+    45
+   ],
+   "de": "Indusstan",
+   "en": "Indusstan"
   },
   "IND": {
    "color": [
@@ -6114,6 +7644,42 @@
     "urbanization"
    ]
   },
+  "IRC": {
+   "color": [
+    61,
+    158,
+    124
+   ],
+   "de": "Eisenkonföderation",
+   "en": "Iron Confederacy"
+  },
+  "IRE": {
+   "color": [
+    112,
+    150,
+    105
+   ],
+   "de": "Irland",
+   "en": "Ireland"
+  },
+  "IRO": {
+   "color": [
+    87,
+    182,
+    80
+   ],
+   "de": "Haudenosaunee",
+   "en": "Haudenosaunee"
+  },
+  "IRQ": {
+   "color": [
+    122,
+    132,
+    110
+   ],
+   "de": "Irak",
+   "en": "Iraq"
+  },
   "ISQ": {
    "color": [
     224,
@@ -6134,6 +7700,33 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "ISR": {
+   "color": [
+    150,
+    212,
+    214
+   ],
+   "de": "Israel",
+   "en": "Israel"
+  },
+  "ITA": {
+   "color": [
+    125,
+    171,
+    84
+   ],
+   "de": "Italien",
+   "en": "Italy"
+  },
+  "IUS": {
+   "color": [
+    11,
+    115,
+    39
+   ],
+   "de": "Idel-Ural",
+   "en": "Idel-Ural"
   },
   "JAB": {
    "color": [
@@ -6196,6 +7789,24 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "JAM": {
+   "color": [
+    50,
+    84,
+    11
+   ],
+   "de": "Jamaika",
+   "en": "Jamaica"
+  },
+  "JAN": {
+   "color": [
+    17,
+    225,
+    48
+   ],
+   "de": "Jan Mayen",
+   "en": "Jan Mayen"
   },
   "JAP": {
    "color": [
@@ -6264,6 +7875,15 @@
     "urbanization"
    ]
   },
+  "JAV": {
+   "color": [
+    164,
+    217,
+    127
+   ],
+   "de": "Java",
+   "en": "Java"
+  },
   "JEY": {
    "color": [
     237,
@@ -6325,6 +7945,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "JLF": {
+   "color": [
+    215,
+    215,
+    125
+   ],
+   "de": "Jolof",
+   "en": "Jolof"
   },
   "JMB": {
    "color": [
@@ -6418,6 +8047,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "JRR": {
+   "color": [
+    113,
+    111,
+    2
+   ],
+   "de": "Jarrak",
+   "en": "Jarrak"
   },
   "JUN": {
    "color": [
@@ -6652,6 +8290,42 @@
     "urbanization"
    ]
   },
+  "KAZ": {
+   "color": [
+    110,
+    150,
+    190
+   ],
+   "de": "Kasachstan",
+   "en": "Kazakhstan"
+  },
+  "KBA": {
+   "color": [
+    159,
+    60,
+    189
+   ],
+   "de": "Kuba",
+   "en": "Kuba"
+  },
+  "KBD": {
+   "color": [
+    117,
+    36,
+    54
+   ],
+   "de": "Kabadougou",
+   "en": "Kabadougou"
+  },
+  "KBU": {
+   "color": [
+    101,
+    63,
+    41
+   ],
+   "de": "Kaabu",
+   "en": "Kaabu"
+  },
   "KFA": {
    "color": [
     150,
@@ -6704,6 +8378,24 @@
     "urbanization"
    ]
   },
+  "KHM": {
+   "color": [
+    244,
+    237,
+    202
+   ],
+   "de": "Khmu",
+   "en": "Khmu"
+  },
+  "KHN": {
+   "color": [
+    130,
+    186,
+    198
+   ],
+   "de": "Kachin",
+   "en": "Kachin"
+  },
   "KHP": {
    "color": [
     188,
@@ -6735,6 +8427,114 @@
     "urbanization"
    ]
   },
+  "KHR": {
+   "color": [
+    106,
+    145,
+    255
+   ],
+   "de": "Kharan",
+   "en": "Kharan"
+  },
+  "KKI": {
+   "color": [
+    190,
+    190,
+    190
+   ],
+   "de": "Kuki-Land",
+   "en": "Kuki"
+  },
+  "KKT": {
+   "color": [
+    132,
+    219,
+    205
+   ],
+   "de": "Kalkatungu",
+   "en": "Kalkatungu"
+  },
+  "KKY": {
+   "color": [
+    169,
+    52,
+    90
+   ],
+   "de": "Kikuyu",
+   "en": "Kikuyu"
+  },
+  "KLM": {
+   "color": [
+    238,
+    220,
+    89
+   ],
+   "de": "Kalmükien",
+   "en": "Kalmykia"
+  },
+  "KLN": {
+   "color": [
+    27,
+    1,
+    230
+   ],
+   "de": "Kulin",
+   "en": "Kulin"
+  },
+  "KLO": {
+   "color": [
+    3,
+    165,
+    252
+   ],
+   "de": "Khmer Loeu",
+   "en": "Khmer Loeu"
+  },
+  "KLT": {
+   "color": [
+    193,
+    164,
+    142
+   ],
+   "de": "Kalimantan",
+   "en": "Kalimantan"
+  },
+  "KMC": {
+   "color": [
+    25,
+    47,
+    119
+   ],
+   "de": "Kamtschatka",
+   "en": "Kamchatka"
+  },
+  "KNC": {
+   "color": [
+    236,
+    232,
+    85
+   ],
+   "de": "Karna",
+   "en": "Karna"
+  },
+  "KNG": {
+   "color": [
+    137,
+    98,
+    195
+   ],
+   "de": "Kong",
+   "en": "Kong"
+  },
+  "KNK": {
+   "color": [
+    190,
+    173,
+    103
+   ],
+   "de": "Kanak",
+   "en": "Kanak"
+  },
   "KNO": {
    "color": [
     187,
@@ -6765,6 +8565,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "KNT": {
+   "color": [
+    156,
+    190,
+    196
+   ],
+   "de": "Chanty-Mansijsk",
+   "en": "Kanty-Mansi"
   },
   "KOK": {
    "color": [
@@ -6883,6 +8692,15 @@
     "urbanization"
    ]
   },
+  "KPR": {
+   "color": [
+    20,
+    146,
+    1
+   ],
+   "de": "Khairpur",
+   "en": "Khairpur"
+  },
   "KRA": {
    "color": [
     138,
@@ -6951,6 +8769,33 @@
     "urbanization"
    ]
   },
+  "KRI": {
+   "color": [
+    132,
+    202,
+    127
+   ],
+   "de": "Douriango",
+   "en": "Douriango"
+  },
+  "KRL": {
+   "color": [
+    22,
+    63,
+    26
+   ],
+   "de": "Karelien",
+   "en": "Karelia"
+  },
+  "KRN": {
+   "color": [
+    72,
+    153,
+    99
+   ],
+   "de": "Karen",
+   "en": "Karen"
+  },
   "KRT": {
    "color": [
     127,
@@ -6971,6 +8816,33 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "KRU": {
+   "color": [
+    94,
+    168,
+    142
+   ],
+   "de": "Kru",
+   "en": "Kru"
+  },
+  "KSN": {
+   "color": [
+    102,
+    105,
+    101
+   ],
+   "de": "Kasanje",
+   "en": "Kasanje"
+  },
+  "KSS": {
+   "color": [
+    61,
+    75,
+    109
+   ],
+   "de": "Kissi",
+   "en": "Kissi"
   },
   "KTI": {
    "color": [
@@ -7003,6 +8875,24 @@
     "urbanization"
    ]
   },
+  "KTU": {
+   "color": [
+    244,
+    126,
+    55
+   ],
+   "de": "Kartu",
+   "en": "Kartu"
+  },
+  "KUK": {
+   "color": [
+    190,
+    90,
+    95
+   ],
+   "de": "Donaustaat",
+   "en": "Danubian State"
+  },
   "KUN": {
    "color": [
     153,
@@ -7033,6 +8923,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "KUR": {
+   "color": [
+    192,
+    245,
+    71
+   ],
+   "de": "Kurdistan",
+   "en": "Kurdistan"
   },
   "KUT": {
    "color": [
@@ -7065,6 +8964,24 @@
     "urbanization"
    ]
   },
+  "KYN": {
+   "color": [
+    73,
+    229,
+    248
+   ],
+   "de": "Pilbara",
+   "en": "Pilbara"
+  },
+  "KYR": {
+   "color": [
+    161,
+    87,
+    87
+   ],
+   "de": "Kirgisien",
+   "en": "Kirgizia"
+  },
   "KZH": {
    "color": [
     90,
@@ -7095,6 +9012,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "KZM": {
+   "color": [
+    202,
+    217,
+    170
+   ],
+   "de": "Kazembe",
+   "en": "Kazembe"
   },
   "LAD": {
    "color": [
@@ -7191,6 +9117,78 @@
     "urbanization"
    ]
   },
+  "LAO": {
+   "color": [
+    188,
+    15,
+    45
+   ],
+   "de": "Laos",
+   "en": "Laos"
+  },
+  "LAT": {
+   "color": [
+    109,
+    29,
+    80
+   ],
+   "de": "Lettland",
+   "en": "Latvia"
+  },
+  "LBA": {
+   "color": [
+    42,
+    63,
+    153
+   ],
+   "de": "Luba",
+   "en": "Luba"
+  },
+  "LBL": {
+   "color": [
+    188,
+    192,
+    188
+   ],
+   "de": "Las Bela",
+   "en": "Las Bela"
+  },
+  "LBY": {
+   "color": [
+    82,
+    137,
+    118
+   ],
+   "de": "Libyen",
+   "en": "Libya"
+  },
+  "LEB": {
+   "color": [
+    18,
+    201,
+    27
+   ],
+   "de": "Libanon",
+   "en": "Lebanon"
+  },
+  "LEO": {
+   "color": [
+    99,
+    14,
+    87
+   ],
+   "de": "León",
+   "en": "León"
+  },
+  "LGA": {
+   "color": [
+    175,
+    103,
+    31
+   ],
+   "de": "Lega",
+   "en": "Lega"
+  },
   "LIB": {
    "color": [
     193,
@@ -7232,6 +9230,15 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "LIM": {
+   "color": [
+    22,
+    11,
+    88
+   ],
+   "de": "Limburg",
+   "en": "Limburg"
   },
   "LIP": {
    "color": [
@@ -7286,6 +9293,78 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "LIT": {
+   "color": [
+    154,
+    69,
+    116
+   ],
+   "de": "Litauen",
+   "en": "Lithuania"
+  },
+  "LKT": {
+   "color": [
+    198,
+    114,
+    168
+   ],
+   "de": "Lakota",
+   "en": "Lakota"
+  },
+  "LMW": {
+   "color": [
+    201,
+    10,
+    48
+   ],
+   "de": "Lomwe",
+   "en": "Lomwe"
+  },
+  "LND": {
+   "color": [
+    199,
+    60,
+    39
+   ],
+   "de": "Lunda",
+   "en": "Lunda"
+  },
+  "LNG": {
+   "color": [
+    200,
+    202,
+    85
+   ],
+   "de": "Loango",
+   "en": "Loango"
+  },
+  "LOM": {
+   "color": [
+    146,
+    108,
+    146
+   ],
+   "de": "Lombardei",
+   "en": "Lombardia"
+  },
+  "LOU": {
+   "color": [
+    53,
+    52,
+    144
+   ],
+   "de": "Louisiana",
+   "en": "Louisiana"
+  },
+  "LRR": {
+   "color": [
+    238,
+    127,
+    130
+   ],
+   "de": "Larrakia",
+   "en": "Larrakia"
   },
   "LUA": {
    "color": [
@@ -7416,6 +9495,24 @@
     "urbanization"
    ]
   },
+  "LUO": {
+   "color": [
+    153,
+    153,
+    168
+   ],
+   "de": "Luo",
+   "en": "Luo"
+  },
+  "LUR": {
+   "color": [
+    207,
+    213,
+    47
+   ],
+   "de": "Luristan",
+   "en": "Luristan"
+  },
   "LUX": {
    "color": [
     53,
@@ -7469,6 +9566,15 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "LZO": {
+   "color": [
+    176,
+    106,
+    168
+   ],
+   "de": "Barotse",
+   "en": "Barotse"
   },
   "MAD": {
    "color": [
@@ -7578,6 +9684,15 @@
     "urbanization"
    ]
   },
+  "MAL": {
+   "color": [
+    75,
+    179,
+    27
+   ],
+   "de": "Mali",
+   "en": "Mali"
+  },
   "MAS": {
    "color": [
     0,
@@ -7609,6 +9724,24 @@
     "urbanization"
    ]
   },
+  "MAY": {
+   "color": [
+    98,
+    88,
+    142
+   ],
+   "de": "Maya",
+   "en": "Maya"
+  },
+  "MAZ": {
+   "color": [
+    217,
+    144,
+    88
+   ],
+   "de": "Masandaran",
+   "en": "Mazandaran"
+  },
   "MBS": {
    "color": [
     127,
@@ -7629,6 +9762,51 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "MCH": {
+   "color": [
+    255,
+    254,
+    124
+   ],
+   "de": "Mandschurei",
+   "en": "Manchuria"
+  },
+  "MCO": {
+   "color": [
+    158,
+    18,
+    20
+   ],
+   "de": "Michoacán",
+   "en": "Michoacán"
+  },
+  "MCR": {
+   "color": [
+    248,
+    218,
+    99
+   ],
+   "de": "Mikronesien",
+   "en": "Micronesia"
+  },
+  "MDI": {
+   "color": [
+    147,
+    72,
+    6
+   ],
+   "de": "Mirndi",
+   "en": "Mirndi"
+  },
+  "MDK": {
+   "color": [
+    191,
+    83,
+    53
+   ],
+   "de": "Mandinka",
+   "en": "Mandinka"
   },
   "MEC": {
    "color": [
@@ -7812,6 +9990,15 @@
     "urbanization"
    ]
   },
+  "MGB": {
+   "color": [
+    209,
+    63,
+    44
+   ],
+   "de": "Maghreb",
+   "en": "Maghreb"
+  },
   "MGD": {
    "color": [
     119,
@@ -7842,6 +10029,42 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "MGH": {
+   "color": [
+    255,
+    222,
+    173
+   ],
+   "de": "Khasi-Land",
+   "en": "Khasi"
+  },
+  "MGL": {
+   "color": [
+    255,
+    224,
+    124
+   ],
+   "de": "Mongolei",
+   "en": "Mongolia"
+  },
+  "MHR": {
+   "color": [
+    49,
+    13,
+    22
+   ],
+   "de": "Maharashtra",
+   "en": "Maharashtra"
+  },
+  "MJK": {
+   "color": [
+    144,
+    33,
+    155
+   ],
+   "de": "Mijikenda",
+   "en": "Mijikenda"
   },
   "MJT": {
    "color": [
@@ -7895,6 +10118,15 @@
     "urbanization"
    ]
   },
+  "MKU": {
+   "color": [
+    38,
+    140,
+    40
+   ],
+   "de": "Makua",
+   "en": "Makua"
+  },
   "MLD": {
    "color": [
     0,
@@ -7925,6 +10157,51 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "MLT": {
+   "color": [
+    28,
+    146,
+    136
+   ],
+   "de": "Malta",
+   "en": "Malta"
+  },
+  "MNB": {
+   "color": [
+    75,
+    129,
+    182
+   ],
+   "de": "Mangbetu",
+   "en": "Mangbetu"
+  },
+  "MNC": {
+   "color": [
+    60,
+    147,
+    140
+   ],
+   "de": "Manica",
+   "en": "Manica"
+  },
+  "MND": {
+   "color": [
+    255,
+    255,
+    204
+   ],
+   "de": "Mindanao",
+   "en": "Mindanao"
+  },
+  "MNG": {
+   "color": [
+    32,
+    191,
+    148
+   ],
+   "de": "Minas Gerais",
+   "en": "Minas Gerais"
   },
   "MNL": {
    "color": [
@@ -8147,6 +10424,105 @@
     "urbanization"
    ]
   },
+  "MOS": {
+   "color": [
+    27,
+    128,
+    45
+   ],
+   "de": "Mossi",
+   "en": "Mossi"
+  },
+  "MPH": {
+   "color": [
+    111,
+    3,
+    252
+   ],
+   "de": "Muang Phuan",
+   "en": "Muang Phuan"
+  },
+  "MRA": {
+   "color": [
+    55,
+    24,
+    41
+   ],
+   "de": "Mara",
+   "en": "Mara"
+  },
+  "MRD": {
+   "color": [
+    222,
+    147,
+    226
+   ],
+   "de": "Erzja-Mokscha",
+   "en": "Erzya-Moksha"
+  },
+  "MRI": {
+   "color": [
+    139,
+    98,
+    193
+   ],
+   "de": "Mari El",
+   "en": "Mari El"
+  },
+  "MRN": {
+   "color": [
+    3,
+    113,
+    211
+   ],
+   "de": "Mirning",
+   "en": "Mirning"
+  },
+  "MRV": {
+   "color": [
+    220,
+    220,
+    75
+   ],
+   "de": "Maravi",
+   "en": "Maravi"
+  },
+  "MSC": {
+   "color": [
+    108,
+    139,
+    208
+   ],
+   "de": "Muskogee",
+   "en": "Muscogee"
+  },
+  "MSH": {
+   "color": [
+    193,
+    189,
+    151
+   ],
+   "de": "Mashona",
+   "en": "Mashona"
+  },
+  "MSI": {
+   "color": [
+    190,
+    103,
+    84
+   ],
+   "de": "Massai",
+   "en": "Masai"
+  },
+  "MSK": {
+   "color": [
+    75,
+    75,
+    148
+   ],
+   "de": "Maseko",
+   "en": "Maseko"
+  },
   "MSN": {
    "color": [
     230,
@@ -8222,6 +10598,33 @@
     "urbanization"
    ]
   },
+  "MTB": {
+   "color": [
+    142,
+    80,
+    55
+   ],
+   "de": "Ndebele",
+   "en": "Ndebele"
+  },
+  "MTC": {
+   "color": [
+    221,
+    186,
+    163
+   ],
+   "de": "Métis",
+   "en": "Métis"
+  },
+  "MTP": {
+   "color": [
+    204,
+    121,
+    68
+   ],
+   "de": "Mutapa",
+   "en": "Mutapa"
+  },
   "MUG": {
    "color": [
     33,
@@ -8253,6 +10656,15 @@
     "urbanization"
    ]
   },
+  "MUI": {
+   "color": [
+    162,
+    182,
+    64
+   ],
+   "de": "Chibcha",
+   "en": "Muisca"
+  },
   "MYB": {
    "color": [
     237,
@@ -8283,6 +10695,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "MYI": {
+   "color": [
+    78,
+    146,
+    22
+   ],
+   "de": "Mayi",
+   "en": "Mayi"
   },
   "MYS": {
    "color": [
@@ -8326,6 +10747,15 @@
     "urbanization"
    ]
   },
+  "MZB": {
+   "color": [
+    203,
+    105,
+    237
+   ],
+   "de": "M’zab",
+   "en": "Mzab"
+  },
   "NAG": {
    "color": [
     120,
@@ -8356,6 +10786,33 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "NAH": {
+   "color": [
+    0,
+    133,
+    22
+   ],
+   "de": "Anahuac",
+   "en": "Anahuac"
+  },
+  "NAL": {
+   "color": [
+    106,
+    178,
+    46
+   ],
+   "de": "Natalia",
+   "en": "Natalia"
+  },
+  "NAM": {
+   "color": [
+    49,
+    119,
+    34
+   ],
+   "de": "Nama",
+   "en": "Nama"
   },
   "NAR": {
    "color": [
@@ -8431,6 +10888,15 @@
     "urbanization"
    ]
   },
+  "NAV": {
+   "color": [
+    252,
+    233,
+    58
+   ],
+   "de": "Navarra",
+   "en": "Navarra"
+  },
   "NAW": {
    "color": [
     222,
@@ -8461,6 +10927,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "NBA": {
+   "color": [
+    138,
+    187,
+    72
+   ],
+   "de": "Nuba",
+   "en": "Nuba"
   },
   "NBS": {
    "color": [
@@ -8516,6 +10991,24 @@
     "urbanization"
    ]
   },
+  "NCA": {
+   "color": [
+    97,
+    162,
+    242
+   ],
+   "de": "Bergrepublik",
+   "en": "Mountain Republic"
+  },
+  "NCR": {
+   "color": [
+    123,
+    175,
+    212
+   ],
+   "de": "North Carolina",
+   "en": "North Carolina"
+  },
   "NEJ": {
    "color": [
     209,
@@ -8546,6 +11039,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "NEN": {
+   "color": [
+    166,
+    224,
+    85
+   ],
+   "de": "Neuengland",
+   "en": "New England"
   },
   "NEP": {
    "color": [
@@ -8631,6 +11133,69 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "NEW": {
+   "color": [
+    255,
+    211,
+    56
+   ],
+   "de": "Neufundland",
+   "en": "Newfoundland"
+  },
+  "NGA": {
+   "color": [
+    204,
+    250,
+    204
+   ],
+   "de": "Naga-Land",
+   "en": "Naga"
+  },
+  "NGF": {
+   "color": [
+    41,
+    37,
+    37
+   ],
+   "de": "Norddeutscher Bund",
+   "en": "North German Federation"
+  },
+  "NGU": {
+   "color": [
+    92,
+    142,
+    220
+   ],
+   "de": "Ngarru",
+   "en": "Ngarru"
+  },
+  "NIC": {
+   "color": [
+    34,
+    88,
+    186
+   ],
+   "de": "Nicaragua",
+   "en": "Nicaragua"
+  },
+  "NNG": {
+   "color": [
+    209,
+    160,
+    107
+   ],
+   "de": "Noongar",
+   "en": "Noongar"
+  },
+  "NNV": {
+   "color": [
+    205,
+    214,
+    216
+   ],
+   "de": "Nunavut",
+   "en": "Nunavut"
   },
   "NOR": {
    "color": [
@@ -8729,6 +11294,15 @@
     "urbanization"
    ]
   },
+  "NRU": {
+   "color": [
+    231,
+    131,
+    17
+   ],
+   "de": "Nauru",
+   "en": "Nauru"
+  },
   "NSW": {
    "color": [
     114,
@@ -8783,6 +11357,51 @@
     "urbanization"
    ]
   },
+  "NTO": {
+   "color": [
+    148,
+    185,
+    190
+   ],
+   "de": "Ngāti Toa",
+   "en": "Ngāti Toa"
+  },
+  "NTU": {
+   "color": [
+    62,
+    92,
+    54
+   ],
+   "de": "Ngāi Tahu",
+   "en": "Ngāi Tahu"
+  },
+  "NUE": {
+   "color": [
+    230,
+    227,
+    240
+   ],
+   "de": "Nuer",
+   "en": "Nuer"
+  },
+  "NVJ": {
+   "color": [
+    126,
+    180,
+    154
+   ],
+   "de": "Navajo",
+   "en": "Navajo"
+  },
+  "NVL": {
+   "color": [
+    126,
+    180,
+    154
+   ],
+   "de": "Navajoland",
+   "en": "Navajoland"
+  },
   "NVS": {
    "color": [
     148,
@@ -8836,6 +11455,87 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "NYL": {
+   "color": [
+    167,
+    238,
+    241
+   ],
+   "de": "Nyulnyul",
+   "en": "Nyulnyulan"
+  },
+  "NYM": {
+   "color": [
+    164,
+    125,
+    26
+   ],
+   "de": "Unyamwezinisch",
+   "en": "Unyamwezi"
+  },
+  "NYP": {
+   "color": [
+    18,
+    141,
+    110
+   ],
+   "de": "Ngumpin-Yapa",
+   "en": "Ngumpin-Yapa"
+  },
+  "NYR": {
+   "color": [
+    70,
+    16,
+    219
+   ],
+   "de": "Ngayarda",
+   "en": "Ngayarda"
+  },
+  "NZL": {
+   "color": [
+    90,
+    250,
+    127
+   ],
+   "de": "Neuseeland",
+   "en": "New Zealand"
+  },
+  "NZP": {
+   "color": [
+    220,
+    190,
+    50
+   ],
+   "de": "Nimíipuu",
+   "en": "Nimíipuu"
+  },
+  "OAX": {
+   "color": [
+    158,
+    118,
+    120
+   ],
+   "de": "Oaxaca",
+   "en": "Oaxaca"
+  },
+  "OCC": {
+   "color": [
+    101,
+    50,
+    253
+   ],
+   "de": "Okzitanien",
+   "en": "Occitania"
+  },
+  "OGD": {
+   "color": [
+    155,
+    188,
+    99
+   ],
+   "de": "Ogaden",
+   "en": "Ogaden"
   },
   "OLD": {
    "color": [
@@ -8922,6 +11622,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "OMO": {
+   "color": [
+    71,
+    121,
+    128
+   ],
+   "de": "Omo",
+   "en": "Omo"
   },
   "ONT": {
    "color": [
@@ -9073,6 +11782,60 @@
     "urbanization"
    ]
   },
+  "ORI": {
+   "color": [
+    210,
+    106,
+    47
+   ],
+   "de": "Orissa",
+   "en": "Orissa"
+  },
+  "ORM": {
+   "color": [
+    101,
+    95,
+    188
+   ],
+   "de": "Orma",
+   "en": "Orma"
+  },
+  "ORN": {
+   "color": [
+    55,
+    120,
+    25
+   ],
+   "de": "Orinoco",
+   "en": "Orinoco"
+  },
+  "OUA": {
+   "color": [
+    113,
+    95,
+    122
+   ],
+   "de": "Tagant",
+   "en": "Tagant"
+  },
+  "OVB": {
+   "color": [
+    240,
+    40,
+    121
+   ],
+   "de": "Ovambo",
+   "en": "Ovambo"
+  },
+  "OVM": {
+   "color": [
+    107,
+    94,
+    52
+   ],
+   "de": "Ovimbundu",
+   "en": "Ovimbundu"
+  },
   "OYO": {
    "color": [
     211,
@@ -9124,6 +11887,33 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "PAA": {
+   "color": [
+    77,
+    68,
+    204
+   ],
+   "de": "Paakintyi",
+   "en": "Paakintyi"
+  },
+  "PAK": {
+   "color": [
+    164,
+    157,
+    96
+   ],
+   "de": "Pakistan",
+   "en": "Pakistan"
+  },
+  "PAL": {
+   "color": [
+    0,
+    142,
+    76
+   ],
+   "de": "Palästina",
+   "en": "Palestine"
   },
   "PAN": {
    "color": [
@@ -9246,6 +12036,33 @@
     "urbanization"
    ]
   },
+  "PAT": {
+   "color": [
+    196,
+    25,
+    10
+   ],
+   "de": "Mapuche",
+   "en": "Mapuche"
+  },
+  "PAU": {
+   "color": [
+    69,
+    103,
+    77
+   ],
+   "de": "Paulistania",
+   "en": "Paulistânia"
+  },
+  "PBC": {
+   "color": [
+    234,
+    107,
+    163
+   ],
+   "de": "Peru-Bolivien",
+   "en": "Peru-Bolivia"
+  },
   "PCO": {
    "color": [
     104,
@@ -9288,6 +12105,15 @@
     "urbanization"
    ]
   },
+  "PDI": {
+   "color": [
+    237,
+    107,
+    116
+   ],
+   "de": "Pedi",
+   "en": "Pedi"
+  },
   "PER": {
    "color": [
     60,
@@ -9320,6 +12146,15 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "PEU": {
+   "color": [
+    124,
+    140,
+    162
+   ],
+   "de": "Peru",
+   "en": "Peru"
   },
   "PHI": {
    "color": [
@@ -9394,6 +12229,15 @@
     "urbanization"
    ]
   },
+  "PLC": {
+   "color": [
+    219,
+    31,
+    62
+   ],
+   "de": "Polen-Litauen",
+   "en": "Poland-Lithuania"
+  },
   "PLP": {
    "color": [
     222,
@@ -9425,6 +12269,15 @@
     "urbanization"
    ]
   },
+  "PLT": {
+   "color": [
+    130,
+    135,
+    240
+   ],
+   "de": "Rio de la Plata",
+   "en": "Rio de la Plata"
+  },
   "PLY": {
    "color": [
     176,
@@ -9445,6 +12298,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "PMA": {
+   "color": [
+    207,
+    182,
+    66
+   ],
+   "de": "Pama",
+   "en": "Pama"
   },
   "PNI": {
    "color": [
@@ -9487,6 +12349,24 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "PNM": {
+   "color": [
+    150,
+    85,
+    61
+   ],
+   "de": "Panama",
+   "en": "Panama"
+  },
+  "PNS": {
+   "color": [
+    244,
+    140,
+    30
+   ],
+   "de": "Polynesien",
+   "en": "Polynesia"
   },
   "POL": {
    "color": [
@@ -9541,6 +12421,15 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "POM": {
+   "color": [
+    177,
+    51,
+    34
+   ],
+   "de": "Pommern",
+   "en": "Pomerania"
   },
   "PON": {
    "color": [
@@ -9620,6 +12509,15 @@
     "urbanization"
    ]
   },
+  "PPU": {
+   "color": [
+    81,
+    97,
+    170
+   ],
+   "de": "Papua",
+   "en": "Papua"
+  },
   "PRA": {
    "color": [
     128,
@@ -9661,6 +12559,15 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "PRC": {
+   "color": [
+    237,
+    41,
+    57
+   ],
+   "de": "Pariser Kommune",
+   "en": "Paris Commune"
   },
   "PRG": {
    "color": [
@@ -9738,6 +12645,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "PRM": {
+   "color": [
+    236,
+    159,
+    90
+   ],
+   "de": "Perm",
+   "en": "Perm"
   },
   "PRU": {
    "color": [
@@ -9894,6 +12810,33 @@
     "urbanization"
    ]
   },
+  "PUE": {
+   "color": [
+    162,
+    128,
+    8
+   ],
+   "de": "Pueblo",
+   "en": "Pueblo"
+  },
+  "PWN": {
+   "color": [
+    252,
+    84,
+    118
+   ],
+   "de": "Pawnee",
+   "en": "Pawnee"
+  },
+  "QIA": {
+   "color": [
+    0,
+    103,
+    165
+   ],
+   "de": "Qian",
+   "en": "Qian"
+  },
   "QUE": {
    "color": [
     194,
@@ -9968,6 +12911,78 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "RAJ": {
+   "color": [
+    49,
+    13,
+    22
+   ],
+   "de": "Rajputana",
+   "en": "Rajputana"
+  },
+  "RGB": {
+   "color": [
+    231,
+    134,
+    43
+   ],
+   "de": "Reguibat",
+   "en": "Reguibat"
+  },
+  "RHE": {
+   "color": [
+    5,
+    85,
+    5
+   ],
+   "de": "Rheinland",
+   "en": "Rhineland"
+  },
+  "RHN": {
+   "color": [
+    77,
+    165,
+    128
+   ],
+   "de": "Rheinbund",
+   "en": "Confederation of the Rhine"
+  },
+  "RIO": {
+   "color": [
+    20,
+    20,
+    20
+   ],
+   "de": "Río Grande",
+   "en": "Río Grande"
+  },
+  "ROM": {
+   "color": [
+    21,
+    96,
+    178
+   ],
+   "de": "Rumänien",
+   "en": "Romania"
+  },
+  "RSM": {
+   "color": [
+    110,
+    10,
+    45
+   ],
+   "de": "San Marco",
+   "en": "San Marco"
+  },
+  "RSR": {
+   "color": [
+    122,
+    62,
+    128
+   ],
+   "de": "Russische Republik",
+   "en": "Russian Republic"
   },
   "RUS": {
    "color": [
@@ -10114,6 +13129,15 @@
     "urbanization"
    ]
   },
+  "SAH": {
+   "color": [
+    220,
+    202,
+    96
+   ],
+   "de": "Sahrawi",
+   "en": "Sahrawi"
+  },
   "SAK": {
    "color": [
     21,
@@ -10144,6 +13168,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "SAN": {
+   "color": [
+    110,
+    130,
+    37
+   ],
+   "de": "San",
+   "en": "San"
   },
   "SAR": {
    "color": [
@@ -10284,6 +13317,15 @@
     "urbanization"
    ]
   },
+  "SAV": {
+   "color": [
+    235,
+    196,
+    231
+   ],
+   "de": "Savoy",
+   "en": "Savoy"
+  },
   "SAX": {
    "color": [
     155,
@@ -10338,6 +13380,51 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "SC1": {
+   "color": [
+    247,
+    231,
+    124
+   ],
+   "de": "Nueva España",
+   "en": "Nueva España"
+  },
+  "SC2": {
+   "color": [
+    199,
+    184,
+    84
+   ],
+   "de": "Nueva Granada",
+   "en": "Nueva Granada"
+  },
+  "SC3": {
+   "color": [
+    235,
+    207,
+    23
+   ],
+   "de": "Perú",
+   "en": "Perú"
+  },
+  "SC4": {
+   "color": [
+    195,
+    179,
+    75
+   ],
+   "de": "Río de la Plata",
+   "en": "Río de la Plata"
+  },
+  "SCA": {
+   "color": [
+    62,
+    122,
+    189
+   ],
+   "de": "Skandinavien",
+   "en": "Scandinavia"
   },
   "SCH": {
    "color": [
@@ -10446,6 +13533,42 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "SCN": {
+   "color": [
+    251,
+    161,
+    22
+   ],
+   "de": "Schonen",
+   "en": "Scania"
+  },
+  "SCO": {
+   "color": [
+    199,
+    175,
+    12
+   ],
+   "de": "Schottland",
+   "en": "Scotland"
+  },
+  "SCR": {
+   "color": [
+    245,
+    102,
+    0
+   ],
+   "de": "South Carolina",
+   "en": "South Carolina"
+  },
+  "SCT": {
+   "color": [
+    50,
+    162,
+    210
+   ],
+   "de": "Sip Song Chau Tai",
+   "en": "Sip Song Chau Tai"
   },
   "SCW": {
    "color": [
@@ -10628,6 +13751,15 @@
     "urbanization"
    ]
   },
+  "SGF": {
+   "color": [
+    176,
+    18,
+    7
+   ],
+   "de": "Süddeutscher Bund",
+   "en": "South German Federation"
+  },
   "SGU": {
    "color": [
     27,
@@ -10648,6 +13780,24 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "SHA": {
+   "color": [
+    189,
+    113,
+    42
+   ],
+   "de": "Shandong",
+   "en": "Shandong"
+  },
+  "SHN": {
+   "color": [
+    94,
+    209,
+    94
+   ],
+   "de": "Shanxi",
+   "en": "Shanxi"
   },
   "SHS": {
    "color": [
@@ -10733,6 +13883,15 @@
     "urbanization"
    ]
   },
+  "SIB": {
+   "color": [
+    139,
+    138,
+    160
+   ],
+   "de": "Sibirien",
+   "en": "Siberia"
+  },
   "SIC": {
    "color": [
     73,
@@ -10776,6 +13935,15 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "SIH": {
+   "color": [
+    42,
+    189,
+    68
+   ],
+   "de": "Sichuan",
+   "en": "Sichuan"
   },
   "SIK": {
    "color": [
@@ -10881,6 +14049,78 @@
     "urbanization"
    ]
   },
+  "SKH": {
+   "color": [
+    54,
+    102,
+    190
+   ],
+   "de": "Ewenken",
+   "en": "Evenki"
+  },
+  "SKM": {
+   "color": [
+    101,
+    122,
+    158
+   ],
+   "de": "Usukuma",
+   "en": "Usukuma"
+  },
+  "SKY": {
+   "color": [
+    122,
+    131,
+    130
+   ],
+   "de": "Sakuye",
+   "en": "Sakuye"
+  },
+  "SLK": {
+   "color": [
+    122,
+    14,
+    52
+   ],
+   "de": "Selk’nam-Land",
+   "en": "Selk’nam"
+  },
+  "SLO": {
+   "color": [
+    65,
+    91,
+    126
+   ],
+   "de": "Slowenien",
+   "en": "Slovenia"
+  },
+  "SLS": {
+   "color": [
+    50,
+    152,
+    173
+   ],
+   "de": "Séliš",
+   "en": "Séliš"
+  },
+  "SLV": {
+   "color": [
+    158,
+    161,
+    188
+   ],
+   "de": "Slowakei",
+   "en": "Slovakia"
+  },
+  "SLW": {
+   "color": [
+    153,
+    0,
+    0
+   ],
+   "de": "Sulawesi",
+   "en": "Sulawesi"
+  },
   "SMB": {
    "color": [
     102,
@@ -10911,6 +14151,42 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "SMI": {
+   "color": [
+    28,
+    146,
+    136
+   ],
+   "de": "Sapmi",
+   "en": "Sapmi"
+  },
+  "SML": {
+   "color": [
+    146,
+    95,
+    107
+   ],
+   "de": "Yat’siminoli-Land",
+   "en": "Yat’siminoli"
+  },
+  "SNA": {
+   "color": [
+    91,
+    132,
+    128
+   ],
+   "de": "Sena",
+   "en": "Sena"
+  },
+  "SNG": {
+   "color": [
+    203,
+    54,
+    66
+   ],
+   "de": "Sangu",
+   "en": "Sangu"
   },
   "SOK": {
    "color": [
@@ -11070,6 +14346,24 @@
     "urbanization"
    ]
   },
+  "SRA": {
+   "color": [
+    179,
+    236,
+    217
+   ],
+   "de": "Sara",
+   "en": "Sara"
+  },
+  "SRB": {
+   "color": [
+    67,
+    80,
+    128
+   ],
+   "de": "Sorbien",
+   "en": "Sorbia"
+  },
   "SRK": {
    "color": [
     239,
@@ -11101,6 +14395,24 @@
     "urbanization"
    ]
   },
+  "SRR": {
+   "color": [
+    57,
+    121,
+    111
+   ],
+   "de": "Serer",
+   "en": "Serer"
+  },
+  "SSU": {
+   "color": [
+    69,
+    109,
+    142
+   ],
+   "de": "Susu",
+   "en": "Susu"
+  },
   "STG": {
    "color": [
     255,
@@ -11131,6 +14443,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "SUD": {
+   "color": [
+    189,
+    159,
+    69
+   ],
+   "de": "Sudan",
+   "en": "Sudan"
   },
   "SUL": {
    "color": [
@@ -11333,6 +14654,15 @@
     "urbanization"
    ]
   },
+  "SWT": {
+   "color": [
+    244,
+    196,
+    22
+   ],
+   "de": "Swat",
+   "en": "Swat"
+  },
   "SWZ": {
    "color": [
     255,
@@ -11347,6 +14677,24 @@
     "standing_army",
     "urbanization"
    ]
+  },
+  "SYR": {
+   "color": [
+    241,
+    245,
+    240
+   ],
+   "de": "Syrien",
+   "en": "Syria"
+  },
+  "TAR": {
+   "color": [
+    31,
+    218,
+    229
+   ],
+   "de": "Tatarstan",
+   "en": "Tatarstan"
   },
   "TAS": {
    "color": [
@@ -11401,6 +14749,24 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "TBI": {
+   "color": [
+    220,
+    210,
+    97
+   ],
+   "de": "Tubu",
+   "en": "Tubu"
+  },
+  "TEK": {
+   "color": [
+    93,
+    64,
+    156
+   ],
+   "de": "Tekna",
+   "en": "Tekna"
   },
   "TEX": {
    "color": [
@@ -11487,6 +14853,15 @@
     "urbanization"
    ]
   },
+  "THL": {
+   "color": [
+    57,
+    124,
+    138
+   ],
+   "de": "Tehuelche",
+   "en": "Tehuelche"
+  },
   "TIB": {
    "color": [
     65,
@@ -11550,6 +14925,60 @@
     "urbanization"
    ]
   },
+  "TIP": {
+   "color": [
+    255,
+    204,
+    204
+   ],
+   "de": "Tippera",
+   "en": "Tipperah"
+  },
+  "TIR": {
+   "color": [
+    106,
+    95,
+    79
+   ],
+   "de": "Tiris",
+   "en": "Tiris"
+  },
+  "TIS": {
+   "color": [
+    190,
+    133,
+    82
+   ],
+   "de": "Turtle Island",
+   "en": "Turtle Island"
+  },
+  "TIV": {
+   "color": [
+    240,
+    213,
+    100
+   ],
+   "de": "Tivland",
+   "en": "Tivland"
+  },
+  "TJI": {
+   "color": [
+    45,
+    85,
+    45
+   ],
+   "de": "Tadschikistan",
+   "en": "Tajikistan"
+  },
+  "TKE": {
+   "color": [
+    99,
+    160,
+    139
+   ],
+   "de": "Teke",
+   "en": "Teke"
+  },
   "TKI": {
    "color": [
     180,
@@ -11580,6 +15009,69 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "TMN": {
+   "color": [
+    71,
+    121,
+    24
+   ],
+   "de": "Temne",
+   "en": "Temne"
+  },
+  "TNG": {
+   "color": [
+    69,
+    38,
+    162
+   ],
+   "de": "Tonga",
+   "en": "Tonga"
+  },
+  "TNS": {
+   "color": [
+    11,
+    115,
+    39
+   ],
+   "de": "Tungus",
+   "en": "Tungus"
+  },
+  "TOB": {
+   "color": [
+    183,
+    141,
+    1
+   ],
+   "de": "Toba",
+   "en": "Toba"
+  },
+  "TPG": {
+   "color": [
+    100,
+    150,
+    20
+   ],
+   "de": "Himmlisches Reich",
+   "en": "Heavenly Kingdom"
+  },
+  "TPI": {
+   "color": [
+    157,
+    209,
+    192
+   ],
+   "de": "Tupinamba",
+   "en": "Tupinamba"
+  },
+  "TPS": {
+   "color": [
+    232,
+    101,
+    68
+   ],
+   "de": "Toposa",
+   "en": "Toposa"
   },
   "TRA": {
    "color": [
@@ -11612,6 +15104,33 @@
     "urbanization"
    ]
   },
+  "TRC": {
+   "color": [
+    165,
+    117,
+    208
+   ],
+   "de": "Turkmenistan",
+   "en": "Turkmenistan"
+  },
+  "TRE": {
+   "color": [
+    208,
+    104,
+    44
+   ],
+   "de": "Triest",
+   "en": "Trieste"
+  },
+  "TRH": {
+   "color": [
+    213,
+    0,
+    39
+   ],
+   "de": "Turkestan",
+   "en": "Turkestan"
+  },
   "TRI": {
    "color": [
     180,
@@ -11642,6 +15161,24 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "TRK": {
+   "color": [
+    103,
+    84,
+    190
+   ],
+   "de": "Turkana",
+   "en": "Turkana"
+  },
+  "TRM": {
+   "color": [
+    156,
+    74,
+    74
+   ],
+   "de": "Turkmenien",
+   "en": "Turkmenia"
   },
   "TRN": {
    "color": [
@@ -11738,6 +15275,33 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "TRZ": {
+   "color": [
+    230,
+    123,
+    17
+   ],
+   "de": "Trarza",
+   "en": "Trarza"
+  },
+  "TSW": {
+   "color": [
+    117,
+    170,
+    219
+   ],
+   "de": "Tswana",
+   "en": "Tswana"
+  },
+  "TUA": {
+   "color": [
+    66,
+    98,
+    114
+   ],
+   "de": "Tuat",
+   "en": "Tuat"
   },
   "TUG": {
    "color": [
@@ -11881,6 +15445,24 @@
     "urbanization"
    ]
   },
+  "TUV": {
+   "color": [
+    68,
+    242,
+    236
+   ],
+   "de": "Tuwa",
+   "en": "Tuva"
+  },
+  "TWT": {
+   "color": [
+    125,
+    92,
+    110
+   ],
+   "de": "Tawantinsuyu",
+   "en": "Tawantinsuyu"
+  },
   "UBD": {
    "color": [
     142,
@@ -11978,6 +15560,60 @@
     "urbanization"
    ]
   },
+  "UDM": {
+   "color": [
+    82,
+    12,
+    12
+   ],
+   "de": "Udmurtien",
+   "en": "Udmurtia"
+  },
+  "UKR": {
+   "color": [
+    62,
+    90,
+    240
+   ],
+   "de": "Ukraine",
+   "en": "Ukraine"
+  },
+  "ULR": {
+   "color": [
+    112,
+    54,
+    16
+   ],
+   "de": "Uluru",
+   "en": "Uluru"
+  },
+  "ULS": {
+   "color": [
+    204,
+    84,
+    41
+   ],
+   "de": "Ulster",
+   "en": "Ulster"
+  },
+  "ULT": {
+   "color": [
+    122,
+    229,
+    255
+   ],
+   "de": "Ulta",
+   "en": "Ulta"
+  },
+  "UNL": {
+   "color": [
+    255,
+    118,
+    28
+   ],
+   "de": "Vereinigte Niederlande",
+   "en": "United Netherlands"
+  },
   "UNT": {
    "color": [
     170,
@@ -12008,6 +15644,24 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "UOM": {
+   "color": [
+    0,
+    39,
+    76
+   ],
+   "de": "Michigan",
+   "en": "Michigan"
+  },
+  "URL": {
+   "color": [
+    55,
+    89,
+    88
+   ],
+   "de": "Ural",
+   "en": "Ural"
   },
   "URU": {
    "color": [
@@ -12114,6 +15768,42 @@
     "urbanization"
    ]
   },
+  "UTE": {
+   "color": [
+    235,
+    126,
+    175
+   ],
+   "de": "Ute",
+   "en": "Ute"
+  },
+  "UTR": {
+   "color": [
+    1,
+    140,
+    80
+   ],
+   "de": "Utetera",
+   "en": "Utetera"
+  },
+  "UYA": {
+   "color": [
+    192,
+    204,
+    111
+   ],
+   "de": "Uyao",
+   "en": "Uyao"
+  },
+  "UZB": {
+   "color": [
+    199,
+    199,
+    170
+   ],
+   "de": "Usbekistan",
+   "en": "Uzbekistan"
+  },
   "UZH": {
    "color": [
     70,
@@ -12144,6 +15834,42 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "VEN": {
+   "color": [
+    180,
+    12,
+    1
+   ],
+   "de": "Venedig",
+   "en": "Venice"
+  },
+  "VIE": {
+   "color": [
+    151,
+    174,
+    28
+   ],
+   "de": "Vientiane",
+   "en": "Vientiane"
+  },
+  "VND": {
+   "color": [
+    235,
+    122,
+    83
+   ],
+   "de": "Venda",
+   "en": "Venda"
+  },
+  "VNT": {
+   "color": [
+    37,
+    214,
+    50
+   ],
+   "de": "Vanuatu",
+   "en": "Vanuatu"
   },
   "VNZ": {
    "color": [
@@ -12337,6 +16063,15 @@
     "urbanization"
    ]
   },
+  "WDJ": {
+   "color": [
+    140,
+    70,
+    67
+   ],
+   "de": "Wiradjuri",
+   "en": "Wiradjuri"
+  },
   "WEI": {
    "color": [
     69,
@@ -12390,6 +16125,33 @@
     "urban_planning",
     "urbanization"
    ]
+  },
+  "WES": {
+   "color": [
+    5,
+    85,
+    5
+   ],
+   "de": "Westfalen",
+   "en": "Westphalia"
+  },
+  "WIN": {
+   "color": [
+    50,
+    150,
+    50
+   ],
+   "de": "Westindische Inseln",
+   "en": "West Indies"
+  },
+  "WKB": {
+   "color": [
+    252,
+    112,
+    227
+   ],
+   "de": "Waka-Gabi",
+   "en": "Waka-Gabi"
   },
   "WLD": {
    "color": [
@@ -12466,6 +16228,33 @@
     "urbanization"
    ]
   },
+  "WLL": {
+   "color": [
+    131,
+    141,
+    142
+   ],
+   "de": "Wallonien",
+   "en": "Wallonia"
+  },
+  "WLO": {
+   "color": [
+    222,
+    199,
+    163
+   ],
+   "de": "Wello",
+   "en": "Wello"
+  },
+  "WLS": {
+   "color": [
+    121,
+    126,
+    148
+   ],
+   "de": "Wales",
+   "en": "Wales"
+  },
   "WLT": {
    "color": [
     212,
@@ -12487,6 +16276,24 @@
     "urbanization"
    ]
   },
+  "WRD": {
+   "color": [
+    178,
+    188,
+    126
+   ],
+   "de": "Wardaman",
+   "en": "Wardaman"
+  },
+  "WRR": {
+   "color": [
+    206,
+    205,
+    45
+   ],
+   "de": "Worrorra",
+   "en": "Worrorra"
+  },
   "WSG": {
    "color": [
     18,
@@ -12507,6 +16314,15 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "WTI": {
+   "color": [
+    54,
+    112,
+    16
+   ],
+   "de": "Anangu",
+   "en": "Anangu"
   },
   "WTU": {
    "color": [
@@ -12583,6 +16399,78 @@
     "urbanization"
    ]
   },
+  "WYU": {
+   "color": [
+    40,
+    96,
+    65
+   ],
+   "de": "Wayuu",
+   "en": "Wayuu"
+  },
+  "XHO": {
+   "color": [
+    88,
+    80,
+    163
+   ],
+   "de": "Xhosa",
+   "en": "Xhosa"
+  },
+  "XIB": {
+   "color": [
+    68,
+    144,
+    212
+   ],
+   "de": "Xibei",
+   "en": "Xibei"
+  },
+  "XIN": {
+   "color": [
+    255,
+    234,
+    174
+   ],
+   "de": "Uiguristan",
+   "en": "Uyghuristan"
+  },
+  "YAK": {
+   "color": [
+    131,
+    176,
+    131
+   ],
+   "de": "Jakutien",
+   "en": "Yakutia"
+  },
+  "YEM": {
+   "color": [
+    255,
+    191,
+    191
+   ],
+   "de": "Jemen",
+   "en": "Yemen"
+  },
+  "YGU": {
+   "color": [
+    78,
+    11,
+    105
+   ],
+   "de": "Yolngu",
+   "en": "Yolngu"
+  },
+  "YKA": {
+   "color": [
+    99,
+    160,
+    239
+   ],
+   "de": "Yaka",
+   "en": "Yaka"
+  },
   "YOG": {
    "color": [
     201,
@@ -12613,6 +16501,69 @@
     "tech_bureaucracy",
     "urbanization"
    ]
+  },
+  "YUC": {
+   "color": [
+    20,
+    142,
+    20
+   ],
+   "de": "Yucatán",
+   "en": "Yucatán"
+  },
+  "YUE": {
+   "color": [
+    89,
+    113,
+    223
+   ],
+   "de": "Yue",
+   "en": "Yue"
+  },
+  "YUG": {
+   "color": [
+    50,
+    60,
+    100
+   ],
+   "de": "Jugoslawien",
+   "en": "Yugoslavia"
+  },
+  "YUN": {
+   "color": [
+    245,
+    245,
+    220
+   ],
+   "de": "Yunnan",
+   "en": "Yunnan"
+  },
+  "YUR": {
+   "color": [
+    218,
+    76,
+    144
+   ],
+   "de": "Yura",
+   "en": "Yura"
+  },
+  "YUZ": {
+   "color": [
+    97,
+    44,
+    96
+   ],
+   "de": "Yuanzhumin",
+   "en": "Yuanzhumin"
+  },
+  "YYT": {
+   "color": [
+    198,
+    164,
+    98
+   ],
+   "de": "Yorta Yorta",
+   "en": "Yorta Yorta"
   },
   "ZAI": {
    "color": [
@@ -12645,6 +16596,42 @@
     "urbanization"
    ]
   },
+  "ZAN": {
+   "color": [
+    166,
+    189,
+    199
+   ],
+   "de": "Sansibar",
+   "en": "Zanzibar"
+  },
+  "ZHI": {
+   "color": [
+    207,
+    64,
+    88
+   ],
+   "de": "Zhili",
+   "en": "Zhili"
+  },
+  "ZIM": {
+   "color": [
+    0,
+    173,
+    112
+   ],
+   "de": "Simbabwe",
+   "en": "Zimbabwe"
+  },
+  "ZND": {
+   "color": [
+    208,
+    225,
+    57
+   ],
+   "de": "Azande",
+   "en": "Azande"
+  },
   "ZUL": {
    "color": [
     204,
@@ -12659,6 +16646,15 @@
     "standing_army",
     "urbanization"
    ]
+  },
+  "ZWY": {
+   "color": [
+    221,
+    133,
+    80
+   ],
+   "de": "Zuwayya",
+   "en": "Zuwayya"
   }
  },
  "defines": {

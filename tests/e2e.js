@@ -131,6 +131,9 @@ function ensureFixture() {
 
   await step("Neues Spiel: Preussen anlegen -> eigener Plan mit Startforschung", async () => {
     await page.goto(URL + "#/spiele");
+    // Formbare Nationen sind suchbar und waehlbar (ohne Startforschung)
+    await page.locator('[data-key="country-search"]').fill("italien");
+    assert.match(await page.locator('[data-key="c-ITA"]').innerText(), /ohne Startforschung/);
     await page.locator('[data-key="country-search"]').fill("Preu");
     await page.locator('[data-key="c-PRU"]').click();
     await shot("06_Spiele");
@@ -164,8 +167,14 @@ function ensureFixture() {
     await (await chooser).setFiles(path.join(ROOT, "tests", "fixture_binary_autosave.v3"));
     await page.getByRole("button", { name: "In Plan übernehmen" }).waitFor();
     assert.ok(await page.getByText("Binär", { exact: true }).isVisible());
-    assert.equal(await page.locator('[data-key="save-country"]').inputValue(), "PRU");
-    await page.locator('[data-key="save-country"]').scrollIntoViewIfNeeded();
+    assert.match(await page.locator('[data-key="sc-PRU"]').getAttribute("class"), /\bon\b/, "erkanntes Land ausgewaehlt");
+    assert.match(await page.locator('[data-key="sc-PRU"]').innerText(), /erkannt/);
+    // Suche findet auch formbare Nationen, die es im Spielstand noch nicht gibt (nicht waehlbar)
+    await page.locator('[data-key="save-country-search"]').fill("deutschl");
+    assert.equal(await page.locator('[data-key="sc-GER"]').getAttribute("aria-disabled"), "true");
+    assert.match(await page.locator('[data-key="sc-GER"]').innerText(), /gibt es in diesem Spielstand nicht/);
+    await page.locator('[data-key="save-country-search"]').fill("");
+    await page.locator('[data-key="sc-PRU"]').scrollIntoViewIfNeeded();
     await page.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
     await shot("10_Spielstand_binaer");
     await page.getByRole("button", { name: "In Plan übernehmen" }).click();
@@ -233,12 +242,25 @@ function ensureFixture() {
         },
         queryPermission: async () => "granted", requestPermission: async () => "granted",
       };
-      window.showDirectoryPicker = async () => dir;
+      // Ordnerbaum wie unter Dokumente: Paradox Interactive / Victoria 3 / save games
+      const folder = (name, kids) => ({ kind: "directory", name, async *values() { yield* Object.values(kids); },
+        getDirectoryHandle: async n => { if (kids[n]) return kids[n]; throw new DOMException("missing", "NotFoundError"); } });
+      const paradox = folder("Paradox Interactive", { "Victoria 3": folder("Victoria 3", { "save games": dir }) });
+      window.__wrong = folder("Downloads", {});
+      window.showDirectoryPicker = async opts => { window.__pickerOpts = opts; return window.__pick || paradox; };
     }, b64);
     await lp.clock.install();
     await lp.goto(URL + "#/spiele");
+    // falscher Ordner: Hinweis statt Verbindung
+    await lp.evaluate(() => { window.__pick = window.__wrong; });
+    await lp.getByRole("button", { name: "Live mit Save-Ordner verbinden" }).click();
+    await lp.getByText(/Im Ordner „Downloads“ ist kein Victoria-3-Save-Ordner/).waitFor();
+    // "Paradox Interactive" gewaehlt: Dialog startete in Dokumente, "Victoria 3/save games" wird selbst gefunden
+    await lp.evaluate(() => { window.__pick = null; });
     await lp.getByRole("button", { name: "Live mit Save-Ordner verbinden" }).click();
     await lp.locator(".live").waitFor();
+    assert.equal(await lp.evaluate(() => window.__pickerOpts.startIn), "documents");
+    assert.match(await lp.locator(".live").innerText(), /save games/);
     await lp.getByText(/Zuletzt übernommen: preussen_1850_03_01\.v3/).waitFor();
     assert.match(await lp.locator(".plan-chip span").textContent(), /Preußen – 1850\.3\.1/);
     // Neuer Autosave erscheint im Ordner -> nach spaetestens 20 s automatisch uebernommen.

@@ -213,10 +213,19 @@ def extract(game, version, previous):
                       **({"icon": old["icon"]} if "icon" in old else {})}
 
     # Landesfarben aus common/country_definitions (color = { r g b } | rgb { } | hsv { } | hsv360 { })
+    # Alle Laender aus common/country_definitions, auch solche, die erst im Spiel entstehen (z. B. Deutschland,
+    # Italien, Jugoslawien). Vorhandene Namen bleiben; neue kommen aus der Lokalisierung (Schluessel = Kuerzel).
+    # Dynamische Platzhalter (D00 ...) bekommen Name und Farbe erst im Spielstand.
     countries = {k: dict(v) for k, v in previous.get("countries", {}).items()}
     for tag, body in read_folder(common / "country_definitions").items():
+        if not re.fullmatch(r"[A-Z][A-Z0-9]{2}", tag) or get(body, "dynamic_country_definition") == "yes":
+            continue
+        if tag not in countries:
+            if not (en.get(tag) or de.get(tag)):
+                continue
+            countries[tag] = names(tag)
         rgb = country_color(body)
-        if rgb and tag in countries:
+        if rgb:
             countries[tag]["color"] = rgb
 
     # Gesetze: Gruppe, Namen und Zahlen-Modifikatoren (z. B. Durchsatz) – fuer Hinweise und Aufschluesselung

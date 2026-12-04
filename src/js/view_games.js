@@ -9,6 +9,7 @@
     const { model, store } = app;
     let query = "";
     let chosen = null;
+    let saveQuery = "";
     let renaming = null;
     const save = { status: null, result: null, error: null, handle: null, timer: null, lastModified: 0,
       stored: null, busy: false, last: null };
@@ -21,34 +22,61 @@
     }
     const BRAVE_FLAG = "brave://flags/#file-system-access-api";
 
-    function countryList() {
-      const q = query.trim().toLowerCase();
-      return Object.entries(model.data.countries)
-        .filter(([tag, c]) => !q || tag.toLowerCase().includes(q) || n(c).toLowerCase().includes(q) || c.en.toLowerCase().includes(q))
-        .sort((a, b) => n(a[1]).localeCompare(n(b[1])));
+    // ---- Laenderauswahl mit Suche (Name deutsch/englisch oder Kuerzel, ohne Ruecksicht auf Akzente) ----
+    const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const countryOf = tag => (Object.hasOwn(model.data.countries, tag) ? model.data.countries[tag] : null);
+    const countryName = tag => { const c = countryOf(tag); return c ? n(c) : /^D\d\d$/.test(tag) ? t("dynamicCountry", { tag }) : tag; };
+    const matches = (q, tag) => { const c = countryOf(tag); return !q || [tag, c && n(c), c?.en, c?.de].some(x => x && fold(x).includes(q)); };
+    /** Startforschung ist nur fuer einen Teil der Startlaender hinterlegt; ohne sie startet ein neuer Plan ohne Forschung. */
+    const hasStartResearch = tag => Array.isArray(countryOf(tag)?.research);
+
+    /**
+     * Durchsuchbare Liste. groups: [{label, items: [{tag, sub, badges, disabled}], collapsed}]; Gruppen mit
+     * collapsed=true klappen beim Suchen automatisch auf.
+     */
+    function countryPicker({ q, setQ, groups, selected, onPick, onConfirm, keyPrefix, searchKey, label }) {
+      const fq = fold(q.trim());
+      const shown = groups.map(g => ({ ...g, items: g.items.filter(it => matches(fq, it.tag)) })).filter(g => g.items.length);
+      const swatch = tag => { const c = countryOf(tag)?.color || store.state.countryColors?.[tag];
+        return h("span", { class: "swatch", style: Array.isArray(c) ? "background:rgb(" + c.join(" ") + ")" : null, "aria-hidden": "true" }); };
+      const row = it => h("button", { type: "button", role: "option", class: (it.tag === selected ? "on" : "") + (it.disabled ? " off" : ""),
+        "aria-selected": String(it.tag === selected), "aria-disabled": it.disabled ? "true" : null, "data-key": keyPrefix + it.tag,
+        title: it.disabled ? it.sub : null,
+        onclick: () => { if (!it.disabled) onPick(it.tag); }, ondblclick: () => { if (!it.disabled && onConfirm) onConfirm(it.tag); } },
+        h("span", { class: "c-name" }, swatch(it.tag), countryName(it.tag), h("small", { class: "muted" }, " " + it.tag),
+          ...(it.badges || []).map(b => h("span", { class: "pill c-badge" }, b))),
+        h("small", { class: "muted" }, it.sub || ""));
+      return h("div", { class: "country-picker" },
+        h("input", { type: "search", placeholder: t("countrySearch"), value: q, "data-key": searchKey, "aria-label": t("countrySearch"),
+          oninput: e => { setQ(e.target.value); app.rerender(); } }),
+        h("div", { class: "country-list", role: "listbox", "aria-label": label },
+          shown.length ? shown.map(g => g.collapsed && !fq
+            ? h("details", { class: "c-group" }, h("summary", {}, g.label + " (" + g.items.length + ")"), g.items.map(row))
+            : [h("div", { class: "c-group-head" }, g.label + " (" + g.items.length + ")"), g.items.map(row)])
+            : h("p", { class: "muted c-empty" }, t("nothingFound"))));
     }
 
     function createGame() {
-      const c = model.data.countries[chosen];
+      const c = countryOf(chosen);
       if (!c) return;
-      store.add(newProfile(n(c) + " (1836)", { country: chosen, research: c.research.slice() }));
+      const start = hasStartResearch(chosen);
+      store.add(newProfile(n(c) + (start ? " (1836)" : ""), { country: chosen, research: start ? c.research.slice() : [] }));
       location.hash = "#/planer";
     }
 
     function newGameCard() {
-      const list = countryList();
+      const tags = Object.keys(model.data.countries).sort((a, b) => countryName(a).localeCompare(countryName(b)));
+      const groups = [
+        { label: t("groupStart"), items: tags.filter(hasStartResearch).map(tag => ({ tag, sub: t("techCount", { n: countryOf(tag).research.length }) })) },
+        { label: t("groupFormableNew"), items: tags.filter(tag => !hasStartResearch(tag)).map(tag => ({ tag, sub: t("noStartResearch") })), collapsed: true },
+      ];
       return h("section", { class: "card" },
         h("h2", {}, t("newGame")),
         h("p", { class: "muted" }, t("newGameIntro")),
-        h("input", { type: "search", placeholder: t("countrySearch"), value: query, "data-key": "country-search",
-          "aria-label": t("countrySearch"), oninput: e => { query = e.target.value; app.rerender(); } }),
-        h("div", { class: "country-list", role: "listbox", "aria-label": t("newGame") },
-          list.slice(0, 300).map(([tag, c]) => h("button", { type: "button", role: "option",
-            class: tag === chosen ? "on" : null, "aria-selected": String(tag === chosen), "data-key": "c-" + tag,
-            onclick: () => { chosen = tag; app.rerender(); }, ondblclick: () => { chosen = tag; createGame(); } },
-            h("span", {}, n(c)), h("small", { class: "muted" }, tag + " · " + c.research.length)))),
+        countryPicker({ q: query, setQ: v => { query = v; }, groups, selected: chosen, onPick: tag => { chosen = tag; app.rerender(); },
+          onConfirm: tag => { chosen = tag; createGame(); }, keyPrefix: "c-", searchKey: "country-search", label: t("newGame") }),
         h("button", { type: "button", class: "primary", disabled: !chosen, onclick: createGame },
-          t("startGame") + (chosen ? ": " + n(model.data.countries[chosen]) : "")));
+          t("startGame") + (chosen ? ": " + countryName(chosen) : "")));
     }
 
     function plansCard() {
@@ -130,6 +158,24 @@
 
     /** Spielstand in den Plan der Partie uebernehmen. Automatisch (Live-Ordner): Plan nicht in den Vordergrund holen,
         eigene Umbenennung und im Planer geaenderte Verfahren behalten. */
+    /** Land im Spielstand waehlen: erkanntes Land zuerst, dann alle Laender mit Gebaeuden (auch spaeter gegruendete);
+        Laender, die es im Spielstand nicht gibt (formbar, freilassbar oder aufgeloest), stehen aufklappbar darunter. */
+    function saveCountryPicker(r) {
+      const inSave = new Set(r.countries.map(c => c.tag));
+      const levelsOf = Object.fromEntries(r.countries.map(c => [c.tag, c.levels]));
+      const ordered = r.countries.map(c => c.tag).sort((a, b) => (b === r.detected) - (a === r.detected) || levelsOf[b] - levelsOf[a]);
+      const notYet = Object.keys(model.data.countries).filter(tag => !inSave.has(tag))
+        .sort((a, b) => countryName(a).localeCompare(countryName(b)));
+      const groups = [
+        { label: t("groupInSave"), items: ordered.map(tag => ({ tag, sub: t("levelsShort", { n: num(levelsOf[tag], 0) }),
+          badges: tag === r.detected ? [t("badgeDetected")] : [] })) },
+        { label: t("groupFormable"), items: notYet.map(tag => ({ tag, sub: t("notFormedYet"), disabled: true })), collapsed: true },
+      ];
+      return countryPicker({ q: saveQuery, setQ: v => { saveQuery = v; }, groups, selected: r.country,
+        onPick: tag => { save.result = { ...r, ...r.forCountry(tag) }; app.rerender(); },
+        keyPrefix: "sc-", searchKey: "save-country-search", label: t("yourCountry") });
+    }
+
     function applySave(opts) {
       const auto = opts?.auto === true;
       const r = save.result;
@@ -137,13 +183,14 @@
       // Ein Plan je Partie (ohne Partie-ID: je Land): vorhandenen Plan aktualisieren, sonst neuen anlegen.
       const key = r.playthrough || "land:" + r.country;
       let profile = Object.values(store.state.profiles).find(p => p.playthrough && p.playthrough === key);
-      const country = model.data.countries[r.country];
+      const cname = r.country ? countryName(r.country) : "?";
       if (!profile) {
-        profile = store.add(newProfile((country ? n(country) : r.country || "?") + " – " + (r.date || ""),
+        profile = store.add(newProfile(cname + " – " + (r.date || ""),
           { country: r.country, playthrough: key }));
       } else if (!auto) store.activate(profile.id);
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       store.updateProfileById(profile.id, p => {
+        if (r.country) p.country = r.country; // z. B. Preussen -> Deutschland nach der Gruendung: Farbe und Name folgen
         p.research = r.research.filter(x => model.techs[x]);
         p.plan.existing = Object.fromEntries(Object.entries(r.existing).filter(([b]) => model.buildings[b]));
         const savePms = {};
@@ -154,7 +201,7 @@
           if (!auto || !own) p.plan.pms[b] = savePms[b];
         }
         p.savePms = savePms;
-        const autoName = (country ? n(country) : r.country) + " – " + r.date;
+        const autoName = cname + " – " + r.date;
         if (r.date && (!auto || !p.autoName || p.name === p.autoName)) { p.name = autoName; p.autoName = autoName; }
         // Landesboni je Gebaeudetyp messen (Durchsatz minus Skaleneffekt minus Forschung)
         const bonus = root.V3.economy.measureCountryBonus(model, r.buildings || [], p.research);
@@ -241,12 +288,36 @@
       app.rerender();
     }
 
+    /* Spielstaende liegen immer unter Dokumente/Paradox Interactive/Victoria 3/save games. Ein Browser darf einen Pfad
+       aber nicht selbst oeffnen: Der Dialog startet deshalb in "Dokumente" (beim naechsten Mal im zuletzt gewaehlten
+       Ordner), und vom gewaehlten Ordner aus sucht der Atlas den Save-Ordner selbst. Nur wenn er ihn nicht findet, fragt er. */
+    const SAVE_PATH = ["Paradox Interactive", "Victoria 3", "save games"];
+    async function hasSaves(dir) {
+      try { for await (const e of dir.values()) if (e.kind === "file" && /\.v3$/i.test(e.name)) return true; } catch (e) { /* */ }
+      return false;
+    }
+    async function resolveSaveDir(dir) {
+      if (String(dir.name || "").toLowerCase() === "save games" || await hasSaves(dir)) return dir;
+      // Gewaehlt: Dokumente, "Paradox Interactive" oder "Victoria 3" -> den Rest des Pfads selbst gehen
+      for (let i = 0; i < SAVE_PATH.length; i++) {
+        let cur = dir;
+        try {
+          for (const part of SAVE_PATH.slice(i)) cur = await cur.getDirectoryHandle(part);
+          return cur;
+        } catch (e) { /* naechste Variante */ }
+      }
+      return null;
+    }
+
     async function watchFolder() {
       if (!root.showDirectoryPicker) { save.showFolderHelp = true; app.rerender(); return; }
-      let handle;
-      try { handle = await root.showDirectoryPicker({ id: "v3saves", mode: "read" }); } catch (e) { return; }
-      remember(handle);
-      startWatching(handle);
+      let picked;
+      try { picked = await root.showDirectoryPicker({ id: "v3saves", mode: "read", startIn: "documents" }); } catch (e) { return; }
+      const dir = await resolveSaveDir(picked);
+      if (!dir) { save.folderNotFound = picked.name || "?"; app.rerender(); return; }
+      save.folderNotFound = null;
+      remember(dir);
+      startWatching(dir);
     }
 
     async function reconnect() {
@@ -293,17 +364,12 @@
         status = h("p", { class: "error" }, known.includes(save.error) ? t("saveErr_" + save.error) : t("saveError", { msg: save.error }));
       } else if (save.status === "done") {
         const r = save.result;
-        const country = model.data.countries[r.country];
-        const name = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
         status = h("div", {},
           h("p", {}, h("span", { class: "pill" }, r.kind === "binary" ? t("kindBinary") : t("kindText")), " ",
-            t("saveRead", { country: country ? n(country) : r.country, date: r.date || "?",
+            t("saveRead", { country: countryName(r.country), date: r.date || "?",
               techs: r.research.length, buildings: Object.keys(r.existing).length })),
-          r.countries.length > 1 ? h("label", { class: "field" }, r.detected ? t("yourCountry") : t("pickCountry"),
-            h("select", { "data-key": "save-country", onchange: e => {
-              save.result = { ...r, ...r.forCountry(e.target.value) }; app.rerender();
-            } }, r.countries.map(c => h("option", { value: c.tag, selected: c.tag === r.country },
-              name(c.tag) + " (" + c.tag + ")" + (c.tag === r.detected ? " ✓" : ""))))) : null,
+          r.countries.length > 1 ? h("div", { class: "field" }, h("span", {}, r.detected ? t("yourCountry") : t("pickCountry")),
+            saveCountryPicker(r)) : null,
           h("button", { type: "button", class: "primary", onclick: applySave }, t("applySave")));
       }
       return h("section", { class: "card" },
@@ -316,8 +382,10 @@
             ? h("button", { type: "button", class: "ghost", onclick: () => stopWatching(true) }, t("stopWatching"))
             : save.stored
               ? h("button", { type: "button", class: "primary", onclick: reconnect }, t("reconnect", { name: save.stored.name }))
-              : h("button", { type: "button", class: "ghost", onclick: watchFolder }, t("watchFolder")),
+              : h("button", { type: "button", class: "ghost", "data-key": "watch-folder", onclick: watchFolder }, t("watchFolder")),
           fileInput),
+        browser.folderApi && !save.handle && !save.stored ? h("p", { class: "muted small" }, t("watchFolderHint")) : null,
+        save.folderNotFound && !save.handle ? h("p", { class: "error", role: "alert" }, t("watchFolderNotFound", { name: save.folderNotFound })) : null,
         !browser.folderApi && (browser.brave || save.showFolderHelp) ? folderHelp() : null,
         save.handle ? h("p", { class: "live" }, h("span", { class: "dot", "aria-hidden": "true" }),
           t("watching", { name: save.handle.name })) : null,

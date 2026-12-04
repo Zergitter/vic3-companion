@@ -42,9 +42,10 @@ steelworking = { era = era_1 category = production unlocking_technologies = { sh
 shaft_mining = { era = era_1 category = production modifier = { building_iron_mine_throughput_add = 0.1 } }
 bessemer_process = { era = era_2 category = production unlocking_technologies = { steelworking } }
 """,
-    "common/country_definitions/00_c.txt": 'PRU = { color = { 40 60 110 } country_type = recognized }\nAUS = { color = hsv { 0 1 1 } }\n',
-    "localization/english/x_l_english.yml": 'l_english:\n pm_blister_steel_process:0 "Blister Steel Process"\n iron:0 "Iron"\n',
-    "localization/german/x_l_german.yml": 'l_german:\n pm_blister_steel_process:0 "Zementstahl-Verfahren"\n iron:0 "Eisen"\n',
+    "common/country_definitions/00_c.txt": 'PRU = { color = { 40 60 110 } country_type = recognized }\nAUS = { color = hsv { 0 1 1 } }\n'
+                                           'GER = { color = { 10 10 10 } }\nD00 = { dynamic_country_definition = yes }\n',
+    "localization/english/x_l_english.yml": 'l_english:\n pm_blister_steel_process:0 "Blister Steel Process"\n iron:0 "Iron"\n GER: "Germany"\n',
+    "localization/german/x_l_german.yml": 'l_german:\n pm_blister_steel_process:0 "Zementstahl-Verfahren"\n iron:0 "Eisen"\n GER: "Deutschland"\n',
 }
 
 
@@ -87,6 +88,9 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(self.data["goodsOrder"], ["iron", "coal", "steel", "tools"])
         self.assertEqual(self.data["countries"]["PRU"]["color"], [40, 60, 110])
         self.assertEqual(self.data["countries"]["AUS"]["color"], [255, 0, 0])
+        # erst im Spiel gegruendete Laender kommen dazu, dynamische Platzhalter nicht
+        self.assertEqual(self.data["countries"]["GER"], {"en": "Germany", "de": "Deutschland", "color": [10, 10, 10]})
+        self.assertNotIn("D00", self.data["countries"])
 
 
 WORLD = {
