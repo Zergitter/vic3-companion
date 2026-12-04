@@ -128,11 +128,8 @@
           fileInput));
     }
 
-    async function readFile(file) {
-      save.status = "reading"; save.error = null; app.rerender();
-      try {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        known = known || { buildings: new Set(Object.keys(model.buildings)), methods: new Set(Object.keys(model.methods)),
+    function getKnown() {
+      return known || (known = { buildings: new Set(Object.keys(model.buildings)), methods: new Set(Object.keys(model.methods)),
           techs: new Set(Object.keys(model.techs)),
           names: new Map(Object.entries(model.data.countries).flatMap(([tag, c]) => [[c.de.toLowerCase(), tag], [c.en.toLowerCase(), tag]])),
           goodsOrder: model.data.goodsOrder,
@@ -142,8 +139,17 @@
             const o = {};
             for (const pm of pms) for (const [g, v] of Object.entries(model.methods[pm]?.out || {})) o[g] = (o[g] || 0) + v;
             return o;
-          } };
-        const res = await root.V3.savegame.read(bytes, { known, preferTag: store.profile.country || undefined });
+          } });
+    }
+    async function parseFile(file, preferTag) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      return root.V3.savegame.read(bytes, { known: getKnown(), preferTag: preferTag || undefined });
+    }
+
+    async function readFile(file) {
+      save.status = "reading"; save.error = null; app.rerender();
+      try {
+        const res = await parseFile(file, store.profile.country);
         save.result = res;
         save.status = res.ok ? "done" : "error";
         save.error = res.ok ? null : res.error;
@@ -176,6 +182,89 @@
         keyPrefix: "sc-", searchKey: "save-country-search", label: t("yourCountry") });
     }
 
+    // ---- Verlauf fuer die Boerse ----
+    const dateKey = d => { const [y, m, dd] = String(d || "0.0.0").split(".").map(Number); return y * 10000 + (m || 0) * 100 + (dd || 0); };
+    /** Kurs, Angebot und Nachfrage deines Markts (und beobachteter fremder Maerkte) zu einem Save. */
+    function snapshotOf(r, watch) {
+      const snap = { date: r.date, price: {}, supply: {}, demand: {} };
+      for (const [g, w] of Object.entries(r.world?.goods || {})) {
+        if (Number.isFinite(w.price)) snap.price[g] = w.price;
+        snap.supply[g] = w.mp; snap.demand[g] = w.mc;
+      }
+      const others = Object.fromEntries((r.world?.markets || []).filter(m => watch.includes(m.leader))
+        .map(m => [m.leader, { price: m.prices, supply: m.supply, demand: m.demand }]));
+      if (Object.keys(others).length) snap.markets = others;
+      return snap;
+    }
+    function mergeHistory(history, snap) {
+      return [...(history || []).filter(s => s.date !== snap.date), snap].sort((a, b) => dateKey(a.date) - dateKey(b.date)).slice(-240);
+    }
+    /** Weltmarkt-Verlaeufe mehrerer Saves zu einem Verlauf zusammenfuehren (Wochenraster, hoechstens 10 Jahre). */
+    function mergeWorld(prev, ph) {
+      if (!ph?.goods) return prev || null;
+      const { dayOf } = root.V3.ui;
+      const step = ph.stepDays || 7, end = dayOf(ph.end);
+      const pts = {}; // Ware -> Tag -> Kurs
+      const add = (g, d, v) => { if (Number.isFinite(v)) (pts[g] = pts[g] || {})[d] = v; };
+      if (prev?.goods) for (const [g, list] of Object.entries(prev.goods)) list.forEach((v, i) => add(g, prev.start + i * prev.step, v));
+      for (const [g, list] of Object.entries(ph.goods)) list.forEach((v, i) => add(g, end - (list.length - 1 - i) * step, v));
+      const days = Object.values(pts).flatMap(m => Object.keys(m).map(Number));
+      const last = Math.max(...days);
+      const start = Math.max(Math.min(...days), last - 520 * step);
+      const n = Math.floor((last - start) / step) + 1;
+      const goods = {};
+      for (const [g, m] of Object.entries(pts)) {
+        // auf das Wochenraster legen (Saves koennen um Tage versetzt sein)
+        const arr = new Array(n).fill(null);
+        for (const [d, v] of Object.entries(m)) { const i = Math.round((Number(d) - start) / step); if (i >= 0 && i < n) arr[i] = v; }
+        goods[g] = arr;
+      }
+      return { step, start, goods };
+    }
+
+    /** Aelterer Save derselben Partie: nur den Verlauf ergaenzen, aktuellen Stand nicht ueberschreiben. */
+    function addHistoryOnly(profileId, r) {
+      store.updateProfileById(profileId, p => {
+        if (!p.economy) return;
+        const watch = (p.economy.watch || []).slice(0, 5);
+        if (r.world && r.date) p.economy.history = mergeHistory(p.economy.history, snapshotOf(r, watch));
+        p.economy.worldHist = mergeWorld(p.economy.worldHist || mergeWorld(null, p.economy.priceHistory), r.priceHistory);
+      }, "plan");
+    }
+
+    /** Mehrere Saves einlesen (Dateiauswahl oder ganzer Save-Ordner) und den Verlauf der passenden Partie(en) ergaenzen. */
+    app.backfillSaves = async function (files) {
+      const st = app.ui.backfill = { done: 0, total: files.length, added: 0, other: 0, failed: 0, from: null };
+      app.rerender();
+      for (const file of files) {
+        try {
+          const r = await parseFile(file, store.profile.country);
+          if (!r.ok) st.failed++;
+          else {
+            const key = r.playthrough || "land:" + r.country;
+            const profile = Object.values(store.state.profiles).find(p => p.playthrough && p.playthrough === key);
+            if (!profile || !profile.economy) st.other++;
+            else if (dateKey(r.date) > dateKey(profile.economy.date)) { save.result = r; applySave({ auto: true, quiet: true }); st.added++; }
+            else { addHistoryOnly(profile.id, r); st.added++; }
+            if (r.ok && (!st.from || dateKey(r.date) < dateKey(st.from))) st.from = r.date;
+          }
+        } catch (e) { st.failed++; }
+        st.done++;
+        app.rerender();
+      }
+      st.finished = true;
+      toast(t("backfillDone", { n: st.added, from: st.from || "?" }));
+      app.rerender();
+    };
+    /** Alle .v3-Dateien des verbundenen Save-Ordners (fuer "Alle Saves im Ordner einlesen"). */
+    app.saveFolderFiles = async function () {
+      const dir = save.handle;
+      if (!dir) return null;
+      const out = [];
+      for await (const e of dir.values()) if (e.kind === "file" && /\.v3$/i.test(e.name)) out.push(await e.getFile());
+      return out.sort((a, b) => a.lastModified - b.lastModified);
+    };
+
     function applySave(opts) {
       const auto = opts?.auto === true;
       const r = save.result;
@@ -188,6 +277,13 @@
         profile = store.add(newProfile(cname + " – " + (r.date || ""),
           { country: r.country, playthrough: key }));
       } else if (!auto) store.activate(profile.id);
+      // aelter als der aktuelle Stand dieser Partie: nur den Verlauf ergaenzen
+      const cur = store.state.profiles[profile.id];
+      if (cur.economy?.date && r.date && dateKey(r.date) < dateKey(cur.economy.date)) {
+        addHistoryOnly(profile.id, r);
+        if (!opts?.quiet) toast(t("historyAdded", { date: r.date }));
+        return;
+      }
       const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       store.updateProfileById(profile.id, p => {
         if (r.country) p.country = r.country; // z. B. Preussen -> Deutschland nach der Gruendung: Farbe und Name folgen
@@ -208,29 +304,30 @@
         p.plan.countryBonus = Object.fromEntries(Object.entries(bonus).map(([b, v]) => [b, v.pct]));
         if (r.colors && Object.keys(r.colors).length) setTimeout(() => store.addCountryColors(r.colors), 0);
         p.laws = r.laws || null;
-        // Boerse: Kurs, Angebot und Nachfrage deines Markts je Save sammeln (gleiches Datum ersetzt, nach Datum sortiert)
-        const key = d => { const [y, m, dd] = String(d || "0.0.0").split(".").map(Number); return y * 10000 + (m || 0) * 100 + (dd || 0); };
-        // fremde Maerkte, die du dir in der Boerse ansiehst (hoechstens 5), bekommen ebenfalls einen Verlauf
+        // Boerse: Kurs, Angebot und Nachfrage deines Markts je Save sammeln (gleiches Datum ersetzt, nach Datum sortiert);
+        // fremde Maerkte, die du dir ansiehst (hoechstens 5), ebenso. Weltmarkt-Verlaeufe mehrerer Saves zusammenfuehren.
         const watch = (p.economy?.watch || []).slice(0, 5);
-        let history = (p.economy?.history || []).filter(s => s.date !== r.date);
-        if (r.world && r.date) {
-          const snap = { date: r.date, price: {}, supply: {}, demand: {} };
-          for (const [g, w] of Object.entries(r.world.goods || {})) {
-            if (Number.isFinite(w.price)) snap.price[g] = w.price;
-            snap.supply[g] = w.mp; snap.demand[g] = w.mc;
-          }
-          const others = Object.fromEntries((r.world.markets || []).filter(m => watch.includes(m.leader))
-            .map(m => [m.leader, { price: m.prices, supply: m.supply, demand: m.demand }]));
-          if (Object.keys(others).length) snap.markets = others;
-          history = [...history, snap].sort((a, b) => key(a.date) - key(b.date)).slice(-120);
-        }
+        const history = r.world && r.date ? mergeHistory(p.economy?.history, snapshotOf(r, watch)) : p.economy?.history || [];
+        const worldHist = mergeWorld(p.economy?.worldHist || mergeWorld(null, p.economy?.priceHistory), r.priceHistory);
+        // Bevoelkerungskonsum (Schaetzung aus Pops, Kaufpaketen und Beduerfnissen; am Weltmarkt geeicht)
+        const eco = root.V3.economy;
+        const worldPrices = Object.fromEntries(Object.entries(r.priceHistory?.goods || {}).map(([g, l]) => [g, l[l.length - 1]]));
+        const popFactor = r.world ? eco.popCalibration(model, r.world, worldPrices) : null;
+        const mSupply = Object.fromEntries(Object.entries(r.world?.goods || {}).map(([g, w]) => [g, w.mp]));
+        const wSupply = Object.fromEntries(Object.entries(r.world?.goods || {}).map(([g, w]) => [g, w.wp]));
+        const pw = r.world?.popWealth;
+        const popConsumed = popFactor && pw ? eco.popDemand(model, pw.country, mSupply, popFactor) : null;
+        const popMarket = popFactor && pw ? eco.popDemand(model, pw.market, mSupply, popFactor) : null;
+        const popWorld = popFactor && pw ? eco.popDemand(model, pw.world, wSupply, popFactor) : null;
+        if (history.length && popMarket) history[history.findIndex(s => s.date === r.date)].pop = popMarket;
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
-          population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch,
+          population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch, worldHist,
+          popConsumed, popMarket, popWorld, popFactor,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
             throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;
       }, "research");
-      toast(t("applied", { name: store.state.profiles[profile.id]?.name || "" }));
+      if (!opts?.quiet) toast(t("applied", { name: store.state.profiles[profile.id]?.name || "" }));
     }
 
     // ---- Live-Verbindung zum Spielstand-Ordner (File System Access API, Chrome/Edge) ----

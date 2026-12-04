@@ -245,7 +245,7 @@ def extract(game, version, previous):
 # ---------- Staaten, Staatsmerkmale, Konstanten ----------
 # Ohne common/building_groups: bekannte Untergruppe (Merkmale fuer bg_agriculture gelten auch fuer Grundnahrungs-Hoefe)
 GROUP_PARENT_FALLBACK = {"bg_staple_crops": "bg_agriculture"}
-DEFINES = {"PRICE_RANGE": "priceRange", "BUY_SELL_DIFF_AT_MAX_FACTOR": "buySellDiffAtMax",
+DEFINES = {"PRICE_RANGE": "priceRange", "BUY_SELL_DIFF_AT_MAX_FACTOR": "buySellDiffAtMax", "POP_SIZE_PACKAGE": "popSizePackage",
            "GOODS_SHORTAGE_PENALTY_THRESHOLD": "shortagePenaltyThreshold", "ECONOMY_OF_SCALE_START_LEVEL": "economyOfScaleStartLevel"}
 
 
@@ -316,6 +316,27 @@ def extract_world(roots, buildings, previous, de=None, en=None):
     if folder:
         parents = {k: get(v, "parent_group") for k, v in read_folder(folder).items() if get(v, "parent_group")}
     out["groupParents"] = parents
+    # Bevoelkerungsbedarf: Kaufpakete je Wohlstandsstufe (Bedarf je 10.000 Pops und Woche) und welche Waren ein Bedarf deckt
+    folder = find(roots, "common/buy_packages")
+    if folder:
+        packages = {}
+        for key, body in read_folder(folder).items():
+            m = re.fullmatch(r"wealth_(\d+)", key)
+            if m:
+                packages[int(m[1])] = {k: num(v) for k, v in get(body, "goods", []) or [] if k and isinstance(v, str)}
+        out["buyPackages"] = {str(k): packages[k] for k in sorted(packages)}
+    folder = find(roots, "common/pop_needs")
+    if folder:
+        needs = {}
+        for key, body in read_folder(folder).items():
+            entries = []
+            for k, v in body:
+                if k == "entry" and isinstance(v, list) and get(v, "goods"):
+                    entries.append({"goods": get(v, "goods"), "weight": num(get(v, "weight", 1), 1),
+                                    "max": num(get(v, "max_supply_share", 1), 1), "min": num(get(v, "min_supply_share", 0), 0)})
+            if entries:
+                needs[key] = {"default": get(body, "default"), "entries": entries}
+        out["popNeeds"] = needs
     folder = find(roots, "common/defines")
     if folder:
         found = {}

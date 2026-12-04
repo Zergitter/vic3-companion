@@ -2197,6 +2197,1137 @@
    ]
   }
  },
+ "buyPackages": {
+  "1": {
+   "popneed_basic_food": 90.0,
+   "popneed_heating": 15.0,
+   "popneed_intoxicants": 23.0,
+   "popneed_simple_clothing": 23.0
+  },
+  "10": {
+   "popneed_basic_food": 131.0,
+   "popneed_crude_items": 41.0,
+   "popneed_free_movement": 3.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 7.0,
+   "popneed_intoxicants": 50.0,
+   "popneed_services": 23.0,
+   "popneed_simple_clothing": 41.0,
+   "popneed_standard_clothing": 7.0,
+   "popneed_stimulants": 26.0
+  },
+  "11": {
+   "popneed_basic_food": 138.0,
+   "popneed_crude_items": 36.0,
+   "popneed_free_movement": 8.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 19.0,
+   "popneed_intoxicants": 52.0,
+   "popneed_services": 28.0,
+   "popneed_simple_clothing": 36.0,
+   "popneed_standard_clothing": 19.0,
+   "popneed_stimulants": 30.0
+  },
+  "12": {
+   "popneed_basic_food": 148.0,
+   "popneed_crude_items": 25.0,
+   "popneed_free_movement": 13.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 34.0,
+   "popneed_intoxicants": 53.0,
+   "popneed_services": 37.0,
+   "popneed_simple_clothing": 30.0,
+   "popneed_standard_clothing": 30.0,
+   "popneed_stimulants": 33.0
+  },
+  "13": {
+   "popneed_basic_food": 153.0,
+   "popneed_crude_items": 15.0,
+   "popneed_free_movement": 14.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 55.0,
+   "popneed_intoxicants": 56.0,
+   "popneed_services": 44.0,
+   "popneed_simple_clothing": 13.0,
+   "popneed_standard_clothing": 62.0,
+   "popneed_stimulants": 35.0
+  },
+  "14": {
+   "popneed_basic_food": 157.0,
+   "popneed_crude_items": 8.0,
+   "popneed_free_movement": 16.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 71.0,
+   "popneed_intoxicants": 60.0,
+   "popneed_services": 54.0,
+   "popneed_simple_clothing": 7.0,
+   "popneed_standard_clothing": 81.0,
+   "popneed_stimulants": 39.0
+  },
+  "15": {
+   "popneed_basic_food": 159.0,
+   "popneed_free_movement": 20.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 81.0,
+   "popneed_intoxicants": 61.0,
+   "popneed_luxury_drinks": 18.0,
+   "popneed_luxury_items": 11.0,
+   "popneed_services": 61.0,
+   "popneed_standard_clothing": 95.0,
+   "popneed_stimulants": 40.0
+  },
+  "16": {
+   "popneed_basic_food": 161.0,
+   "popneed_free_movement": 24.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 90.0,
+   "popneed_intoxicants": 65.0,
+   "popneed_luxury_drinks": 26.0,
+   "popneed_luxury_items": 22.0,
+   "popneed_services": 71.0,
+   "popneed_standard_clothing": 102.0,
+   "popneed_stimulants": 42.0
+  },
+  "17": {
+   "popneed_basic_food": 164.0,
+   "popneed_free_movement": 26.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 99.0,
+   "popneed_intoxicants": 70.0,
+   "popneed_luxury_drinks": 42.0,
+   "popneed_luxury_items": 36.0,
+   "popneed_services": 82.0,
+   "popneed_standard_clothing": 105.0,
+   "popneed_stimulants": 44.0
+  },
+  "18": {
+   "popneed_basic_food": 166.0,
+   "popneed_free_movement": 29.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 108.0,
+   "popneed_intoxicants": 71.0,
+   "popneed_luxury_drinks": 61.0,
+   "popneed_luxury_items": 53.0,
+   "popneed_services": 93.0,
+   "popneed_standard_clothing": 108.0,
+   "popneed_stimulants": 46.0
+  },
+  "19": {
+   "popneed_basic_food": 168.0,
+   "popneed_free_movement": 37.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 116.0,
+   "popneed_intoxicants": 73.0,
+   "popneed_luxury_drinks": 78.0,
+   "popneed_luxury_items": 74.0,
+   "popneed_services": 105.0,
+   "popneed_standard_clothing": 112.0,
+   "popneed_stimulants": 47.0
+  },
+  "2": {
+   "popneed_basic_food": 94.0,
+   "popneed_heating": 17.0,
+   "popneed_intoxicants": 27.0,
+   "popneed_simple_clothing": 27.0
+  },
+  "20": {
+   "popneed_basic_food": 158.0,
+   "popneed_communication": 16.0,
+   "popneed_free_movement": 40.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 118.0,
+   "popneed_intoxicants": 75.0,
+   "popneed_leisure": 16.0,
+   "popneed_luxury_drinks": 91.0,
+   "popneed_luxury_food": 8.0,
+   "popneed_luxury_items": 95.0,
+   "popneed_services": 114.0,
+   "popneed_standard_clothing": 115.0,
+   "popneed_stimulants": 49.0
+  },
+  "21": {
+   "popneed_basic_food": 154.0,
+   "popneed_communication": 18.0,
+   "popneed_free_movement": 45.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 121.0,
+   "popneed_intoxicants": 83.0,
+   "popneed_leisure": 18.0,
+   "popneed_luxury_drinks": 109.0,
+   "popneed_luxury_food": 18.0,
+   "popneed_luxury_items": 117.0,
+   "popneed_services": 126.0,
+   "popneed_standard_clothing": 126.0,
+   "popneed_stimulants": 52.0
+  },
+  "22": {
+   "popneed_basic_food": 151.0,
+   "popneed_communication": 20.0,
+   "popneed_free_movement": 48.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 125.0,
+   "popneed_intoxicants": 92.0,
+   "popneed_leisure": 20.0,
+   "popneed_luxury_drinks": 129.0,
+   "popneed_luxury_food": 28.0,
+   "popneed_luxury_items": 148.0,
+   "popneed_services": 144.0,
+   "popneed_standard_clothing": 129.0,
+   "popneed_stimulants": 54.0
+  },
+  "23": {
+   "popneed_basic_food": 154.0,
+   "popneed_communication": 21.0,
+   "popneed_free_movement": 51.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 126.0,
+   "popneed_intoxicants": 98.0,
+   "popneed_leisure": 31.0,
+   "popneed_luxury_drinks": 150.0,
+   "popneed_luxury_food": 39.0,
+   "popneed_luxury_items": 179.0,
+   "popneed_services": 161.0,
+   "popneed_standard_clothing": 132.0,
+   "popneed_stimulants": 56.0
+  },
+  "24": {
+   "popneed_basic_food": 157.0,
+   "popneed_communication": 23.0,
+   "popneed_free_movement": 67.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 134.0,
+   "popneed_intoxicants": 108.0,
+   "popneed_leisure": 34.0,
+   "popneed_luxury_drinks": 169.0,
+   "popneed_luxury_food": 57.0,
+   "popneed_luxury_items": 210.0,
+   "popneed_services": 179.0,
+   "popneed_standard_clothing": 134.0,
+   "popneed_stimulants": 50.0
+  },
+  "25": {
+   "popneed_basic_food": 162.0,
+   "popneed_communication": 25.0,
+   "popneed_free_movement": 74.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 147.0,
+   "popneed_intoxicants": 120.0,
+   "popneed_leisure": 38.0,
+   "popneed_luxury_drinks": 184.0,
+   "popneed_luxury_food": 74.0,
+   "popneed_luxury_items": 247.0,
+   "popneed_services": 207.0,
+   "popneed_standard_clothing": 153.0,
+   "popneed_stimulants": 45.0
+  },
+  "26": {
+   "popneed_basic_food": 164.0,
+   "popneed_communication": 28.0,
+   "popneed_free_movement": 82.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 161.0,
+   "popneed_intoxicants": 134.0,
+   "popneed_leisure": 55.0,
+   "popneed_luxury_drinks": 202.0,
+   "popneed_luxury_food": 84.0,
+   "popneed_luxury_items": 281.0,
+   "popneed_services": 235.0,
+   "popneed_standard_clothing": 161.0,
+   "popneed_stimulants": 40.0
+  },
+  "27": {
+   "popneed_basic_food": 152.0,
+   "popneed_communication": 31.0,
+   "popneed_free_movement": 91.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 183.0,
+   "popneed_intoxicants": 148.0,
+   "popneed_leisure": 60.0,
+   "popneed_luxury_drinks": 226.0,
+   "popneed_luxury_food": 103.0,
+   "popneed_luxury_items": 330.0,
+   "popneed_services": 268.0,
+   "popneed_standard_clothing": 161.0,
+   "popneed_stimulants": 35.0
+  },
+  "28": {
+   "popneed_basic_food": 127.0,
+   "popneed_communication": 33.0,
+   "popneed_free_movement": 115.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 196.0,
+   "popneed_intoxicants": 164.0,
+   "popneed_leisure": 83.0,
+   "popneed_luxury_drinks": 245.0,
+   "popneed_luxury_food": 147.0,
+   "popneed_luxury_items": 379.0,
+   "popneed_services": 290.0,
+   "popneed_standard_clothing": 161.0,
+   "popneed_stimulants": 30.0
+  },
+  "29": {
+   "popneed_basic_food": 102.0,
+   "popneed_communication": 36.0,
+   "popneed_free_movement": 127.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 209.0,
+   "popneed_intoxicants": 181.0,
+   "popneed_leisure": 89.0,
+   "popneed_luxury_drinks": 270.0,
+   "popneed_luxury_food": 199.0,
+   "popneed_luxury_items": 425.0,
+   "popneed_services": 344.0,
+   "popneed_standard_clothing": 161.0,
+   "popneed_stimulants": 25.0
+  },
+  "3": {
+   "popneed_basic_food": 98.0,
+   "popneed_heating": 19.0,
+   "popneed_intoxicants": 31.0,
+   "popneed_simple_clothing": 33.0
+  },
+  "30": {
+   "popneed_communication": 63.0,
+   "popneed_free_movement": 165.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 209.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 102.0,
+   "popneed_luxury_drinks": 289.0,
+   "popneed_luxury_food": 265.0,
+   "popneed_luxury_items": 515.0,
+   "popneed_services": 397.0,
+   "popneed_standard_clothing": 161.0,
+   "popneed_stimulants": 20.0
+  },
+  "31": {
+   "popneed_communication": 91.0,
+   "popneed_free_movement": 181.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 113.0,
+   "popneed_luxury_drinks": 317.0,
+   "popneed_luxury_food": 317.0,
+   "popneed_luxury_items": 589.0,
+   "popneed_services": 453.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "32": {
+   "popneed_communication": 124.0,
+   "popneed_free_movement": 223.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 124.0,
+   "popneed_luxury_drinks": 347.0,
+   "popneed_luxury_food": 347.0,
+   "popneed_luxury_items": 669.0,
+   "popneed_services": 495.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "33": {
+   "popneed_communication": 137.0,
+   "popneed_free_movement": 247.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 137.0,
+   "popneed_luxury_drinks": 385.0,
+   "popneed_luxury_food": 385.0,
+   "popneed_luxury_items": 769.0,
+   "popneed_services": 550.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "34": {
+   "popneed_communication": 152.0,
+   "popneed_free_movement": 274.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 152.0,
+   "popneed_luxury_drinks": 426.0,
+   "popneed_luxury_food": 426.0,
+   "popneed_luxury_items": 883.0,
+   "popneed_services": 609.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "35": {
+   "popneed_communication": 199.0,
+   "popneed_free_movement": 331.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 199.0,
+   "popneed_luxury_drinks": 430.0,
+   "popneed_luxury_food": 464.0,
+   "popneed_luxury_items": 993.0,
+   "popneed_services": 662.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "36": {
+   "popneed_communication": 220.0,
+   "popneed_free_movement": 366.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 220.0,
+   "popneed_luxury_drinks": 476.0,
+   "popneed_luxury_food": 549.0,
+   "popneed_luxury_items": 1098.0,
+   "popneed_services": 732.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "37": {
+   "popneed_communication": 244.0,
+   "popneed_free_movement": 407.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 244.0,
+   "popneed_luxury_drinks": 530.0,
+   "popneed_luxury_food": 611.0,
+   "popneed_luxury_items": 1222.0,
+   "popneed_services": 815.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "38": {
+   "popneed_communication": 272.0,
+   "popneed_free_movement": 453.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 272.0,
+   "popneed_luxury_drinks": 589.0,
+   "popneed_luxury_food": 680.0,
+   "popneed_luxury_items": 1359.0,
+   "popneed_services": 906.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "39": {
+   "popneed_communication": 349.0,
+   "popneed_free_movement": 499.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 299.0,
+   "popneed_luxury_drinks": 649.0,
+   "popneed_luxury_food": 749.0,
+   "popneed_luxury_items": 1497.0,
+   "popneed_services": 998.0,
+   "popneed_standard_clothing": 161.0
+  },
+  "4": {
+   "popneed_basic_food": 105.0,
+   "popneed_heating": 21.0,
+   "popneed_intoxicants": 37.0,
+   "popneed_simple_clothing": 37.0
+  },
+  "40": {
+   "popneed_communication": 450.0,
+   "popneed_free_movement": 562.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 394.0,
+   "popneed_luxury_drinks": 675.0,
+   "popneed_luxury_food": 843.0,
+   "popneed_luxury_items": 1687.0,
+   "popneed_services": 1124.0
+  },
+  "41": {
+   "popneed_communication": 565.0,
+   "popneed_free_movement": 628.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 440.0,
+   "popneed_luxury_drinks": 754.0,
+   "popneed_luxury_food": 879.0,
+   "popneed_luxury_items": 1822.0,
+   "popneed_services": 1256.0
+  },
+  "42": {
+   "popneed_communication": 689.0,
+   "popneed_free_movement": 689.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 482.0,
+   "popneed_luxury_drinks": 826.0,
+   "popneed_luxury_food": 964.0,
+   "popneed_luxury_items": 1997.0,
+   "popneed_services": 1377.0
+  },
+  "43": {
+   "popneed_communication": 776.0,
+   "popneed_free_movement": 776.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 543.0,
+   "popneed_luxury_drinks": 931.0,
+   "popneed_luxury_food": 1009.0,
+   "popneed_luxury_items": 2173.0,
+   "popneed_services": 1552.0
+  },
+  "44": {
+   "popneed_communication": 850.0,
+   "popneed_free_movement": 850.0,
+   "popneed_heating": 26.0,
+   "popneed_household_items": 238.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 680.0,
+   "popneed_luxury_drinks": 1020.0,
+   "popneed_luxury_food": 1105.0,
+   "popneed_luxury_items": 2380.0,
+   "popneed_services": 1700.0
+  },
+  "45": {
+   "popneed_communication": 980.0,
+   "popneed_free_movement": 980.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 784.0,
+   "popneed_luxury_drinks": 1078.0,
+   "popneed_luxury_food": 1274.0,
+   "popneed_luxury_items": 2646.0,
+   "popneed_services": 1960.0
+  },
+  "46": {
+   "popneed_communication": 1070.0,
+   "popneed_free_movement": 1070.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 963.0,
+   "popneed_luxury_drinks": 1177.0,
+   "popneed_luxury_food": 1391.0,
+   "popneed_luxury_items": 2888.0,
+   "popneed_services": 2139.0
+  },
+  "47": {
+   "popneed_communication": 1179.0,
+   "popneed_free_movement": 1179.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 1179.0,
+   "popneed_luxury_drinks": 1297.0,
+   "popneed_luxury_food": 1533.0,
+   "popneed_luxury_items": 3065.0,
+   "popneed_services": 2358.0
+  },
+  "48": {
+   "popneed_communication": 1299.0,
+   "popneed_free_movement": 1299.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 1299.0,
+   "popneed_luxury_drinks": 1429.0,
+   "popneed_luxury_food": 1689.0,
+   "popneed_luxury_items": 3378.0,
+   "popneed_services": 2598.0
+  },
+  "49": {
+   "popneed_communication": 1446.0,
+   "popneed_free_movement": 1446.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 1446.0,
+   "popneed_luxury_drinks": 1590.0,
+   "popneed_luxury_food": 1879.0,
+   "popneed_luxury_items": 3614.0,
+   "popneed_services": 2891.0
+  },
+  "5": {
+   "popneed_basic_food": 106.0,
+   "popneed_crude_items": 13.0,
+   "popneed_heating": 22.0,
+   "popneed_intoxicants": 41.0,
+   "popneed_simple_clothing": 39.0
+  },
+  "50": {
+   "popneed_communication": 1593.0,
+   "popneed_free_movement": 1593.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 1593.0,
+   "popneed_luxury_drinks": 1752.0,
+   "popneed_luxury_food": 2070.0,
+   "popneed_luxury_items": 3982.0,
+   "popneed_services": 3185.0
+  },
+  "51": {
+   "popneed_communication": 1772.0,
+   "popneed_free_movement": 1772.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 1949.0,
+   "popneed_luxury_drinks": 1772.0,
+   "popneed_luxury_food": 2126.0,
+   "popneed_luxury_items": 4430.0,
+   "popneed_services": 3544.0
+  },
+  "52": {
+   "popneed_communication": 1932.0,
+   "popneed_free_movement": 1932.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 2319.0,
+   "popneed_luxury_drinks": 1932.0,
+   "popneed_luxury_food": 2319.0,
+   "popneed_luxury_items": 4830.0,
+   "popneed_services": 3864.0
+  },
+  "53": {
+   "popneed_communication": 2107.0,
+   "popneed_free_movement": 2107.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 2739.0,
+   "popneed_luxury_drinks": 2107.0,
+   "popneed_luxury_food": 2528.0,
+   "popneed_luxury_items": 5267.0,
+   "popneed_services": 4213.0
+  },
+  "54": {
+   "popneed_communication": 2275.0,
+   "popneed_free_movement": 2275.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 3412.0,
+   "popneed_luxury_drinks": 2275.0,
+   "popneed_luxury_food": 2730.0,
+   "popneed_luxury_items": 5687.0,
+   "popneed_services": 4549.0
+  },
+  "55": {
+   "popneed_communication": 2504.0,
+   "popneed_free_movement": 2504.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 4258.0,
+   "popneed_luxury_drinks": 2504.0,
+   "popneed_luxury_food": 2755.0,
+   "popneed_luxury_items": 6261.0,
+   "popneed_services": 4759.0
+  },
+  "56": {
+   "popneed_communication": 2705.0,
+   "popneed_free_movement": 2705.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 5139.0,
+   "popneed_luxury_drinks": 2705.0,
+   "popneed_luxury_food": 2975.0,
+   "popneed_luxury_items": 6762.0,
+   "popneed_services": 5139.0
+  },
+  "57": {
+   "popneed_communication": 2949.0,
+   "popneed_free_movement": 2949.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 6193.0,
+   "popneed_luxury_drinks": 2949.0,
+   "popneed_luxury_food": 3244.0,
+   "popneed_luxury_items": 7373.0,
+   "popneed_services": 5308.0
+  },
+  "58": {
+   "popneed_communication": 3186.0,
+   "popneed_free_movement": 3186.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 7328.0,
+   "popneed_luxury_drinks": 3186.0,
+   "popneed_luxury_food": 3505.0,
+   "popneed_luxury_items": 7965.0,
+   "popneed_services": 5735.0
+  },
+  "59": {
+   "popneed_communication": 3507.0,
+   "popneed_free_movement": 3507.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 8416.0,
+   "popneed_luxury_drinks": 3507.0,
+   "popneed_luxury_food": 3857.0,
+   "popneed_luxury_items": 8767.0,
+   "popneed_services": 5961.0
+  },
+  "6": {
+   "popneed_basic_food": 110.0,
+   "popneed_crude_items": 19.0,
+   "popneed_heating": 23.0,
+   "popneed_intoxicants": 41.0,
+   "popneed_simple_clothing": 41.0,
+   "popneed_stimulants": 7.0
+  },
+  "60": {
+   "popneed_communication": 3859.0,
+   "popneed_free_movement": 3859.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 9648.0,
+   "popneed_luxury_drinks": 3859.0,
+   "popneed_luxury_food": 3859.0,
+   "popneed_luxury_items": 9648.0,
+   "popneed_services": 6561.0
+  },
+  "61": {
+   "popneed_communication": 4287.0,
+   "popneed_free_movement": 4287.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 10718.0,
+   "popneed_luxury_drinks": 4287.0,
+   "popneed_luxury_food": 4287.0,
+   "popneed_luxury_items": 10718.0,
+   "popneed_services": 6860.0
+  },
+  "62": {
+   "popneed_communication": 4718.0,
+   "popneed_free_movement": 4718.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 11795.0,
+   "popneed_luxury_drinks": 4718.0,
+   "popneed_luxury_food": 4718.0,
+   "popneed_luxury_items": 11795.0,
+   "popneed_services": 7549.0
+  },
+  "63": {
+   "popneed_communication": 5241.0,
+   "popneed_free_movement": 5241.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 13103.0,
+   "popneed_luxury_drinks": 5241.0,
+   "popneed_luxury_food": 5241.0,
+   "popneed_luxury_items": 13103.0,
+   "popneed_services": 7862.0
+  },
+  "64": {
+   "popneed_communication": 5768.0,
+   "popneed_free_movement": 5768.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 14419.0,
+   "popneed_luxury_drinks": 5768.0,
+   "popneed_luxury_food": 5768.0,
+   "popneed_luxury_items": 14419.0,
+   "popneed_services": 8651.0
+  },
+  "65": {
+   "popneed_communication": 6347.0,
+   "popneed_free_movement": 6347.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 15866.0,
+   "popneed_luxury_drinks": 6347.0,
+   "popneed_luxury_food": 6347.0,
+   "popneed_luxury_items": 15866.0,
+   "popneed_services": 9520.0
+  },
+  "66": {
+   "popneed_communication": 6983.0,
+   "popneed_free_movement": 6983.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 17459.0,
+   "popneed_luxury_drinks": 6983.0,
+   "popneed_luxury_food": 6983.0,
+   "popneed_luxury_items": 17459.0,
+   "popneed_services": 10475.0
+  },
+  "67": {
+   "popneed_communication": 7684.0,
+   "popneed_free_movement": 7684.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 19210.0,
+   "popneed_luxury_drinks": 7684.0,
+   "popneed_luxury_food": 7684.0,
+   "popneed_luxury_items": 19210.0,
+   "popneed_services": 11526.0
+  },
+  "68": {
+   "popneed_communication": 8455.0,
+   "popneed_free_movement": 8455.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 21136.0,
+   "popneed_luxury_drinks": 8455.0,
+   "popneed_luxury_food": 8455.0,
+   "popneed_luxury_items": 21136.0,
+   "popneed_services": 12682.0
+  },
+  "69": {
+   "popneed_communication": 9302.0,
+   "popneed_free_movement": 9302.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 23255.0,
+   "popneed_luxury_drinks": 9302.0,
+   "popneed_luxury_food": 9302.0,
+   "popneed_luxury_items": 23255.0,
+   "popneed_services": 13953.0
+  },
+  "7": {
+   "popneed_basic_food": 115.0,
+   "popneed_crude_items": 27.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 41.0,
+   "popneed_simple_clothing": 42.0,
+   "popneed_stimulants": 14.0
+  },
+  "70": {
+   "popneed_communication": 10235.0,
+   "popneed_free_movement": 10235.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 25586.0,
+   "popneed_luxury_drinks": 10235.0,
+   "popneed_luxury_food": 10235.0,
+   "popneed_luxury_items": 25586.0,
+   "popneed_services": 15352.0
+  },
+  "71": {
+   "popneed_communication": 11260.0,
+   "popneed_free_movement": 11260.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 28150.0,
+   "popneed_luxury_drinks": 11260.0,
+   "popneed_luxury_food": 11260.0,
+   "popneed_luxury_items": 28150.0,
+   "popneed_services": 16890.0
+  },
+  "72": {
+   "popneed_communication": 12388.0,
+   "popneed_free_movement": 12388.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 30971.0,
+   "popneed_luxury_drinks": 12388.0,
+   "popneed_luxury_food": 12388.0,
+   "popneed_luxury_items": 30971.0,
+   "popneed_services": 18583.0
+  },
+  "73": {
+   "popneed_communication": 13629.0,
+   "popneed_free_movement": 13629.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 34074.0,
+   "popneed_luxury_drinks": 13629.0,
+   "popneed_luxury_food": 13629.0,
+   "popneed_luxury_items": 34074.0,
+   "popneed_services": 20444.0
+  },
+  "74": {
+   "popneed_communication": 14995.0,
+   "popneed_free_movement": 14995.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 37486.0,
+   "popneed_luxury_drinks": 14995.0,
+   "popneed_luxury_food": 14995.0,
+   "popneed_luxury_items": 37486.0,
+   "popneed_services": 22492.0
+  },
+  "75": {
+   "popneed_communication": 16496.0,
+   "popneed_free_movement": 16496.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 41240.0,
+   "popneed_luxury_drinks": 16496.0,
+   "popneed_luxury_food": 16496.0,
+   "popneed_luxury_items": 41240.0,
+   "popneed_services": 24744.0
+  },
+  "76": {
+   "popneed_communication": 18148.0,
+   "popneed_free_movement": 18148.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 45370.0,
+   "popneed_luxury_drinks": 18148.0,
+   "popneed_luxury_food": 18148.0,
+   "popneed_luxury_items": 45370.0,
+   "popneed_services": 27222.0
+  },
+  "77": {
+   "popneed_communication": 19965.0,
+   "popneed_free_movement": 19965.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 49912.0,
+   "popneed_luxury_drinks": 19965.0,
+   "popneed_luxury_food": 19965.0,
+   "popneed_luxury_items": 49912.0,
+   "popneed_services": 29947.0
+  },
+  "78": {
+   "popneed_communication": 21964.0,
+   "popneed_free_movement": 21964.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 54909.0,
+   "popneed_luxury_drinks": 21964.0,
+   "popneed_luxury_food": 21964.0,
+   "popneed_luxury_items": 54909.0,
+   "popneed_services": 32946.0
+  },
+  "79": {
+   "popneed_communication": 24162.0,
+   "popneed_free_movement": 24162.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 60406.0,
+   "popneed_luxury_drinks": 24162.0,
+   "popneed_luxury_food": 24162.0,
+   "popneed_luxury_items": 60406.0,
+   "popneed_services": 36243.0
+  },
+  "8": {
+   "popneed_basic_food": 119.0,
+   "popneed_crude_items": 38.0,
+   "popneed_heating": 27.0,
+   "popneed_intoxicants": 45.0,
+   "popneed_simple_clothing": 42.0,
+   "popneed_stimulants": 19.0
+  },
+  "80": {
+   "popneed_communication": 26581.0,
+   "popneed_free_movement": 26581.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 66452.0,
+   "popneed_luxury_drinks": 26581.0,
+   "popneed_luxury_food": 26581.0,
+   "popneed_luxury_items": 66452.0,
+   "popneed_services": 39871.0
+  },
+  "81": {
+   "popneed_communication": 29241.0,
+   "popneed_free_movement": 29241.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 73102.0,
+   "popneed_luxury_drinks": 29241.0,
+   "popneed_luxury_food": 29241.0,
+   "popneed_luxury_items": 73102.0,
+   "popneed_services": 43861.0
+  },
+  "82": {
+   "popneed_communication": 32167.0,
+   "popneed_free_movement": 32167.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 80418.0,
+   "popneed_luxury_drinks": 32167.0,
+   "popneed_luxury_food": 32167.0,
+   "popneed_luxury_items": 80418.0,
+   "popneed_services": 48251.0
+  },
+  "83": {
+   "popneed_communication": 35386.0,
+   "popneed_free_movement": 35386.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 88465.0,
+   "popneed_luxury_drinks": 35386.0,
+   "popneed_luxury_food": 35386.0,
+   "popneed_luxury_items": 88465.0,
+   "popneed_services": 53079.0
+  },
+  "84": {
+   "popneed_communication": 38927.0,
+   "popneed_free_movement": 38927.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 97317.0,
+   "popneed_luxury_drinks": 38927.0,
+   "popneed_luxury_food": 38927.0,
+   "popneed_luxury_items": 97317.0,
+   "popneed_services": 58390.0
+  },
+  "85": {
+   "popneed_communication": 42822.0,
+   "popneed_free_movement": 42822.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 107055.0,
+   "popneed_luxury_drinks": 42822.0,
+   "popneed_luxury_food": 42822.0,
+   "popneed_luxury_items": 107055.0,
+   "popneed_services": 64233.0
+  },
+  "86": {
+   "popneed_communication": 47106.0,
+   "popneed_free_movement": 47106.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 117765.0,
+   "popneed_luxury_drinks": 47106.0,
+   "popneed_luxury_food": 47106.0,
+   "popneed_luxury_items": 117765.0,
+   "popneed_services": 70659.0
+  },
+  "87": {
+   "popneed_communication": 51819.0,
+   "popneed_free_movement": 51819.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 129547.0,
+   "popneed_luxury_drinks": 51819.0,
+   "popneed_luxury_food": 51819.0,
+   "popneed_luxury_items": 129547.0,
+   "popneed_services": 77728.0
+  },
+  "88": {
+   "popneed_communication": 57003.0,
+   "popneed_free_movement": 57003.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 142508.0,
+   "popneed_luxury_drinks": 57003.0,
+   "popneed_luxury_food": 57003.0,
+   "popneed_luxury_items": 142508.0,
+   "popneed_services": 85505.0
+  },
+  "89": {
+   "popneed_communication": 62706.0,
+   "popneed_free_movement": 62706.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 156764.0,
+   "popneed_luxury_drinks": 62706.0,
+   "popneed_luxury_food": 62706.0,
+   "popneed_luxury_items": 156764.0,
+   "popneed_services": 94058.0
+  },
+  "9": {
+   "popneed_basic_food": 128.0,
+   "popneed_crude_items": 43.0,
+   "popneed_heating": 29.0,
+   "popneed_intoxicants": 48.0,
+   "popneed_simple_clothing": 43.0,
+   "popneed_stimulants": 23.0
+  },
+  "90": {
+   "popneed_communication": 68978.0,
+   "popneed_free_movement": 68978.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 172446.0,
+   "popneed_luxury_drinks": 68978.0,
+   "popneed_luxury_food": 68978.0,
+   "popneed_luxury_items": 172446.0,
+   "popneed_services": 103468.0
+  },
+  "91": {
+   "popneed_communication": 75878.0,
+   "popneed_free_movement": 75878.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 189696.0,
+   "popneed_luxury_drinks": 75878.0,
+   "popneed_luxury_food": 75878.0,
+   "popneed_luxury_items": 189696.0,
+   "popneed_services": 113818.0
+  },
+  "92": {
+   "popneed_communication": 83468.0,
+   "popneed_free_movement": 83468.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 208671.0,
+   "popneed_luxury_drinks": 83468.0,
+   "popneed_luxury_food": 83468.0,
+   "popneed_luxury_items": 208671.0,
+   "popneed_services": 125203.0
+  },
+  "93": {
+   "popneed_communication": 91817.0,
+   "popneed_free_movement": 91817.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 229544.0,
+   "popneed_luxury_drinks": 91817.0,
+   "popneed_luxury_food": 91817.0,
+   "popneed_luxury_items": 229544.0,
+   "popneed_services": 137726.0
+  },
+  "94": {
+   "popneed_communication": 101001.0,
+   "popneed_free_movement": 101001.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 252503.0,
+   "popneed_luxury_drinks": 101001.0,
+   "popneed_luxury_food": 101001.0,
+   "popneed_luxury_items": 252503.0,
+   "popneed_services": 151502.0
+  },
+  "95": {
+   "popneed_communication": 111104.0,
+   "popneed_free_movement": 111104.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 277759.0,
+   "popneed_luxury_drinks": 111104.0,
+   "popneed_luxury_food": 111104.0,
+   "popneed_luxury_items": 277759.0,
+   "popneed_services": 166656.0
+  },
+  "96": {
+   "popneed_communication": 122216.0,
+   "popneed_free_movement": 122216.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 305541.0,
+   "popneed_luxury_drinks": 122216.0,
+   "popneed_luxury_food": 122216.0,
+   "popneed_luxury_items": 305541.0,
+   "popneed_services": 183324.0
+  },
+  "97": {
+   "popneed_communication": 134440.0,
+   "popneed_free_movement": 134440.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 336100.0,
+   "popneed_luxury_drinks": 134440.0,
+   "popneed_luxury_food": 134440.0,
+   "popneed_luxury_items": 336100.0,
+   "popneed_services": 201660.0
+  },
+  "98": {
+   "popneed_communication": 147886.0,
+   "popneed_free_movement": 147886.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 369716.0,
+   "popneed_luxury_drinks": 147886.0,
+   "popneed_luxury_food": 147886.0,
+   "popneed_luxury_items": 369716.0,
+   "popneed_services": 221829.0
+  },
+  "99": {
+   "popneed_communication": 162677.0,
+   "popneed_free_movement": 162677.0,
+   "popneed_heating": 26.0,
+   "popneed_intoxicants": 216.0,
+   "popneed_leisure": 406693.0,
+   "popneed_luxury_drinks": 162677.0,
+   "popneed_luxury_food": 162677.0,
+   "popneed_luxury_items": 406693.0,
+   "popneed_services": 244016.0
+  }
+ },
  "countries": {
   "ABK": {
    "color": [
@@ -16660,6 +17791,7 @@
  "defines": {
   "buySellDiffAtMax": 2.0,
   "economyOfScaleStartLevel": 1.0,
+  "popSizePackage": 10000.0,
   "priceRange": 0.75,
   "shortagePenaltyThreshold": 0.5
  },
@@ -28064,6 +29196,395 @@
    "de": "[Concept('concept_morale', 'Moral')]-Verlust",
    "en": "Unit morale loss add",
    "percent": true
+  }
+ },
+ "popNeeds": {
+  "popneed_basic_food": {
+   "default": "grain",
+   "entries": [
+    {
+     "goods": "grain",
+     "max": 0.9,
+     "min": 0.0,
+     "weight": 0.85
+    },
+    {
+     "goods": "fish",
+     "max": 0.9,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "meat",
+     "max": 0.9,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "fruit",
+     "max": 0.9,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "groceries",
+     "max": 0.9,
+     "min": 0.0,
+     "weight": 1.15
+    }
+   ]
+  },
+  "popneed_communication": {
+   "default": "transportation",
+   "entries": [
+    {
+     "goods": "transportation",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "telephones",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 2.0
+    }
+   ]
+  },
+  "popneed_crude_items": {
+   "default": "wood",
+   "entries": [
+    {
+     "goods": "wood",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "furniture",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 2.0
+    }
+   ]
+  },
+  "popneed_free_movement": {
+   "default": "transportation",
+   "entries": [
+    {
+     "goods": "transportation",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "automobiles",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 1.25
+    }
+   ]
+  },
+  "popneed_heating": {
+   "default": "wood",
+   "entries": [
+    {
+     "goods": "wood",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 0.75
+    },
+    {
+     "goods": "fabric",
+     "max": 0.25,
+     "min": 0.0,
+     "weight": 0.25
+    },
+    {
+     "goods": "coal",
+     "max": 0.8,
+     "min": 0.0,
+     "weight": 2.0
+    },
+    {
+     "goods": "oil",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 3.0
+    },
+    {
+     "goods": "electricity",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 3.0
+    }
+   ]
+  },
+  "popneed_household_items": {
+   "default": "furniture",
+   "entries": [
+    {
+     "goods": "furniture",
+     "max": 0.75,
+     "min": 0.1,
+     "weight": 1.0
+    },
+    {
+     "goods": "glass",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "paper",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 0.5
+    }
+   ]
+  },
+  "popneed_intoxicants": {
+   "default": "liquor",
+   "entries": [
+    {
+     "goods": "liquor",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "tobacco",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 0.9
+    },
+    {
+     "goods": "opium",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 0.75
+    },
+    {
+     "goods": "wine",
+     "max": 0.25,
+     "min": 0.0,
+     "weight": 0.25
+    }
+   ]
+  },
+  "popneed_leisure": {
+   "default": "services",
+   "entries": [
+    {
+     "goods": "services",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 0.1
+    },
+    {
+     "goods": "fine_art",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 4.0
+    },
+    {
+     "goods": "small_arms",
+     "max": 0.25,
+     "min": 0.0,
+     "weight": 0.75
+    },
+    {
+     "goods": "aeroplanes",
+     "max": 0.2,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "automobiles",
+     "max": 0.25,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "radios",
+     "max": 0.2,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "opium",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 0.5
+    },
+    {
+     "goods": "clippers",
+     "max": 0.25,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "steamers",
+     "max": 0.25,
+     "min": 0.0,
+     "weight": 0.75
+    }
+   ]
+  },
+  "popneed_luxury_drinks": {
+   "default": "tea",
+   "entries": [
+    {
+     "goods": "tea",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "coffee",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "wine",
+     "max": 0.33,
+     "min": 0.0,
+     "weight": 0.45
+    }
+   ]
+  },
+  "popneed_luxury_food": {
+   "default": "meat",
+   "entries": [
+    {
+     "goods": "meat",
+     "max": 0.75,
+     "min": 0.1,
+     "weight": 1.25
+    },
+    {
+     "goods": "fruit",
+     "max": 0.75,
+     "min": 0.1,
+     "weight": 0.75
+    },
+    {
+     "goods": "groceries",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 1.5
+    },
+    {
+     "goods": "sugar",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 0.5
+    }
+   ]
+  },
+  "popneed_luxury_items": {
+   "default": "silk",
+   "entries": [
+    {
+     "goods": "silk",
+     "max": 0.25,
+     "min": 0.1,
+     "weight": 0.5
+    },
+    {
+     "goods": "luxury_clothes",
+     "max": 0.5,
+     "min": 0.1,
+     "weight": 1.0
+    },
+    {
+     "goods": "luxury_furniture",
+     "max": 0.5,
+     "min": 0.1,
+     "weight": 1.0
+    },
+    {
+     "goods": "porcelain",
+     "max": 0.5,
+     "min": 0.1,
+     "weight": 1.0
+    },
+    {
+     "goods": "radios",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 1.0
+    }
+   ]
+  },
+  "popneed_services": {
+   "default": "services",
+   "entries": [
+    {
+     "goods": "services",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 1.0
+    }
+   ]
+  },
+  "popneed_simple_clothing": {
+   "default": "fabric",
+   "entries": [
+    {
+     "goods": "fabric",
+     "max": 0.5,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "clothes",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 2.0
+    }
+   ]
+  },
+  "popneed_standard_clothing": {
+   "default": "clothes",
+   "entries": [
+    {
+     "goods": "clothes",
+     "max": 1.0,
+     "min": 0.0,
+     "weight": 1.0
+    }
+   ]
+  },
+  "popneed_stimulants": {
+   "default": "sugar",
+   "entries": [
+    {
+     "goods": "sugar",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 1.0
+    },
+    {
+     "goods": "tea",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 0.95
+    },
+    {
+     "goods": "coffee",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 0.95
+    },
+    {
+     "goods": "tobacco",
+     "max": 0.75,
+     "min": 0.0,
+     "weight": 0.8
+    }
+   ]
   }
  },
  "scale": {

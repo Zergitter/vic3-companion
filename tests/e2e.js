@@ -23,6 +23,7 @@ function ensureFixture() {
   fs.writeFileSync(path.join(__dirname, "fixture_binary_autosave.v3"), require("./binary_fixture.js").binaryAutosave(42, 3).file);
   // spaeterer Autosave derselben Partie (fuer den Verlauf in der Boerse)
   fs.writeFileSync(path.join(__dirname, "fixture_binary_autosave_later.v3"), require("./binary_fixture.js").binaryAutosave(42, 3, { date: [1850, 4, 1], iron: 33.5 }).file);
+  fs.writeFileSync(path.join(__dirname, "fixture_binary_autosave_older.v3"), require("./binary_fixture.js").binaryAutosave(42, 3, { date: [1850, 1, 1], iron: 29 }).file);
   const gamestate = fs.readFileSync(path.join(__dirname, "fixture_gamestate.txt"), "utf8");
   const data = zlib.deflateRawSync(Buffer.from(gamestate));
   const name = Buffer.from("gamestate");
@@ -278,14 +279,16 @@ function ensureFixture() {
     lp.on("pageerror", e => errors.push("live: " + e.message));
     const b64 = fs.readFileSync(path.join(ROOT, "tests", "fixture_binary_autosave.v3")).toString("base64");
     const b64later = fs.readFileSync(path.join(ROOT, "tests", "fixture_binary_autosave_later.v3")).toString("base64");
-    await lp.addInitScript(([fixture, later]) => {
+    const b64older = fs.readFileSync(path.join(ROOT, "tests", "fixture_binary_autosave_older.v3")).toString("base64");
+    await lp.addInitScript(([fixture, later, older]) => {
       const first = Uint8Array.from(atob(fixture), c => c.charCodeAt(0));
       const second = Uint8Array.from(atob(later), c => c.charCodeAt(0));
+      const third = Uint8Array.from(atob(older), c => c.charCodeAt(0));
       window.__files = [{ name: "preussen_1850_03_01.v3", lastModified: 1000 }];
       const dir = {
         kind: "directory", name: "save games",
         async *values() {
-          for (const f of window.__files) yield { kind: "file", name: f.name, getFile: async () => new File([f.later ? second : first], f.name, { lastModified: f.lastModified }) };
+          for (const f of window.__files) yield { kind: "file", name: f.name, getFile: async () => new File([f.older ? third : f.later ? second : first], f.name, { lastModified: f.lastModified }) };
           yield { kind: "file", name: "notizen.txt", getFile: async () => new File(["x"], "notizen.txt") };
         },
         queryPermission: async () => "granted", requestPermission: async () => "granted",
@@ -296,7 +299,7 @@ function ensureFixture() {
       const paradox = folder("Paradox Interactive", { "Victoria 3": folder("Victoria 3", { "save games": dir }) });
       window.__wrong = folder("Downloads", {});
       window.showDirectoryPicker = async opts => { window.__pickerOpts = opts; return window.__pick || paradox; };
-    }, [b64, b64later]);
+    }, [b64, b64later, b64older]);
     await lp.clock.install();
     await lp.goto(URL + "#/spiele");
     // falscher Ordner: Hinweis statt Verbindung
@@ -332,6 +335,12 @@ function ensureFixture() {
     assert.equal(await lp.locator(".ex-chart .candle:not(.wick)").count(), 2, "eine Kerze je Save");
     assert.equal(await lp.locator('.ex-chart svg rect[fill="var(--series-supply)"]').count(), 2, "Angebot je Save");
     assert.match(await lp.locator(".ex-quote").innerText(), /£33,5[\s\S]*\+9,8 %[\s\S]*seit Save vom 1850\.3\.1/);
+    // Verlauf nach hinten: aelterer Save (1850.1.1) aus dem Ordner ergaenzt nur den Verlauf, der aktuelle Stand bleibt
+    await lp.evaluate(() => window.__files.push({ name: "alt.v3", lastModified: 500, older: true }));
+    await lp.locator('[data-key="ex-backfill-folder"]').click();
+    await lp.getByText(/Saves dieser Partie ergänzt/).waitFor();
+    assert.equal(await lp.locator(".ex-chart .candle:not(.wick)").count(), 3, "drei Saves -> drei Kerzen");
+    assert.match(await lp.locator(".ex-chart small").first().innerText(), /1850\.4\.1/, "aktueller Stand bleibt der neueste Save");
     await lp.goto(URL + "#/spiele");
     await lp.getByRole("button", { name: "Verbindung trennen" }).click();
     await lp.getByRole("button", { name: "Live mit Save-Ordner verbinden" }).waitFor();

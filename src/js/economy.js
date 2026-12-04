@@ -19,18 +19,25 @@
    * kind: "deficit" (Gebaeude verbrauchen mehr als hergestellt), "surplus" (Vorprodukt mit Ueberschuss),
    *       "final" (wird von keinem deiner Gebaeude verbraucht: Konsum-, Militaer- oder Exportware – Bedarf unbekannt)
    */
+  /**
+   * flows.pop (optional): geschaetzter Bevoelkerungskonsum je Ware; zaehlt dann zum Verbrauch. Mit Bevoelkerung sind auch
+   * Ueberschuesse bei Konsumguetern aussagekraeftig (ohne sie waere jeder Konsumgut-Ueberschuss nur scheinbar).
+   */
   function balance(flows, isKnown = () => true) {
-    const goods = new Set([...Object.keys(flows.produced || {}), ...Object.keys(flows.consumed || {})].filter(isKnown));
+    const pops = flows.pop || null;
+    const goods = new Set([...Object.keys(flows.produced || {}), ...Object.keys(flows.consumed || {}), ...Object.keys(pops || {})].filter(isKnown));
     const rows = [];
     for (const good of goods) {
-      const produced = flows.produced[good] || 0;
-      const consumed = flows.consumed[good] || 0;
+      const produced = flows.produced?.[good] || 0;
+      const pop = pops?.[good] || 0;
+      const buildings = flows.consumed?.[good] || 0;
+      const consumed = buildings + pop;
       const net = produced - consumed;
       let kind = "balanced";
       if (consumed <= 0) kind = "final";
       else if (-net >= MIN_GAP && -net >= consumed * MIN_SHARE) kind = "deficit";
-      else if (net >= MIN_GAP && net >= consumed * MIN_SHARE) kind = INTERMEDIATE.has(good) ? "surplus" : "final";
-      rows.push({ good, produced, consumed, net, coverage: consumed > 0 ? produced / consumed : null, kind });
+      else if (net >= MIN_GAP && net >= consumed * MIN_SHARE) kind = INTERMEDIATE.has(good) || pops ? "surplus" : "final";
+      rows.push({ good, produced, consumed, buildings, pop, net, coverage: consumed > 0 ? produced / consumed : null, kind });
     }
     return {
       rows,
@@ -299,14 +306,90 @@
   /** Bilanz je Ware fuer den Planer: Engpaesse immer, Ueberschuesse nur bei reinen Vorprodukten. */
   function balanceMap(flows) {
     const out = {};
-    for (const g of new Set([...Object.keys(flows?.produced || {}), ...Object.keys(flows?.consumed || {})])) {
-      const consumed = flows.consumed?.[g] || 0;
+    for (const g of new Set([...Object.keys(flows?.produced || {}), ...Object.keys(flows?.consumed || {}), ...Object.keys(flows?.pop || {})])) {
+      const consumed = (flows.consumed?.[g] || 0) + (flows.pop?.[g] || 0);
       const net = Math.round(((flows.produced?.[g] || 0) - consumed) * 10) / 10;
       // dieselben Schwellen wie balance(): Kleinstbetraege (Rundung, Rauschen) sind weder Engpass noch Ueberschuss
       if (Math.abs(net) < MIN_GAP || Math.abs(net) < consumed * MIN_SHARE) { out[g] = 0; continue; }
       out[g] = net < 0 || INTERMEDIATE.has(g) ? net : 0;
     }
     return out;
+  }
+
+  /**
+   * Bevoelkerungskonsum je Ware und Woche (Modell aus den Spieldateien):
+   *   Bedarf = Verbraucher / POP_SIZE_PACKAGE x Kaufpaket[Wohlstand][Beduerfnis]   (Verbraucher = Arbeitskraefte + 0,5 x Angehoerige)
+   *   Aufteilung eines Beduerfnisses auf Waren: Gewicht x Anteil am Angebot im Markt, begrenzt durch
+   *   min_supply_share / max_supply_share; ohne Angebot die Standardware. Menge = Wert / Grundpreis.
+   * wealth: {Wohlstand: Verbraucher}, supply: {Ware: Angebot im Markt}
+   */
+  function popDemandRaw(model, wealth, supply) {
+    const pk = model.data.buyPackages, needs = model.data.popNeeds;
+    if (!pk || !needs || !wealth) return null;
+    const per = model.data.defines?.popSizePackage || 10000;
+    const needValue = {};
+    for (const [w, consumers] of Object.entries(wealth)) {
+      for (const [need, v] of Object.entries(pk[w] || {})) needValue[need] = (needValue[need] || 0) + consumers / per * v;
+    }
+    const out = {};
+    for (const [need, value] of Object.entries(needValue)) {
+      const def = needs[need];
+      if (!def || !(value > 0)) continue;
+      const total = def.entries.reduce((a, e) => a + (supply?.[e.goods] || 0), 0);
+      let parts = def.entries.map(e => {
+        const share = total > 0 ? (supply?.[e.goods] || 0) / total : 0;
+        return { g: e.goods, w: e.weight * Math.min(e.max, e.min > 0 ? Math.max(share, e.min) : share) };
+      });
+      let sum = parts.reduce((a, x) => a + x.w, 0);
+      if (!(sum > 0)) { parts = [{ g: def.default, w: 1 }]; sum = 1; }
+      for (const x of parts) {
+        if (!(x.w > 0) || !model.goods[x.g]) continue;
+        out[x.g] = (out[x.g] || 0) + value * (x.w / sum) / (model.goods[x.g].cost || 1);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Eichung am Weltmarkt (geschlossen, ohne Aussenhandel):
+   *   global: ein Faktor, so dass der Bevoelkerungskonsum weltweit dem Rest des Angebots nach dem Verbrauch der Gebaeude entspricht;
+   *   perGood: je Ware Faktor = (aus dem Weltmarkt-Kurs zurueckgerechnete Nachfrage - Verbrauch der Gebaeude) / Modell.
+   *   Die Nachfrage aus dem Kurs folgt der Preisformel: Kurs = Grundpreis x (1 + 0,75 x (Nachfrage - Angebot) / min(...)).
+   *   Geprueft an zwei echten Spielstaenden: je Ware geeicht liegen deutlich mehr Waren innerhalb von +-20 % als mit einem Faktor.
+   * world: {goods: {g: {wp, wc}}, popWealth: {world}}, worldPrices: {g: letzter Weltmarkt-Kurs}
+   */
+  function popCalibration(model, world, worldPrices) {
+    const supply = Object.fromEntries(Object.entries(world?.goods || {}).map(([g, w]) => [g, w.wp]));
+    const raw = popDemandRaw(model, world?.popWealth?.world, supply);
+    if (!raw) return null;
+    let avail = 0, dem = 0;
+    for (const [g, d] of Object.entries(raw)) {
+      const w = world.goods[g];
+      if (!w) continue;
+      avail += Math.max(0, (w.wp || 0) - (w.wc || 0)) * (model.goods[g]?.cost || 1);
+      dem += d * (model.goods[g]?.cost || 1);
+    }
+    if (!(dem > 0)) return null;
+    const global = avail / dem;
+    const range = model.data.defines?.priceRange ?? PRICE_ELASTICITY, F = (model.data.defines?.buySellDiffAtMax ?? DIFF_AT_MAX) - 1;
+    const perGood = {};
+    for (const [g, d] of Object.entries(raw)) {
+      const w = world.goods[g], base = model.goods[g]?.cost, p = worldPrices?.[g];
+      if (!w || !base || !p || !(w.wp > 0) || !(d > 0)) continue;
+      const x = Math.max(-1, Math.min(1, (p / base - 1) / range));
+      const buy = x >= 0 ? w.wp * (1 + F * x) : w.wp / (1 - F * x);
+      const pops = buy - (w.wc || 0);
+      if (pops > 0) perGood[g] = Math.max(global * 0.2, Math.min(global * 3, pops / d)); // Ausreisser begrenzen
+    }
+    return { global, perGood };
+  }
+
+  /** Bevoelkerungskonsum fuer Land/Markt (Verbraucher je Wohlstand), mit Angebot des Markts und Eichung (je Ware, sonst global). */
+  function popDemand(model, wealth, supply, calib) {
+    const raw = popDemandRaw(model, wealth, supply);
+    const k = typeof calib === "number" ? { global: calib, perGood: {} } : calib;
+    if (!raw || !k?.global) return null;
+    return Object.fromEntries(Object.entries(raw).map(([g, v]) => [g, Math.round(v * (k.perGood?.[g] ?? k.global) * 10) / 10]).filter(([, v]) => v >= 0.1));
   }
 
   /** Engpass einer Ware laut Save als ganze Zahl, krumme Werte aufgerundet (1.342,3 -> 1.343); 0 ohne Engpass. */
@@ -323,7 +406,13 @@
     return out;
   }
 
-  const api = { deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, INTERMEDIATE };
+  /** Warenfluesse deines Landes aus dem Save; mit usePops (Standard) samt geschaetztem Bevoelkerungskonsum. */
+  function economyFlows(economy, usePops = true) {
+    if (!economy) return null;
+    return { produced: economy.produced || {}, consumed: economy.consumed || {}, pop: usePops && economy.popConsumed ? economy.popConsumed : null };
+  }
+
+  const api = { economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, INTERMEDIATE };
   root.V3 = root.V3 || {};
   root.V3.economy = api;
   if (typeof module === "object" && module.exports) module.exports = api;

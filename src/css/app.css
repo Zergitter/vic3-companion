@@ -588,3 +588,5 @@ html[data-theme="modern"] .down, html[data-theme="victorian"] .down { color: #ef
 .ex-foreign select { min-width: 14rem; max-width: 100%; }
 .ex-foreign.dim select { opacity: .7; }
 .ex-est { color: var(--gold2); font-weight: 500; }
+.ex-backfill { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; margin: -.2rem 0 .8rem; }
+.chart-svg .close-line { pointer-events: none; opacity: .9; }

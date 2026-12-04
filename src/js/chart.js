@@ -72,6 +72,11 @@
       body.append(s("rect", { x: cx - bw / 2, y: top, width: bw, height: Math.max(1.5, bot - top), rx: 1.5, class: cls }));
     });
     svg.append(body);
+    // Linie durch die Schlusskurse ueber den Kerzen (boersentypisch), 2px
+    if (opts.line && n > 1) {
+      const d = cs.map((c, i) => (i ? "L" : "M") + (M.l + slot * (i + 0.5)).toFixed(1) + "," + Y(c.c).toFixed(1)).join("");
+      svg.append(s("path", { d, fill: "none", stroke: opts.lineColor || "currentColor", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", class: "close-line" }));
+    }
     // Volumen: zwei schmale Balken je Kerze, eigene Skala (eigener Bereich, keine zweite y-Achse im Kursbereich)
     if (volH) {
       const vMax = Math.max(1, ...opts.volume.flatMap(v => [v.a || 0, v.b || 0]));

@@ -148,6 +148,19 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.priceHistory.goods.steel.length, 12);
     assert.equal(res.priceHistory.goods.steel[0], data.goods.steel.cost * 0.8, "aeltester Wert (Index 2)");
     assert.equal(res.priceHistory.goods.steel[11], data.goods.steel.cost * 1.5, "neuester Wert (Index 1)");
+    // Pops: Groesse und Wohlstand erkannt; Verbraucher = Arbeitskraefte + 0,5 x Angehoerige je Wohlstand (Land, Markt, Welt)
+    assert.equal(res.diag.found.pops.size, hex(tokens.get("size")));
+    assert.equal(res.diag.found.pops.wealth, hex(tokens.get("wealth")));
+    const { popOf } = require("./binary_fixture.js");
+    const want = { PRU: {}, all: {} };
+    for (let p = 0; p < 300; p++) {
+      const x = popOf(p), c = x.wf + 0.5 * (x.size - x.wf);
+      want.all[x.wealth] = (want.all[x.wealth] || 0) + c;
+      if (x.state % 3 !== 0) want.PRU[x.wealth] = (want.PRU[x.wealth] || 0) + c;
+    }
+    const rnd = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v)]));
+    assert.deepEqual(res.world.popWealth.country, rnd(want.PRU));
+    assert.deepEqual(res.world.popWealth.world, rnd(want.all));
     // gespeicherter Marktpreis des Marktfuehrers (Preussen) geht vor der Schaetzung aus Umsatz/Menge (30)
     assert.equal(res.diag.found.finance.prices, hex(tokens.get("market_prices")));
     assert.equal(res.world.goods.iron.price, 30.5);

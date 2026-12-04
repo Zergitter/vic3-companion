@@ -823,6 +823,7 @@
     const POP_TYPES = new Set(["peasants", "laborers", "farmers", "machinists", "engineers", "shopkeepers", "clerks", "bureaucrats",
       "clergymen", "officers", "soldiers", "academics", "aristocrats", "capitalists", "slaves"]);
     const statePop = {};
+    const popWealth = {}; // Land -> Wohlstandsstufe -> Verbraucher (Arbeitskraefte + 0,5 x Angehoerige)
     {
       let pdb = null, best0 = 0;
       for (const db of dbs) {
@@ -867,15 +868,53 @@
           }
         }
         const K_EMP = best(empTok), K_WF = best(wfScore);
+        // Groesse (Arbeitskraefte + Angehoerige): Festkommafeld, fast immer >= Arbeitskraefte, typisch 1,5- bis 5-mal so gross.
+        // Wohlstand: Ganzzahlfeld mit Werten 1..99 bei (fast) allen Pops und vielen verschiedenen Stufen (erstes solches Feld).
+        let K_SIZE, K_WEALTH;
+        if (K_WF !== undefined) {
+          const sizeC = new Map(), wealthC = new Map(), order = [];
+          for (const fields of samples) {
+            const wfF = fields.find(f => B.U(f.k) === K_WF && B.U(f.v) === BT.FIX);
+            const wf = wfF ? B.fix(wfF.v) : 0;
+            for (const f of fields) {
+              const k = B.U(f.k);
+              if (k !== K_WF && B.U(f.v) === BT.FIX && wf > 0) {
+                const r = B.fix(f.v) / wf;
+                const c = sizeC.get(k) || { n: 0, ok: 0, ratios: [] };
+                c.n++; if (r >= 0.98) c.ok++; c.ratios.push(r); sizeC.set(k, c);
+              } else if (B.isNum(f.v)) {
+                const v = B.num(f.v);
+                if (!wealthC.has(k)) { wealthC.set(k, { n: 0, ok: 0, vals: new Set() }); order.push(k); }
+                const c = wealthC.get(k); c.n++; if (v >= 1 && v <= 99) { c.ok++; c.vals.add(v); }
+              }
+            }
+          }
+          const n = samples.length;
+          let bestSize = null;
+          for (const [k, c] of sizeC) {
+            if (c.n < n * 0.9 || c.ok < c.n * 0.95) continue;
+            const med = c.ratios.sort((a, b) => a - b)[c.ratios.length >> 1];
+            if (med >= 1.5 && med <= 5 && (!bestSize || Math.abs(med - 3) < Math.abs(bestSize.med - 3))) bestSize = { k, med };
+          }
+          K_SIZE = bestSize?.k;
+          K_WEALTH = order.find(k => { const c = wealthC.get(k); return c.n >= n * 0.9 && c.ok >= c.n * 0.95 && c.vals.size >= 5; });
+        }
         if (K_PT !== undefined && K_LOC !== undefined && K_WF !== undefined) {
           for (const e of pdb.entries) {
-            let type = null, loc = null, wf = 0, emp = 0;
+            let type = null, loc = null, wf = 0, emp = 0, size = 0, wealth = 0;
             for (const f of fieldsOf(e.v)) {
               const k = B.U(f.k);
               if (k === K_PT && B.isStr(f.v)) type = B.str(f.v);
               else if (k === K_LOC && B.isNum(f.v)) loc = B.num(f.v);
               else if (k === K_WF && B.U(f.v) === BT.FIX) wf = B.fix(f.v) * 100000;
               else if (k === K_EMP) emp = (empOf(f.v) || 0) * 100000;
+              else if (k === K_SIZE && B.U(f.v) === BT.FIX) size = B.fix(f.v) * 100000;
+              else if (k === K_WEALTH && B.isNum(f.v)) wealth = B.num(f.v);
+            }
+            // Verbraucher je Land und Wohlstandsstufe: Arbeitskraefte voll, Angehoerige zur Haelfte (DEPENDENT_CONSUMPTION_RATIO)
+            if (loc !== null && wealth >= 1 && size > 0 && states[loc] !== undefined) {
+              const c = (popWealth[states[loc]] = popWealth[states[loc]] || {});
+              c[wealth] = (c[wealth] || 0) + wf + (known.dependentRatio ?? 0.5) * Math.max(0, size - wf);
             }
             if (loc === null || !type || type === "slaves") continue;
             const s = (statePop[loc] = statePop[loc] || { workforce: 0, unemployed: 0, peasants: 0 });
@@ -884,7 +923,8 @@
             else s.unemployed += Math.max(0, wf - emp);
           }
           diag.found.pops = { db: pdb.path, type: "0x" + K_PT.toString(16), location: "0x" + K_LOC.toString(16),
-            workforce: "0x" + K_WF.toString(16), employment: K_EMP !== undefined ? "0x" + K_EMP.toString(16) : null };
+            workforce: "0x" + K_WF.toString(16), employment: K_EMP !== undefined ? "0x" + K_EMP.toString(16) : null,
+            size: K_SIZE !== undefined ? "0x" + K_SIZE.toString(16).padStart(4, "0") : null, wealth: K_WEALTH !== undefined ? "0x" + K_WEALTH.toString(16).padStart(4, "0") : null };
         }
       }
     }
@@ -1016,7 +1056,7 @@
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, finance, marketPrices, priceHistory,
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, finance, marketPrices, priceHistory,
       goodsCost: known.goodsCost || null, diag };
   }
 
@@ -1204,6 +1244,14 @@
         shortage: byNet.filter(x => x[1] < 0).slice(-5).reverse().map(([tag, n]) => [tag, r1(n)]),
         producers: s.net.slice().sort((a, b) => b[2] - a[2]).slice(0, 5).map(([tag, , p]) => [tag, r1(p)]) };
     }
+    // Verbraucher je Wohlstandsstufe (fuer die Schaetzung des Bevoelkerungskonsums): Summe ueber Laender
+    const sumWealth = ids => {
+      const out = {};
+      for (const c of ids) for (const [w, v] of Object.entries(norm.popWealth?.[c] || {})) out[w] = (out[w] || 0) + v;
+      return Object.fromEntries(Object.entries(out).map(([w, v]) => [w, Math.round(v)]));
+    };
+    const popWealth = norm.popWealth && Object.keys(norm.popWealth).length
+      ? { country: sumWealth([String(playerId)]), market: sumWealth(members), world: sumWealth(Object.keys(norm.popWealth)) } : null;
     // Alle Maerkte (fuer "fremde Maerkte" in der Boerse): Mitglieder, gespeicherte Kurse, Angebot/Nachfrage der Gebaeude
     const markets = [];
     if (norm.marketOf) {
@@ -1229,10 +1277,10 @@
           : Object.fromEntries(Object.keys(sup).concat(Object.keys(dem)).map(g => [g, estimate(m, g)]).filter(([, p]) => p));
         if (!Object.keys(prices).length) continue;
         markets.push({ id: Number(m), leader: norm.countries[head], members: tags, own: String(m) === String(market),
-          prices, estimated: !leader, supply: round(sup), demand: round(dem) });
+          prices, estimated: !leader, supply: round(sup), demand: round(dem), popWealth: popWealth ? sumWealth(cs) : null });
       }
     }
-    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length, markets };
+    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length, markets, popWealth };
   }
 
   /** Laender mit eigenen Gebaeuden, nach Gesamtstufen sortiert (fuer die Auswahl "Welches Land spielst du?"). */

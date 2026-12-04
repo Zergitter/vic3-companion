@@ -90,6 +90,20 @@
     return btn;
   }
 
-  const api = { h, icon, iconSrc, goodChip, techChip, render, debounce, toast, confirmButton };
+  /** Spieldatum "1861.6.5" <-> fortlaufende Tage (365-Tage-Jahre wie im Spiel). */
+  const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function dayOf(date) {
+    const [y, m, d] = String(date || "").split(".").map(Number);
+    if (!y) return null;
+    return y * 365 + MONTHS.slice(0, (m || 1) - 1).reduce((a, b) => a + b, 0) + (d || 1) - 1;
+  }
+  function dateOf(day) {
+    const y = Math.floor(day / 365);
+    let r = Math.round(day - y * 365), m = 0;
+    while (m < 11 && r >= MONTHS[m]) { r -= MONTHS[m]; m++; }
+    return y + "." + (m + 1) + "." + (r + 1);
+  }
+
+  const api = { h, icon, iconSrc, goodChip, techChip, render, debounce, toast, confirmButton, dayOf, dateOf };
   root.V3.ui = api;
 })(window);

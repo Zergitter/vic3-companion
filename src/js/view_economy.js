@@ -234,12 +234,14 @@
       return h("table", { class: "eco-table" },
         h("thead", {}, h("tr", {},
           h("th", {}, t("good")), h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")),
+          flows?.pop ? h("th", { class: "num", title: t("popColTitle") }, t("popCol")) : null,
           h("th", { class: "num" }, kind === "deficit" ? t("ecoGap") : t("ecoSurplus")), h("th", {}, t("ecoCoverage")), h("th", { class: "num" }, t("price")),
           kind === "deficit" ? h("th", {}, h("span", { class: "sr" }, t("balanceDeficit"))) : null)),
         h("tbody", {}, rows.map(r => h("tr", {},
           h("td", {}, goodChip(model, r.good, undefined)),
           h("td", { class: "num" }, num(r.produced, 0)),
-          h("td", { class: "num" }, num(r.consumed, 0)),
+          h("td", { class: "num" }, num(flows?.pop ? r.buildings : r.consumed, 0)),
+          flows?.pop ? h("td", { class: "num muted", title: t("popColTitle") }, r.pop ? "≈ " + num(r.pop, 0) : "–") : null,
           h("td", { class: "num " + (kind === "deficit" ? "neg" : "pos") }, (r.net > 0 ? "+" : "") + num(r.net, 0)),
           h("td", {}, bar(r.coverage), " ", h("small", { class: "muted" }, r.coverage === null ? "" : num(r.coverage * 100, 0) + " %")),
           priceCell(r.good),
@@ -323,11 +325,15 @@
         if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
         // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)
         const members = data.world?.marketMembers || [];
+        const usePops = profile.plan.usePops !== false && !!data.popConsumed;
         const marketFlows = data.world ? {
           produced: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mp])),
-          consumed: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mc])) } : null;
+          consumed: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mc])),
+          pop: usePops ? data.popMarket || null : null } : null;
         if (scope === "market" && !(marketFlows && members.length > 1)) scope = "country";
-        const flows = scope === "market" ? marketFlows : data;
+        const flows = scope === "market" ? marketFlows : eco.economyFlows(data, usePops);
+        const popSwitch = data.popConsumed ? h("label", { class: "check" }, h("input", { type: "checkbox", checked: usePops, "data-key": "eco-pops",
+          onchange: e => store.updatePlan(p => { p.usePops = e.target.checked; }) }), t("usePops")) : null;
         const scopeSwitch = marketFlows && members.length > 1 ? h("div", { class: "seg", role: "group", "aria-label": t("ecoScope") },
           [["country", t("ecoScopeCountry")], ["market", t("ecoScopeMarket", { n: members.length })]].map(([id, label]) =>
             h("button", { type: "button", class: scope === id ? "on" : null, "aria-pressed": String(scope === id), "data-key": "scope-" + id,
@@ -338,8 +344,9 @@
         const notProducible = bal.deficits.filter(r => !(model.producers[r.good] || []).length);
 
         return h("div", { class: "economy-view" }, head, tabs,
-          h("div", { class: "eco-scope" }, scopeSwitch,
-            h("p", { class: "muted small basis" }, scope === "market" ? t("ecoBasisMarket", { members: members.map(cName).join(", ") }) : t("ecoBasis"))),
+          h("div", { class: "eco-scope" }, scopeSwitch, popSwitch,
+            h("p", { class: "muted small basis" }, (scope === "market" ? t("ecoBasisMarket", { members: members.map(cName).join(", ") }) : t("ecoBasis"))
+              + (usePops ? " " + t("ecoBasisPops") : ""))),
           h("div", { class: "eco-grid" },
             h("section", { class: "card" },
               h("h2", {}, t("ecoDeficits"), " ", h("span", { class: "count" }, bal.deficits.length)),
@@ -360,7 +367,7 @@
             h("section", { class: "card" },
               h("h2", {}, t("ecoSurpluses"), " ", h("span", { class: "count" }, bal.surpluses.length)),
               h("p", { class: "muted small" }, t("ecoSurplusIntro")),
-              bal.surpluses.length ? balanceTable(bal.surpluses, "surplus") : h("p", { class: "muted" }, "—")),
+              bal.surpluses.length ? balanceTable(bal.surpluses, "surplus", flows) : h("p", { class: "muted" }, "—")),
             h("section", { class: "card" },
               h("h2", {}, t("ecoFinals")),
               h("p", { class: "muted small" }, t("ecoFinalsIntro")),

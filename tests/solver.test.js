@@ -381,3 +381,43 @@ test("Gesetze unbekannt: Verfahren mit sperrenden Gesetzen gelten nicht als erla
   assert.deepEqual(eco.balanceMap({ produced: { steel: 100 }, consumed: { steel: 100.3 } }), { steel: 0 });
   assert.equal(eco.deficitOf({ produced: { steel: 100 }, consumed: { steel: 100.3 } }, "steel"), 0);
 });
+
+test("Bevoelkerungskonsum: Kaufpaket je 10.000 Verbraucher, Aufteilung nach Angebot, Eichung am Weltmarkt", () => {
+  const eco = require("../src/js/economy.js");
+  const m = createModel({ ...data,
+    buyPackages: { 5: { popneed_test: 200 } },
+    popNeeds: { popneed_test: { default: "grain", entries: [
+      { goods: "grain", weight: 1, max: 1, min: 0 }, { goods: "fish", weight: 1, max: 0.5, min: 0 }] } },
+    defines: { ...data.defines, popSizePackage: 10000 } });
+  // 20.000 Verbraucher -> Wert 400; Angebot Getreide 300, Fisch 100 -> Anteile 0,75 / 0,25 (Fisch unter max 0,5)
+  const raw = eco.popDemandRaw(m, { 5: 20000 }, { grain: 300, fish: 100 });
+  const g = m.goods.grain.cost, f = m.goods.fish.cost;
+  assert.ok(Math.abs(raw.grain - 400 * 0.75 / g) < 1e-9 && Math.abs(raw.fish - 400 * 0.25 / f) < 1e-9, JSON.stringify(raw));
+  // ohne Angebot: alles auf die Standardware
+  assert.deepEqual(Object.keys(eco.popDemandRaw(m, { 5: 20000 }, {})), ["grain"]);
+  // Eichung: Weltbevoelkerung soll genau den Rest nach dem Gebaeudeverbrauch kaufen
+  const world = { popWealth: { world: { 5: 20000 } }, goods: { grain: { wp: 300, wc: 100 }, fish: { wp: 100, wc: 0 } } };
+  const k = eco.popCalibration(m, world);
+  assert.deepEqual(k.perGood, {}, "ohne Weltmarkt-Kurse nur der globale Faktor");
+  const fitted = eco.popDemand(m, { 5: 20000 }, { grain: 300, fish: 100 }, k);
+  const value = (fitted.grain || 0) * g + (fitted.fish || 0) * f;
+  assert.ok(Math.abs(value - (200 * g + 100 * f)) / value < 0.01, "geeicht auf den Rest des Angebots");
+  // in der Bilanz: Bevoelkerung zaehlt zum Verbrauch, Konsumgut-Ueberschuss wird dann aussagekraeftig
+  const bal = eco.balance({ produced: { clothes: 500 }, consumed: {}, pop: { clothes: 600 } });
+  assert.equal(bal.deficits[0].good, "clothes");
+  assert.equal(bal.deficits[0].pop, 600);
+});
+
+test("Bevoelkerungskonsum je Ware am Weltmarkt-Kurs geeicht (Preisformel rueckwaerts)", () => {
+  const eco = require("../src/js/economy.js");
+  const m = createModel({ ...data,
+    buyPackages: { 5: { popneed_test: 200 } },
+    popNeeds: { popneed_test: { default: "grain", entries: [{ goods: "grain", weight: 1, max: 1, min: 0 }, { goods: "fish", weight: 1, max: 1, min: 0 }] } } });
+  // Getreide zum Grundpreis -> Nachfrage = Angebot 300 -> Bevoelkerung 300 - 100 (Gebaeude) = 200
+  const world = { popWealth: { world: { 5: 20000 } }, goods: { grain: { wp: 300, wc: 100 }, fish: { wp: 100, wc: 0 } } };
+  const k = eco.popCalibration(m, world, { grain: m.goods.grain.cost, fish: m.goods.fish.cost * 1.375 });
+  const d = eco.popDemand(m, { 5: 20000 }, { grain: 300, fish: 100 }, k);
+  assert.ok(Math.abs(d.grain - 200) < 0.2, "Getreide " + d.grain);
+  // Fisch: Kurs +37,5 % -> x = 0,5 -> Nachfrage = 100 x 1,5 = 150 (ohne Gebaeude) -> Bevoelkerung 150
+  assert.ok(Math.abs(d.fish - 150) < 0.2, "Fisch " + d.fish);
+});

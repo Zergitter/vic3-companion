@@ -10,19 +10,7 @@
   const { t, n, num } = root.V3.i18n;
   const { candleChart, toCandles, sparkline } = root.V3.chart;
 
-  // Spieltage: 365-Tage-Jahre ohne Schaltjahre
-  const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  const dayOf = date => {
-    const [y, m, d] = String(date || "").split(".").map(Number);
-    if (!y) return null;
-    return y * 365 + MONTHS.slice(0, (m || 1) - 1).reduce((a, b) => a + b, 0) + (d || 1) - 1;
-  };
-  const dateOf = day => {
-    const y = Math.floor(day / 365);
-    let r = Math.round(day - y * 365), m = 0;
-    while (m < 11 && r >= MONTHS[m]) { r -= MONTHS[m]; m++; }
-    return y + "." + (m + 1) + "." + (r + 1);
-  };
+  const { dayOf, dateOf } = root.V3.ui; // Spieltage: 365-Tage-Jahre ohne Schaltjahre
   const COLORS = { supply: "var(--series-supply)", demand: "var(--series-demand)", spark: "var(--series-world)" };
   const RANGES = [[13, "range3m"], [26, "range6m"], [52, "range1y"], [0, "rangeAll"]];
 
@@ -46,6 +34,18 @@
     const money = v => (Number.isFinite(v) ? "£" + num(v, v < 10 ? 2 : 1) : "–");
 
     /** Schlusskurse einer Ware im gewaehlten Bereich (x in Spieltagen). */
+    // Geschaetzter Bevoelkerungskonsum zaehlt zur Nachfrage (abschaltbar wie in der Wirtschaft)
+    const usePops = data => app.store.plan.usePops !== false && !!data.popFactor;
+    function popOf(data, scope) {
+      if (!usePops(data)) return {};
+      if (scope === "world") return data.popWorld || {};
+      if (scope === "foreign") {
+        const fm = marketOfTag(data, state.foreign);
+        return fm?.popWealth ? root.V3.economy.popDemand(model, fm.popWealth, fm.supply || {}, data.popFactor) || {} : {};
+      }
+      return data.popMarket || {};
+    }
+
     function closes(data, scope, g) {
       if (scope === "foreign") {
         const tag = state.foreign;
@@ -57,19 +57,23 @@
         return pts.sort((a, b) => a.x - b.x);
       }
       if (scope === "world") {
+        const wh = data.worldHist;
+        if (wh?.goods?.[g]) return wh.goods[g].map((y, i) => ({ x: wh.start + i * wh.step, y })).filter(p => Number.isFinite(p.y));
         const ph = data.priceHistory;
         if (!ph?.goods?.[g]) return [];
         const end = dayOf(ph.end), list = ph.goods[g];
         return list.map((y, i) => ({ x: end - (list.length - 1 - i) * (ph.stepDays || 7), y }));
       }
+      const pops = usePops(data);
       return (data.history || []).filter(s => Number.isFinite(s.price?.[g]) && dayOf(s.date) !== null)
-        .map(s => ({ x: dayOf(s.date), y: s.price[g], supply: s.supply?.[g], demand: s.demand?.[g] }));
+        .map(s => ({ x: dayOf(s.date), y: s.price[g], supply: s.supply?.[g], demand: (s.demand?.[g] || 0) + (pops ? s.pop?.[g] || 0 : 0) }));
     }
 
     /** Zeilen fuer Karten und Kurszettel. */
     function rows(data, scope) {
       const goods = data.world?.goods || {};
       const fm = scope === "foreign" ? marketOfTag(data, state.foreign) : null;
+      const pop = popOf(data, scope);
       const has = g => (scope === "foreign" ? Number.isFinite(fm?.prices?.[g]) : goods[g] || (scope === "world" && data.priceHistory?.goods?.[g]));
       return Object.keys(model.goods).filter(has).map(g => {
         const w = goods[g] || {};
@@ -92,7 +96,8 @@
           chLabel = at > 0 ? t("exSincePrev", { date: dateOf(series[at - 1].x) }) : "";
         }
         const supply = scope === "foreign" ? fm.supply?.[g] ?? 0 : scope === "world" ? w.wp ?? null : w.mp ?? null;
-        const demand = scope === "foreign" ? fm.demand?.[g] ?? 0 : scope === "world" ? w.wc ?? null : w.mc ?? null;
+        const bld = scope === "foreign" ? fm.demand?.[g] ?? 0 : scope === "world" ? w.wc ?? null : w.mc ?? null;
+        const demand = bld === null && !pop[g] ? null : (bld || 0) + (pop[g] || 0);
         return { g, price, ch, chLabel, own, ch52: scope === "world" && series.length > 1 ? pct(price, series[0].y) : null,
           series, supply, demand, value: (demand || 0) * (price || 0) };
       });
@@ -158,11 +163,12 @@
           onclick: () => { state.range = w; app.rerender(); } }, t(lbl))));
       const legend = h("div", { class: "ex-legend" },
         h("span", {}, h("span", { class: "key-candle up" }), t("exUp")), h("span", {}, h("span", { class: "key-candle down" }), t("exDown")),
+        h("span", {}, h("span", { class: "key", style: "background:" + COLORS.spark }), t("exCloseLine")),
         base ? h("span", {}, h("span", { class: "key ref" }), t("exBase", { p: num(base, 0) })) : null,
         volume.length ? [h("span", {}, h("span", { class: "key", style: "background:" + COLORS.supply }), t("exSupply")),
           h("span", {}, h("span", { class: "key", style: "background:" + COLORS.demand }), t("exDemand"))] : null);
       const chart = candles.length
-        ? candleChart({ candles, volume, volColors: [COLORS.supply, COLORS.demand], volLabels: [t("exSupply"), t("exDemand")],
+        ? candleChart({ candles, volume, volColors: [COLORS.supply, COLORS.demand], volLabels: [t("exSupply"), t("exDemand")], line: true, lineColor: COLORS.spark,
           refs: base ? [{ y: base, label: "£" + num(base, 0) }] : [], yLabel: v => "£" + num(v, v < 10 ? 2 : 0), tipLabel: money, yVolLabel: v => num(v, 0),
           xLabel: d => dateOf(d).replace(/\.\d+$/, ""), ariaLabel: t("exChartAria", { good: n(good) }) })
         : null;
@@ -228,6 +234,22 @@
             h("td", { class: "num" }, x.demand === null ? "–" : num(x.demand, 0))))))));
     }
 
+    /** Verlauf nach hinten erweitern: aeltere Saves derselben Partie nachladen (Dateiauswahl oder ganzer Save-Ordner). */
+    function backfillBar() {
+      const st = app.ui.backfill;
+      const input = h("input", { type: "file", accept: ".v3", multiple: true, class: "hidden", "data-key": "ex-backfill-input",
+        onchange: e => { const files = [...e.target.files]; if (files.length && app.backfillSaves) app.backfillSaves(files); } });
+      const busy = st && !st.finished;
+      return h("div", { class: "ex-backfill" },
+        h("small", { class: "muted" }, t("exBackfill")),
+        h("button", { type: "button", class: "ghost small", disabled: busy || null, "data-key": "ex-backfill", onclick: () => input.click() }, t("exBackfillFiles")),
+        app.saveFolderFiles ? h("button", { type: "button", class: "ghost small", disabled: busy || null, "data-key": "ex-backfill-folder",
+          onclick: async () => { const files = await app.saveFolderFiles(); if (!files) { root.V3.ui.toast(t("exBackfillNoFolder")); return; } app.backfillSaves(files); } }, t("exBackfillFolder")) : null,
+        st ? h("small", { class: "muted", role: "status" }, busy ? t("exBackfillBusy", { done: st.done, total: st.total })
+          : t("exBackfillResult", { n: st.added, other: st.other, failed: st.failed })) : null,
+        input);
+    }
+
     return {
       render(data) {
         const others = foreignMarkets(data);
@@ -255,6 +277,7 @@
         const x = list.find(y => y.g === state.selected[scope]);
         return h("div", { class: "exchange" },
           scopes,
+          backfillBar(),
           h("p", { class: "muted small basis" }, scope === "world"
             ? (data.priceHistory ? t("exIntroWorld", { n: Object.values(data.priceHistory.goods)[0]?.length || 0 }) : t("exIntroNoHistory"))
             : scope === "foreign"

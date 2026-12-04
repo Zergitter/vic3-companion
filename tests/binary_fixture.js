@@ -71,6 +71,17 @@ const hours = (y, m, d) => {
 };
 
 /** Baut den gamestate. Prussia (id 7) spielt; Staaten 0..199, Gebaeude verteilt auf 150 Staaten. */
+/** Felder eines Pops (auch von den Tests zur Erwartungsrechnung genutzt). */
+function popOf(p) {
+  const wf = 1000 + (p % 7) * 100;
+  return { wf, size: wf * 3, state: p % 150, wealth: 5 + (p % 8), emp: p % 4 === 0 ? 0 : wf * 0.8, type: p % 5 === 0 ? "peasants" : "laborers" };
+}
+function popFields(p) {
+  const x = popOf(p);
+  return [["type", str(x.type)], ["workforce", fix(x.wf / 1e5)], ["size", fix(x.size / 1e5)], ["location", u32(x.state)],
+    ["employment", obj([12, fix(x.emp / 1e5)])], ["culture", str("north_german")], ["wealth", i32(x.wealth)], ["wealth_target", i32(x.wealth)],
+    ["budget", obj(["items", list(fix(1), fix(2), fix(3))])]];
+}
 // Faktoren des Kursverlaufs je Ringspeicher-Platz (Platz 2 = aeltester Wert, Platz 1 = neuester): auf und ab
 const HIST = [1.0, 1.5, 0.8, 1.1, 0.9, 1.2, 0.95, 1.05, 0.9, 1.1, 1.0, 0.85];
 function gamestate(scale = 1, opts = {}) {
@@ -134,8 +145,8 @@ function gamestate(scale = 1, opts = {}) {
     ["player_manager", obj(["database", obj([0, obj(["user", str("Spieler")], ["country", u32(7)], ["id", i32(1)])])])],
     ["country_manager", obj(["database", obj(...countries)])],
     ["character_manager", obj(["database", { t: "obj", pairs: characters }])],
-    ["pops", obj(["database", ({ t: "obj", pairs: Array.from({ length: 300 * scale }, (_, p) => [p, obj(["type", tok("laborers")], ["location", u32(p % 200)],
-      ["culture", str("north_german")], ["workforce", fix(5000)], ["budget", obj(["wealth", i32(5)], ["items", list(fix(1), fix(2), fix(3))])])]) })])],
+    // Pops wie im echten Spielstand: Beruf, Arbeitskraefte und Groesse (Festkomma / 100000), Staat, Beschaeftigung, Wohlstand
+    ["pops", obj(["database", ({ t: "obj", pairs: Array.from({ length: 300 * scale }, (_, p) => [p, obj(...popFields(p))]) })])],
     ["states", obj(["database", obj(...states)])],
     ["technology", obj(["database", obj(
       [1, obj(["country", u32(8)], ["acquired_technologies", list(str("steelworking"), str("enclosure"))])],
@@ -183,7 +194,7 @@ function binaryAutosave(seed = 42, scale = 1, opts = {}) {
   return { file: Buffer.concat([header, meta, zipOne("gamestate", gs)]), gamestate: gs, tokens: enc.tokens };
 }
 
-module.exports = { binaryAutosave, zipOne, hours };
+module.exports = { binaryAutosave, zipOne, hours, popOf };
 
 if (require.main === module) {
   const out = process.argv[2];

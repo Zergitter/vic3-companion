@@ -42,7 +42,7 @@
     /** "Defizit ausgleichen": Ziel = Engpass der Ware laut Save, aufgerundet; ersetzt dann den Engpass in der Bilanz. */
     function deficitControl(tg, i) {
       if (!saveMode()) return null;
-      const d = eco.deficitOf(store.profile.economy, tg.good);
+      const d = eco.deficitOf(eco.economyFlows(store.profile.economy, store.plan.usePops !== false), tg.good);
       if (!d) return null;
       if (tg.deficit) return h("span", { class: "pill deficit-tag", "data-key": "tg-deficit-" + i, title: t("deficitTagTitle", { n: num(d, 0) }) }, t("deficitTag"));
       return h("button", { type: "button", class: "ghost small", "data-key": "tg-deficit-" + i, title: t("balanceDeficitTitle", { n: num(d, 0) }),
@@ -66,7 +66,7 @@
     function effectivePlan(plan) {
       if (!saveMode()) return plan;
       return { ...plan, existing: {},
-        balance: plan.useCurrent !== false ? eco.balanceWithoutDeficitTargets(eco.balanceMap(store.profile.economy), plan.targets) : undefined,
+        balance: plan.useCurrent !== false ? eco.balanceWithoutDeficitTargets(eco.balanceMap(eco.economyFlows(store.profile.economy, plan.usePops !== false)), plan.targets) : undefined,
         countryBonus: plan.useCountryBonus !== false ? plan.countryBonus || {} : {},
         // Neubau als Ausbau des staerksten Standorts (Skaleneffekt aus alten + neuen Stufen, Mehrertrag der alten Stufen)
         sites: plan.expandSites !== false ? siteMap() : {} };
@@ -90,6 +90,10 @@
           h("input", { type: "checkbox", checked: plan.useCurrent !== false, "data-key": "mod-current",
             onchange: e => store.updatePlan(p => { p.useCurrent = e.target.checked; }) }),
           t("useCurrent", { date: economy.date || "?" })) : null,
+        economy?.popConsumed && plan.useCurrent !== false ? h("label", { class: "check" },
+          h("input", { type: "checkbox", checked: plan.usePops !== false, "data-key": "mod-pops",
+            onchange: e => store.updatePlan(p => { p.usePops = e.target.checked; }) }),
+          t("usePops")) : null,
         economy ? h("label", { class: "check" },
           h("input", { type: "checkbox", checked: plan.expandSites !== false, "data-key": "mod-sites",
             onchange: e => store.updatePlan(p => { p.expandSites = e.target.checked; }) }),
