@@ -1,0 +1,327 @@
+/* Wirtschaftsanalyse aus dem Spielstand.
+   Grundlage: die tatsaechlichen Warenfluesse (pro Woche) aller Gebaeude deines Landes laut Spielstand.
+   Nicht im Spielstand gespeichert und daher nicht enthalten: Verbrauch der Bevoelkerung, Handel, Maerkte anderer Laender.
+   Reine Funktionen (unter Node testbar). */
+(function (root) {
+  "use strict";
+
+  /* Ueberschuesse duerfen nur bei reinen Vorprodukten angerechnet werden: Waren, die (nach unserem Wissen) nur von
+     Gebaeuden verbraucht werden. Bevoelkerung (Konsum, Heizen) und Militaer verbrauchen andere Waren zusaetzlich –
+     deren Verbrauch steht nicht im Save, ein "Ueberschuss" laut Gebaeudebilanz waere dort nur scheinbar.
+     Bewusst vorsichtig gewaehlt; Engpaesse werden dagegen immer angerechnet. */
+  const INTERMEDIATE = new Set(["iron", "lead", "sulfur", "copper", "hardwood", "rubber", "dye", "silk",
+    "engines", "steel", "tools", "explosives", "fertilizer", "clippers", "steamers"]);
+  const MIN_GAP = 1;        // kleinere Fehlbetraege (pro Woche) ignorieren
+  const MIN_SHARE = 0.02;   // ... und solche unter 2 % des Verbrauchs
+
+  /**
+   * Bilanz je Ware.
+   * kind: "deficit" (Gebaeude verbrauchen mehr als hergestellt), "surplus" (Vorprodukt mit Ueberschuss),
+   *       "final" (wird von keinem deiner Gebaeude verbraucht: Konsum-, Militaer- oder Exportware – Bedarf unbekannt)
+   */
+  function balance(flows, isKnown = () => true) {
+    const goods = new Set([...Object.keys(flows.produced || {}), ...Object.keys(flows.consumed || {})].filter(isKnown));
+    const rows = [];
+    for (const good of goods) {
+      const produced = flows.produced[good] || 0;
+      const consumed = flows.consumed[good] || 0;
+      const net = produced - consumed;
+      let kind = "balanced";
+      if (consumed <= 0) kind = "final";
+      else if (-net >= MIN_GAP && -net >= consumed * MIN_SHARE) kind = "deficit";
+      else if (net >= MIN_GAP && net >= consumed * MIN_SHARE) kind = INTERMEDIATE.has(good) ? "surplus" : "final";
+      rows.push({ good, produced, consumed, net, coverage: consumed > 0 ? produced / consumed : null, kind });
+    }
+    return {
+      rows,
+      deficits: rows.filter(r => r.kind === "deficit").sort((a, b) => a.net - b.net),
+      surpluses: rows.filter(r => r.kind === "surplus").sort((a, b) => b.net - a.net),
+      finals: rows.filter(r => r.kind === "final" && r.produced > 0).sort((a, b) => b.produced - a.produced),
+    };
+  }
+
+  /** Haupterzeugnis einer Verfahrenskombination (groesste Ausgangsmenge). */
+  function primaryGood(model, pms) {
+    const out = model.combo(pms).output;
+    let best = null;
+    for (const [g, v] of Object.entries(out)) if (!best || v > out[best]) best = g;
+    return best;
+  }
+
+  /**
+   * Ist ein Verfahren nach Gesetzeslage nutzbar? true | false | null (unbekannt).
+   * ctx = { laws: [aktive Gesetze] | null, used: Set der im Land genutzten Verfahren }
+   */
+  function lawAllowed(model, pm, ctx = {}) {
+    const m = model.methods[pm];
+    if (!m) return null;
+    if (ctx.used && ctx.used.has(pm)) return true; // wird im Land bereits genutzt
+    const active = ctx.laws ? new Set(ctx.laws) : null;
+    if (m.blockingLaws?.length && !ctx.laws) return null; // Gesetze unbekannt: nicht als erlaubt werten
+    if (lawBlockers(model, pm, ctx.laws).length) return false;
+    if (m.laws?.length) return active ? m.laws.some(l => active.has(l)) : null;
+    if (m.lawRestricted) return null; // Bedingungen evtl. unvollstaendig bekannt
+    return true;
+  }
+
+  /** Aktive Gesetze, die ein Verfahren sperren. */
+  function lawBlockers(model, pm, laws) {
+    const m = model.methods[pm];
+    if (!m || !m.blockingLaws?.length || !laws) return [];
+    const active = new Set(laws);
+    return m.blockingLaws.filter(l => active.has(l));
+  }
+
+  /**
+   * Erforschte, aber ungenutzte bessere Verfahren je Gebaeudetyp (Grundwerte ohne Boni).
+   * Bewertet nach Mehrausstoss des Haupterzeugnisses ueber alle vorhandenen Stufen.
+   */
+  function upgrades(model, existing, pmsByBuilding, research, lawCtx = {}) {
+    research = new Set(research || []);
+    const result = [];
+    for (const [bid, levels] of Object.entries(existing || {})) {
+      const b = model.buildings[bid];
+      if (!b || !levels) continue;
+      const current = model.fromList(bid, pmsByBuilding?.[bid]);
+      const primary = primaryGood(model, current);
+      if (!primary) continue;
+      const cur = model.combo(current);
+      let bestUp = null;
+      b.groups.forEach((grp, gi) => {
+        for (const pm of grp.methods) {
+          if (pm === current[gi]) continue;
+          if (model.methods[pm].tech.some(t => !research.has(t))) continue;
+          if (model.methods[pm].principles.length) continue; // Prinzipien nicht pruefbar
+          if (lawAllowed(model, pm, lawCtx) !== true) continue; // Gesetzeslage verbietet es oder ist unklar
+          const trial = current.slice(); trial[gi] = pm;
+          if (!model.valid(trial)) continue;
+          const next = model.combo(trial);
+          const gainPerLevel = (next.output[primary] || 0) - (cur.output[primary] || 0);
+          if (gainPerLevel <= 1e-9) continue;
+          // Kein echtes Upgrade, wenn ein anderes Erzeugnis dafuer wegfaellt (z. B. Hartholz gegen Holz).
+          if (Object.keys(cur.output).some(g => (next.output[g] || 0) < cur.output[g] - 1e-9)) continue;
+          const extra = {};
+          for (const g of new Set([...Object.keys(next.input), ...Object.keys(cur.input)])) {
+            const d = ((next.input[g] || 0) - (cur.input[g] || 0)) * levels;
+            if (Math.abs(d) > 1e-9) extra[g] = d;
+          }
+          const cand = { building: bid, levels, group: gi, from: current[gi], to: pm, good: primary,
+            gain: gainPerLevel * levels, gainPct: cur.output[primary] ? gainPerLevel / cur.output[primary] : null, extraInputs: extra, methods: trial };
+          if (!bestUp || cand.gain > bestUp.gain) bestUp = cand;
+        }
+      });
+      if (bestUp) result.push(bestUp);
+    }
+    return result.sort((a, b) => b.gain - a.gain);
+  }
+
+  /**
+   * Plan, der die Engpaesse mit deinen eigenen Verfahren schliesst. Ueberschuesse werden als verfuegbar angerechnet.
+   * Gibt ein Plan-Objekt fuer den Planer zurueck.
+   */
+  function balancingPlan(model, bal, pmsByBuilding) {
+    const targets = bal.deficits.filter(r => (model.producers[r.good] || []).length)
+      .map(r => ({ good: r.good, amount: Math.ceil(-r.net) }));
+    const available = Object.fromEntries(bal.surpluses.map(r => [r.good, Math.floor(r.net)]));
+    const pms = {};
+    for (const [bid, list] of Object.entries(pmsByBuilding || {})) if (model.buildings[bid]) pms[bid] = model.fromList(bid, list);
+    return { targets, source: {}, pms, throughput: { global: 0, buildings: {} }, existing: {}, available, scale: true };
+  }
+
+  /**
+   * Landesbonus je Gebaeudetyp, gemessen am Save: tatsaechlicher Durchsatz minus Skaleneffekt (1 % je besetzter
+   * Stufe bis zur Obergrenze) minus Forschungsboni. Was bleibt, sind Gesetze, Firmen, Ereignisse, Staatsmerkmale usw.
+   * Gewichtet nach Stufen; min/max zeigen Unterschiede zwischen Staaten.
+   */
+  function measureCountryBonus(model, buildings, research) {
+    const solver = root.V3?.solver || (typeof require === "function" ? require("./solver.js") : null);
+    research = new Set(research || []);
+    const cap = solver.scaleCap(model, research);
+    const per = model.data.scale.perLevel;
+    const acc = {};
+    for (const b of buildings || []) {
+      if (!model.buildings[b.type] || b.throughput === null || b.throughput === undefined || b.staffed === null || !b.levels) continue;
+      const scale = model.buildings[b.type].scale ? Math.min(cap, Math.max(0, b.staffed - model.data.scale.start)) * per : 0;
+      const tech = solver.techSum(model, research, "building_throughput_add") + solver.techSum(model, research, b.type + "_throughput_add");
+      const residual = b.throughput - 1 - scale - tech;
+      const a = (acc[b.type] = acc[b.type] || { sum: 0, levels: 0, min: Infinity, max: -Infinity, sites: 0 });
+      a.sum += residual * b.levels; a.levels += b.levels; a.sites++;
+      a.min = Math.min(a.min, residual); a.max = Math.max(a.max, residual);
+    }
+    const out = {};
+    for (const [type, a] of Object.entries(acc)) {
+      const r = x => Math.round(x * 1000) / 10; // in Prozent, 1 Nachkommastelle
+      out[type] = { pct: r(a.sum / a.levels), min: r(a.min), max: r(a.max), sites: a.sites, levels: a.levels };
+    }
+    return out;
+  }
+
+  /**
+   * Staerkster Standort je Gebaeudetyp (hoechster tatsaechlicher Durchsatz) fuer "Neubau als Ausbau":
+   * {type: {state, stateName, levels, staffed, residual}}; residual = Standortbonus ohne Skaleneffekt und Forschung.
+   */
+  function bestSites(model, buildings, research) {
+    const solver = root.V3?.solver || (typeof require === "function" ? require("./solver.js") : null);
+    research = new Set(research || []);
+    const cap = solver.scaleCap(model, research);
+    const per = model.data.scale.perLevel;
+    const out = {};
+    for (const b of buildings || []) {
+      const def = model.buildings[b.type];
+      if (!def || b.throughput === null || b.throughput === undefined || b.staffed === null || !b.levels) continue;
+      const scale = def.scale ? Math.min(cap, Math.max(0, b.staffed - model.data.scale.start)) * per : 0;
+      const tech = solver.techSum(model, research, "building_throughput_add") + solver.techSum(model, research, b.type + "_throughput_add");
+      const cand = { state: b.state, stateName: b.stateName, levels: b.levels, staffed: b.staffed,
+        residual: Math.round((b.throughput - 1 - scale - tech) * 1000) / 1000, current: b.throughput };
+      const prev = out[b.type];
+      if (!prev || cand.current > prev.current || (cand.current === prev.current && cand.levels > prev.levels)) out[b.type] = cand;
+    }
+    return out;
+  }
+
+  // Gebaeude, die Rohstoffvorkommen brauchen (Bergbau, Landwirtschaft, Plantagen, Forst, Oel, Fischerei, Walfang)
+  const RESOURCE_GROUP = /^bg_(.*mining|agriculture|plantations|logging|oil_extraction|fishing|whaling|rubber|ranching|livestock)/;
+
+  /** Arbeitsplaetze je Stufe fuer eine Verfahrenskombination (aus den Spieldateien). */
+  function jobsPerLevel(model, pms) {
+    const jobs = {};
+    for (const pm of pms || []) for (const [k, v] of Object.entries(model.methods[pm]?.jobs || {})) jobs[k] = (jobs[k] || 0) + v;
+    return Math.max(0, Object.values(jobs).reduce((a, b) => a + b, 0));
+  }
+
+  /**
+   * Wo bauen? Bewertet die eigenen Staaten fuer x neue Stufen eines Gebaeudetyps:
+   * Durchsatz nach dem Bau (Standortbonus + Skaleneffekt aus alten + neuen Stufen) x Anteil, der mit freien
+   * Arbeitskraeften (Arbeitslose + Bauern) besetzt werden kann. Rohstoffgebaeude nur dort, wo es sie schon gibt
+   * (Vorkommen bekannt); Kartendaten mit Vorkommen sind nicht im Save.
+   */
+  function siteOptions(model, type, pms, x, ctx) {
+    const solver = root.V3?.solver || (typeof require === "function" ? require("./solver.js") : null);
+    const def = model.buildings[type];
+    if (!def || !ctx.population) return [];
+    const research = new Set(ctx.research || []);
+    const cap = solver.scaleCap(model, research);
+    const per = model.data.scale.perLevel;
+    const tech = solver.techSum(model, research, "building_throughput_add") + solver.techSum(model, research, type + "_throughput_add");
+    const scale = n => (def.scale ? Math.min(cap, Math.max(0, n - model.data.scale.start)) * per : 0);
+    const jobs = jobsPerLevel(model, pms);
+    const states = model.data.states || null;
+    // Vorkommen aus map_data/state_regions: gedeckelt (Minen, Holz, Fischerei), Ackerland (Hoefe, Plantagen) oder entdeckbar (Oel, Gummi, Gold)
+    const depositOf = sn => {
+      const st = states?.[sn];
+      if (!st) return null;
+      if (st.capped?.[type] !== undefined) return { kind: "capped", cap: st.capped[type] };
+      if (st.arableB?.includes(type)) return { kind: "arable", cap: st.arable, shares: st.arableB };
+      if (st.discover?.[type]) return { kind: "discover", cap: st.discover[type].amount, undiscovered: st.discover[type].undiscovered };
+      return null;
+    };
+    const depositBound = !!states && Object.values(states).some(st => st.capped?.[type] !== undefined || st.arableB?.includes(type) || st.discover?.[type]);
+    const resourceBound = depositBound || (!states && RESOURCE_GROUP.test(def.group || ""));
+    // Staatsmerkmale (z. B. "Appalachian Coal" +10 % Kohleminen); abgeschaltet durch erforschte Technologien
+    const groups = []; for (let g = def.group; g && !groups.includes(g); g = model.data.groupParents?.[g]) groups.push(g);
+    const traitsOf = sn => (states?.[sn]?.traits || []).map(k => [k, model.data.stateTraits?.[k]])
+      .filter(([, tr]) => tr && !(tr.disabledBy || []).some(t => research.has(t)))
+      .map(([k, tr]) => ({ key: k, name: tr, bonus: (tr.mods[type + "_throughput_add"] || 0) + groups.reduce((a, g) => a + (tr.mods["building_group_" + g + "_throughput_add"] || 0), 0) }))
+      .filter(x => x.bonus);
+    const traitBonus = sn => traitsOf(sn).reduce((a, x) => a + x.bonus, 0);
+    const levelsIn = {}; // je Staat: Stufen je Gebaeudetyp (fuer freies Ackerland/Vorkommen)
+    for (const b of ctx.buildings || []) { const m = levelsIn[b.state] = levelsIn[b.state] || {}; m[b.type] = (m[b.type] || 0) + (b.levels || 0); }
+    const sitesByState = {};
+    // Lokaler Preis des Haupterzeugnisses je Staat (Umsatz / Menge der dortigen Gebaeude mit genau dieser Ware)
+    const main = (() => { const o = model.combo(pms).output; return Object.keys(o).sort((a, b) => o[b] - o[a])[0]; })();
+    const localPrice = {};
+    for (const b of ctx.buildings || []) {
+      const outs = Object.entries(b.output || {}).filter(([, v]) => v > 1);
+      if (b.revenue > 0 && outs.length === 1 && outs[0][0] === main) (localPrice[b.state] = localPrice[b.state] || []).push(b.revenue / outs[0][1]);
+      if (b.type !== type || b.staffed === null || b.throughput === null) continue;
+      const residual = b.throughput - 1 - scale(b.staffed) - tech;
+      sitesByState[b.state] = { levels: b.levels, staffed: b.staffed, residual, stateName: b.stateName };
+    }
+    const marketPrice = ctx.marketPrice?.[main] || null;
+    // Landesbonus ohne Staatsmerkmale: aus den bestehenden Standorten gemessen (nach Stufen gewichtet), sonst der Durchschnitt
+    const siteList = Object.values(sitesByState);
+    const lv = siteList.reduce((a, s) => a + s.levels, 0);
+    const avgBonus = lv > 0 && states ? siteList.reduce((a, s) => a + (s.residual - traitBonus(s.stateName)) * s.levels, 0) / lv
+      : (Number(ctx.countryBonus?.[type]) || 0) / 100;
+    const out = [];
+    for (const [state, pop] of Object.entries(ctx.population)) {
+      const site = sitesByState[state];
+      const deposit = depositOf(pop.stateName);
+      if (resourceBound && !site && !(deposit && (deposit.cap > 0 || deposit.kind === "discover"))) continue;
+      let free = null;
+      if (deposit) {
+        const here = levelsIn[state] || {};
+        const used = deposit.kind === "arable" ? deposit.shares.reduce((a, b) => a + (here[b] || 0), 0) : (here[type] || 0);
+        free = deposit.kind === "discover" && deposit.cap <= used ? null : Math.max(0, deposit.cap - used);
+        if (free === 0 && resourceBound) continue;
+      }
+      const staffed = site ? site.staffed : 0;
+      const traits = traitsOf(pop.stateName);
+      const residual = site ? site.residual : avgBonus + traits.reduce((a, t) => a + t.bonus, 0);
+      const thr = 1 + residual + tech + scale(staffed + x);
+      const need = x * jobs;
+      const staffShare = Math.min(need > 0 ? Math.min(1, pop.available / need) : 1, free !== null && x > 0 ? Math.min(1, free / x) : 1);
+      const lp = localPrice[state] ? localPrice[state].reduce((a, b) => a + b, 0) / localPrice[state].length : null;
+      const priceFactor = lp && marketPrice ? lp / marketPrice : 1;
+      out.push({ state: Number(state), stateName: pop.stateName, existing: site ? site.levels : 0, staffed,
+        residual: Math.round(residual * 1000) / 1000, throughput: Math.round(thr * 1000) / 1000,
+        localPrice: lp ? Math.round(lp * 100) / 100 : null, good: main,
+        deposit: deposit ? { kind: deposit.kind, cap: deposit.cap, free, undiscovered: deposit.undiscovered || 0 } : null,
+        traits: traits.map(t => ({ key: t.key, name: t.name, bonus: t.bonus })),
+        jobsNeeded: Math.round(need), available: pop.available, staffShare, score: thr * priceFactor * staffShare + (site ? 1e-3 : 0) });
+    }
+    return out.sort((a, b) => b.score - a.score).map(o => ({ ...o, resourceBound, depositsKnown: !!states }));
+  }
+
+  /**
+   * Marktpreis-Reaktion nach der Spielformel (common/defines: PRICE_RANGE, BUY_SELL_DIFF_AT_MAX_FACTOR):
+   *   Preis = Grundpreis x (1 + E x clamp((Kauf - Verkauf) / ((F - 1) x min(Kauf, Verkauf)), -1, +1)),  E = 0.75, F = 2
+   * Aus dem heutigen Preis und dem heutigen Verkauf (Ausstoss der Gebaeude im Markt) wird der Kauf geschaetzt;
+   * dann der Preis nach zusaetzlichem Angebot dS und zusaetzlicher Nachfrage dB berechnet.
+   */
+  // Spieldatei common/defines: PRICE_RANGE = 0.75, BUY_SELL_DIFF_AT_MAX_FACTOR = 2 (Hoechstpreis, wenn Kauf = 2 x Verkauf)
+  const PRICE_ELASTICITY = 0.75, DIFF_AT_MAX = 2;
+  function priceAfter(base, price, sell, dSell, dBuy, elasticity = PRICE_ELASTICITY, diffAtMax = DIFF_AT_MAX) {
+    if (!(base > 0) || !(price > 0) || !(sell > 0)) return price || null;
+    const k = Math.max(1e-6, diffAtMax - 1);
+    const x = Math.max(-1, Math.min(1, (price / base - 1) / elasticity));
+    // x = (B - S) / ((F - 1) x min(B, S))  ->  B schaetzen
+    const buy = x >= 0 ? sell * (1 + k * x) : sell / (1 - k * x);
+    const B = Math.max(0, buy + dBuy), S = Math.max(0, sell + dSell);
+    const m = Math.min(B, S);
+    const x2 = m > 0 ? Math.max(-1, Math.min(1, (B - S) / (k * m))) : (B > S ? 1 : -1);
+    return Math.round(base * (1 + elasticity * x2) * 100) / 100;
+  }
+
+  /** Bilanz je Ware fuer den Planer: Engpaesse immer, Ueberschuesse nur bei reinen Vorprodukten. */
+  function balanceMap(flows) {
+    const out = {};
+    for (const g of new Set([...Object.keys(flows?.produced || {}), ...Object.keys(flows?.consumed || {})])) {
+      const consumed = flows.consumed?.[g] || 0;
+      const net = Math.round(((flows.produced?.[g] || 0) - consumed) * 10) / 10;
+      // dieselben Schwellen wie balance(): Kleinstbetraege (Rundung, Rauschen) sind weder Engpass noch Ueberschuss
+      if (Math.abs(net) < MIN_GAP || Math.abs(net) < consumed * MIN_SHARE) { out[g] = 0; continue; }
+      out[g] = net < 0 || INTERMEDIATE.has(g) ? net : 0;
+    }
+    return out;
+  }
+
+  /** Engpass einer Ware laut Save als ganze Zahl, krumme Werte aufgerundet (1.342,3 -> 1.343); 0 ohne Engpass. */
+  function deficitOf(flows, good) {
+    const net = balanceMap(flows)[good] || 0;
+    return net < 0 ? Math.ceil(-net - 1e-9) : 0;
+  }
+
+  /** Ziele, die ausdruecklich ein Defizit decken, ersetzen den Engpass der Bilanz (sonst wuerde er doppelt gezaehlt). */
+  function balanceWithoutDeficitTargets(balance, targets) {
+    if (!balance) return balance;
+    const out = { ...balance };
+    for (const tg of targets || []) if (tg.deficit && out[tg.good] < 0) out[tg.good] = 0;
+    return out;
+  }
+
+  const api = { deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, INTERMEDIATE };
+  root.V3 = root.V3 || {};
+  root.V3.economy = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,284 @@
+/* Ansicht "Wirtschaft": Engpaesse, Ueberschuesse, bessere Verfahren und ein Ausgleichsplan – aus dem Spielstand. */
+(function (root) {
+  "use strict";
+  const { h, icon, goodChip, toast } = root.V3.ui;
+  const { t, n, num, pct } = root.V3.i18n;
+  const { solve } = root.V3.solver;
+  const eco = root.V3.economy;
+  const { newProfile } = root.V3.store;
+
+  function createEconomyView(app) {
+    const { model, store } = app;
+
+    let tab = "overview";
+    let query = "";
+    let onlyProduction = true;
+    const pretty = key => String(key || "").replace(/^(STATE_|building_)/i, "").toLowerCase().split("_")
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const bName = type => (model.buildings[type] ? n(model.buildings[type]) : pretty(type));
+    const mName = pm => (model.methods[pm] ? n(model.methods[pm]) : pretty(pm));
+    // Verfahren in der Reihenfolge der Gruppen anzeigen (wie im Spiel), unbekannte am Ende.
+    const ordered = (type, pms) => {
+      const b = model.buildings[type];
+      if (!b) return pms;
+      const order = b.groups.flatMap(g => g.methods);
+      return pms.slice().sort((x, y) => (order.indexOf(x) + 1 || 999) - (order.indexOf(y) + 1 || 999));
+    };
+
+    function mainGood(b) {
+      const e = Object.entries(b.output || {}).sort((x, y) => y[1] - x[1])[0];
+      return e ? e[0] : null;
+    }
+
+    function buildingsSection(data, ups) {
+      const all = data.buildings || [];
+      if (!all.length) return h("p", { class: "muted" }, t("bldReload"));
+      const q = query.trim().toLowerCase();
+      const list = all.filter(b => (!onlyProduction || model.buildings[b.type])
+        && (!q || bName(b.type).toLowerCase().includes(q) || pretty(b.stateName).toLowerCase().includes(q)));
+      const groups = new Map();
+      for (const b of list) {
+        if (!groups.has(b.type)) groups.set(b.type, []);
+        groups.get(b.type).push(b);
+      }
+      const upgradable = new Set(ups.map(u => u.building));
+      const sorted = [...groups].map(([type, items]) => {
+        const levels = items.reduce((s, b) => s + b.levels, 0);
+        const staffedKnown = items.every(b => b.staffed !== null);
+        const staffed = items.reduce((s, b) => s + (b.staffed || 0), 0);
+        const out = {};
+        for (const b of items) for (const [g, v] of Object.entries(b.output || {})) out[g] = (out[g] || 0) + v;
+        const votes = {};
+        for (const b of items) { const k = b.pms.slice().sort().join("|"); votes[k] = (votes[k] || 0) + b.levels; }
+        const typical = Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+        return { type, items: items.sort((a, b) => b.levels - a.levels), levels, staffed, staffedKnown, out, typical };
+      }).sort((a, b) => b.levels - a.levels);
+
+      const staffCell = b => {
+        if (b.staffed === null) return "–";
+        const share = b.levels ? b.staffed / b.levels : 0;
+        return h("span", { class: share < 0.75 ? "neg" : null }, num(b.staffed, 1) + " / " + num(b.levels, 0) + " · " + num(share * 100, 0) + " %");
+      };
+      return h("div", {},
+        h("div", { class: "toolbar" },
+          h("input", { type: "search", placeholder: t("bldSearch"), value: query, "data-key": "bld-search", "aria-label": t("bldSearch"),
+            style: "max-width:22rem", oninput: e => { query = e.target.value; app.rerender(); } }),
+          h("label", { class: "check" }, h("input", { type: "checkbox", checked: onlyProduction, "data-key": "bld-prod",
+            onchange: e => { onlyProduction = e.target.checked; app.rerender(); } }), t("bldOnlyProduction")),
+          h("span", { class: "pill" }, t("bldCount", { n: list.length, types: sorted.length }))),
+        h("p", { class: "muted small" }, t("bldIntro")),
+        sorted.map(g => h("details", { class: "card bld-group" },
+          h("summary", {},
+            h("span", { class: "bld-sum" }, icon(model.buildings[g.type]?.icon, 34),
+              h("b", {}, bName(g.type)),
+              h("small", { class: "muted" }, t("bldSites", { n: g.items.length }) + " · " + num(g.levels, 0) + " " + t("levels")),
+              g.staffedKnown && g.levels ? h("small", { class: g.staffed / g.levels < 0.75 ? "neg" : "muted" }, t("bldStaffedShort", { p: num(100 * g.staffed / g.levels, 0) })) : null,
+              data.bonus?.[g.type] && Math.abs(data.bonus[g.type].pct) >= 0.5 ? h("span", { class: "pill", title: t("bldBonusTitle") },
+                t("bldBonus", { p: pct(data.bonus[g.type].pct / 100) })
+                + (data.bonus[g.type].max - data.bonus[g.type].min >= 1 ? " (" + num(data.bonus[g.type].min + 0, 0) + "…" + num(data.bonus[g.type].max + 0, 0) + " %)" : "")) : null,
+              upgradable.has(g.type) ? h("span", { class: "pill warn" }, t("bldUpgrade")) : null),
+            h("span", { class: "bld-out" }, Object.entries(g.out).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([good, v]) =>
+              model.goods[good] ? goodChip(model, good, v) : null))),
+          h("p", { class: "muted small" }, t("bldTypical"), " ", ordered(g.type, g.typical.split("|").filter(Boolean)).map(mName).join(" · ")),
+          h("div", { class: "scroll" }, h("table", { class: "eco-table" },
+            h("thead", {}, h("tr", {}, h("th", {}, t("bldState")), h("th", { class: "num" }, t("levels")), h("th", {}, t("bldStaffed")),
+              h("th", { class: "num" }, t("throughput")), h("th", {}, t("methods")), h("th", {}, t("bldIO")))),
+            h("tbody", {}, g.items.map(b => {
+              const diff = b.pms.slice().sort().join("|") !== g.typical;
+              return h("tr", { class: diff ? "diff" : null },
+                h("td", {}, pretty(b.stateName) || "#" + b.state),
+                h("td", { class: "num" }, num(b.levels, 0)),
+                h("td", { class: "nowrap" }, staffCell(b)),
+                h("td", { class: "num" }, b.throughput === null ? "–" : pct(b.throughput - 1)),
+                h("td", { class: "small" }, ordered(b.type, b.pms).map(mName).join(" · "), diff ? h("span", { class: "pill warn", title: t("bldDiffTitle") }, t("bldDiff")) : null),
+                h("td", {}, h("div", { class: "flow" },
+                  Object.entries(b.input || {}).filter(([gd]) => model.goods[gd]).map(([gd, v]) => goodChip(model, gd, v)),
+                  Object.keys(b.output || {}).length ? h("span", { class: "arrow" }, "→") : null,
+                  Object.entries(b.output || {}).filter(([gd]) => model.goods[gd]).map(([gd, v]) => goodChip(model, gd, v)))));
+            })))))));
+    }
+
+    let worldAll = false;
+    const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
+    const sign = v => (v > 0 ? "+" : "") + num(v, 0);
+
+    /** Weltmarkt: Gebaeudebilanz aller Laender, dein Markt und wer Ueberschuss bzw. Engpass hat. */
+    function worldSection(data) {
+      const w = data.world;
+      if (!w) return h("p", { class: "muted" }, t("bldReload"));
+      const rows = Object.entries(w.goods).filter(([g, s]) => model.goods[g] && (worldAll || s.wc > 0))
+        .map(([g, s]) => ({ g, ...s, wn: s.wp - s.wc, mn: s.mp - s.mc }))
+        .sort((a, b) => a.wn / Math.max(1, a.wc) - b.wn / Math.max(1, b.wc));
+      const own = data.produced || {};
+      const countryList = list => h("div", { class: "flow" }, list.slice(0, 3).map(([tag, v]) =>
+        h("span", { class: "chip", title: cName(tag) }, h("span", {}, tag), h("b", { class: v < 0 ? "neg" : "pos" }, sign(v)))));
+      return h("div", {},
+        h("p", { class: "muted small basis" }, t("worldIntro", { n: w.countries })),
+        w.marketMembers?.length ? h("p", {}, h("b", {}, t("worldMarket")), " ", w.marketMembers.map(cName).join(", ")) : null,
+        h("label", { class: "check" }, h("input", { type: "checkbox", checked: worldAll, "data-key": "world-all",
+          onchange: e => { worldAll = e.target.checked; app.rerender(); } }), t("worldAll")),
+        h("div", { class: "scroll card" }, h("table", { class: "eco-table world" },
+          h("thead", {},
+            h("tr", {}, h("th", {}, ""), h("th", { colspan: 3, class: "grp" }, t("worldWorld")), h("th", { colspan: 3, class: "grp" }, t("worldYourMarket")),
+              h("th", { colspan: 2, class: "grp" }, ""), h("th", { colspan: 2, class: "grp" }, t("worldWho"))),
+            h("tr", {}, h("th", {}, t("good")),
+              h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")), h("th", { class: "num" }, t("worldBalance")),
+              h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")), h("th", { class: "num" }, t("worldBalance")),
+              h("th", { class: "num" }, t("worldShare")), h("th", { class: "num" }, t("price")), h("th", {}, t("worldSurplus")), h("th", {}, t("worldShortage")))),
+          h("tbody", {}, rows.map(r => h("tr", {},
+            h("td", {}, goodChip(model, r.g, undefined)),
+            h("td", { class: "num" }, num(r.wp, 0)), h("td", { class: "num" }, num(r.wc, 0)),
+            h("td", { class: "num " + (r.wn < 0 ? "neg" : "pos") }, sign(r.wn)),
+            h("td", { class: "num" }, num(r.mp, 0)), h("td", { class: "num" }, num(r.mc, 0)),
+            h("td", { class: "num " + (r.mn < 0 ? "neg" : "pos") }, sign(r.mn)),
+            h("td", { class: "num" }, r.wp ? num(100 * (own[r.g] || 0) / r.wp, 1) + " %" : "–"),
+            priceCell(r.g),
+            h("td", {}, countryList(r.surplus)), h("td", {}, countryList(r.shortage))))))));
+    }
+
+    function bar(coverage) {
+      const w = Math.max(0, Math.min(1, coverage ?? 0)) * 100;
+      return h("span", { class: "bar", title: coverage === null ? "" : pct(coverage - 1) },
+        h("span", { style: `width:${w.toFixed(1)}%` }));
+    }
+
+    /** Preise auf drei Ebenen: Markt (dein Markt laut Save), Welt; mit Abweichung zum Grundpreis. */
+    function priceCell(good) {
+      const w = store.profile.economy?.world?.goods?.[good];
+      const price = w?.price ?? w?.worldPrice;
+      const base = model.goods[good]?.cost;
+      if (!price || !base) return h("td", { class: "num muted" }, "–");
+      const d = price / base - 1;
+      return h("td", { class: "num nowrap", title: t("priceTitle", { base: num(base, 0) }) + (w?.price ? "" : " · " + t("priceWorld"))
+        + (w?.worldPrice ? " · " + t("priceWorldAvg", { p: num(w.worldPrice, 1) }) : "") },
+        "£" + num(price, 1), " ", h("small", { class: d > 0.2 ? "neg" : d < -0.2 ? "pos" : "muted" }, pct(d)));
+    }
+
+    function balanceTable(rows, kind) {
+      return h("table", { class: "eco-table" },
+        h("thead", {}, h("tr", {},
+          h("th", {}, t("good")), h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")),
+          h("th", { class: "num" }, kind === "deficit" ? t("ecoGap") : t("ecoSurplus")), h("th", {}, t("ecoCoverage")), h("th", { class: "num" }, t("price")),
+          kind === "deficit" ? h("th", {}, h("span", { class: "sr" }, t("balanceDeficit"))) : null)),
+        h("tbody", {}, rows.map(r => h("tr", {},
+          h("td", {}, goodChip(model, r.good, undefined)),
+          h("td", { class: "num" }, num(r.produced, 0)),
+          h("td", { class: "num" }, num(r.consumed, 0)),
+          h("td", { class: "num " + (kind === "deficit" ? "neg" : "pos") }, (r.net > 0 ? "+" : "") + num(r.net, 0)),
+          h("td", {}, bar(r.coverage), " ", h("small", { class: "muted" }, r.coverage === null ? "" : num(r.coverage * 100, 0) + " %")),
+          priceCell(r.good),
+          kind === "deficit" ? h("td", {}, deficitButton(r.good)) : null))));
+    }
+
+    /** Engpass als Ziel in den aktiven Plan uebernehmen (aufgerundet) und zum Planer springen. */
+    function deficitButton(good) {
+      const d = eco.deficitOf(store.profile.economy, good);
+      if (!d || !(model.producers[good] || []).length) return null;
+      return h("button", { type: "button", class: "ghost small", "data-key": "deficit-" + good, title: t("balanceDeficitTitle", { n: num(d, 0) }),
+        onclick: () => {
+          store.updatePlan(p => {
+            const tg = p.targets.find(x => x.good === good);
+            if (tg) { tg.amount = d; tg.deficit = true; } else p.targets.push({ good, amount: d, deficit: true });
+          });
+          location.hash = "#/planer";
+          toast(t("deficitAdded", { good: n(model.goods[good]), n: num(d, 0) }));
+          // erst nach dem Neuzeichnen des Planers hinscrollen; fehlt die Zeile, nicht weiter navigieren
+          setTimeout(() => { if (document.getElementById("row-" + good)) app.focusRow(good, true); }, 200);
+        } }, t("balanceDeficit"));
+    }
+
+    function openBalancePlan(profile, plan) {
+      const name = t("balancePlanName", { name: profile.name });
+      let target = Object.values(store.state.profiles).find(p => p.balanceOf === profile.id);
+      if (!target) target = store.add(newProfile(name, { country: profile.country, balanceOf: profile.id }));
+      else store.activate(target.id);
+      store.updateProfile(p => {
+        p.name = name;
+        p.research = profile.research.slice();
+        p.plan = JSON.parse(JSON.stringify(plan));
+      }, "profile");
+      location.hash = "#/planer";
+      toast(t("balancePlanOpened"));
+    }
+
+    function upgradesCard(ups, profile) {
+      return h("section", { class: "card" },
+        h("h2", {}, t("ecoUpgrades"), " ", h("span", { class: "count" }, ups.length)),
+        h("p", { class: "muted small" }, t("ecoUpgradesIntro")),
+        ups.length ? h("ul", { class: "upgrades" }, ups.slice(0, 12).map(u => {
+          const b = model.buildings[u.building];
+          const extras = Object.entries(u.extraInputs);
+          return h("li", {},
+            h("div", { class: "up-head" }, icon(b.icon, 36),
+              h("div", {}, h("b", {}, n(b)), h("small", { class: "muted" }, " · " + num(u.levels, 0) + " " + t("levels")),
+                h("div", { class: "up-change" }, n(model.methods[u.from]), h("span", { class: "arrow" }, " → "), h("b", {}, n(model.methods[u.to])))),
+              h("div", { class: "up-gain" }, goodChip(model, u.good, u.gain, { title: t("perWeek") }),
+                u.gainPct !== null ? h("small", { class: "pos" }, " " + pct(u.gainPct)) : null)),
+            extras.length ? h("div", { class: "flow small" }, h("small", { class: "muted" }, t("ecoExtraInputs")),
+              extras.map(([g, v]) => goodChip(model, g, v, { class: v < 0 ? "less" : "" }))) : null,
+            h("button", { type: "button", class: "ghost small-btn", onclick: () => {
+              store.updatePlan(p => { p.pms[u.building] = u.methods; });
+              toast(t("ecoUpgradeUsed", { building: n(b) }));
+            } }, t("ecoUseInPlan")));
+        })) : h("p", { class: "muted" }, t("ecoNoUpgrades")));
+    }
+
+    return {
+      render() {
+        const profile = store.profile;
+        const data = profile.economy;
+        const head = h("div", { class: "page-head" }, h("h1", {}, t("ecoTitle")),
+          data ? h("p", {}, h("b", {}, (model.data.countries[data.country] ? n(model.data.countries[data.country]) : data.country || "")),
+            " · " + t("ecoFromSave", { date: data.date || "?" })) : null);
+        if (!data) {
+          return h("div", { class: "economy-view" }, head,
+            h("section", { class: "card empty-card" }, h("p", {}, t("ecoEmpty")),
+              h("a", { class: "button primary", href: "#/spiele" }, t("ecoToGames"))));
+        }
+        const used = new Set((data.buildings || []).flatMap(b => b.pms));
+        const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
+        const tabs = h("div", { class: "seg", role: "group", style: "margin-bottom:1rem" },
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")]].map(([id, label]) =>
+            h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
+              onclick: () => { tab = id; app.rerender(); } }, label)));
+        if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
+        if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
+        const bal = eco.balance(data, g => !!model.goods[g]);
+        const plan = eco.balancingPlan(model, bal, profile.plan.pms);
+        const res = plan.targets.length ? solve(model, plan, profile.research) : null;
+        const notProducible = bal.deficits.filter(r => !(model.producers[r.good] || []).length);
+
+        return h("div", { class: "economy-view" }, head, tabs,
+          h("p", { class: "muted small basis" }, t("ecoBasis")),
+          h("div", { class: "eco-grid" },
+            h("section", { class: "card" },
+              h("h2", {}, t("ecoDeficits"), " ", h("span", { class: "count" }, bal.deficits.length)),
+              bal.deficits.length ? balanceTable(bal.deficits, "deficit") : h("p", { class: "muted" }, t("ecoNoDeficits"))),
+            h("section", { class: "card summary" },
+              h("h2", {}, t("ecoBuildToBalance")),
+              res && res.buildings.length ? [
+                h("div", { class: "summary-list" }, res.buildings.map(b => h("span", { class: "summary-item" },
+                  icon(model.buildings[b.building].icon, 36), h("span", { class: "big" }, "+" + num(b.levels, 0)), h("span", {}, n(model.buildings[b.building]))))),
+                res.missingTech.length ? h("p", { class: "muted small" }, t("ecoNeedsResearch", { n: res.missingTech.length })) : null,
+                h("p", { class: "muted small" }, t("ecoBalanceNote")),
+                h("button", { type: "button", class: "primary", onclick: () => openBalancePlan(profile, plan) }, t("ecoOpenPlan")),
+              ] : h("p", { class: "muted" }, t("ecoNothingToBuild")),
+              notProducible.length ? h("p", { class: "muted small" }, t("ecoImportOnly"), " ",
+                notProducible.map(r => goodChip(model, r.good, -r.net))) : null)),
+          upgradesCard(ups, profile),
+          h("div", { class: "eco-grid" },
+            h("section", { class: "card" },
+              h("h2", {}, t("ecoSurpluses"), " ", h("span", { class: "count" }, bal.surpluses.length)),
+              h("p", { class: "muted small" }, t("ecoSurplusIntro")),
+              bal.surpluses.length ? balanceTable(bal.surpluses, "surplus") : h("p", { class: "muted" }, "—")),
+            h("section", { class: "card" },
+              h("h2", {}, t("ecoFinals")),
+              h("p", { class: "muted small" }, t("ecoFinalsIntro")),
+              h("div", { class: "chips" }, bal.finals.map(r => goodChip(model, r.good, r.produced))))));
+      },
+    };
+  }
+
+  root.V3.views = root.V3.views || {};
+  root.V3.views.economy = createEconomyView;
+})(window);

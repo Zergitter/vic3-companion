@@ -1,0 +1,39 @@
+
+meta_data={
+	version="1.15.3"
+	game_date=1850.3.1
+	name="Preußen"
+}
+playthrough_id="abc-123"
+huge_section={ a={ b={ c=1 } } text="ein } in Anfuehrungszeichen" }
+player_manager={
+	database={
+		0={ country=7 }
+	}
+}
+country_manager={
+	database={
+		7={ definition="PRU" capital=12 }
+		8={ definition="AUS" }
+	}
+}
+states={
+	database={
+		100={ country=7 }
+		101={ country=8 }
+	}
+}
+technology={
+	database={
+		1={ country=8 acquired_technologies={ "steelworking" } }
+		2={ country=7 acquired_technologies={ "shaft_mining" "steelworking" "bessemer_process" } }
+	}
+}
+building_manager={
+	database={
+		10={ building="building_steel_mill" state=100 levels=5 production_methods={ "pm_bessemer_process" "pm_automation_disabled" } }
+		11={ building="building_steel_mill" state=100 levels=2 production_methods={ "pm_blister_steel_process" "pm_automation_disabled" } }
+		12={ building="building_iron_mine" state=101 levels=9 }
+		13={ building="building_iron_mine" state=100 levels=4 }
+	}
+}

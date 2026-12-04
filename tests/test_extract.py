@@ -1,0 +1,138 @@
+"""Test des Extraktors gegen ein kleines Datei-Abbild im Paradox-Format.  python -m unittest discover tests"""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import extract_gamedata as ex  # noqa: E402
+
+FILES = {
+    "common/goods/00_goods.txt": 'iron = { cost = 40 category = industrial }\ncoal = { cost = 30 }\nsteel = { cost = 50 }\ntools = { cost = 40 }\n',
+    "common/production_methods/steel.txt": """
+# Kommentar
+pm_blister_steel_process = {
+	texture = "gfx/x.dds"
+	unlocking_technologies = { steelworking }
+	building_modifiers = {
+		workforce_scaled = { goods_input_iron_add = 40 goods_input_coal_add = 30 goods_output_steel_add = 65 }
+		level_scaled = { building_employment_laborers_add = 3000 }
+	}
+}
+pm_bessemer_process = {
+	unlocking_technologies = { bessemer_process }
+	building_modifiers = { workforce_scaled = { goods_input_iron_add = 60 goods_input_coal_add = 30 goods_output_steel_add = 90 } }
+}
+pm_automation_disabled = { }
+pm_picks = { building_modifiers = { workforce_scaled = { goods_input_tools_add = 5 goods_output_iron_add = 20 } } }
+""",
+    "common/production_method_groups/pmg.txt": """
+pmg_base_building_steel_mill = { production_methods = { pm_blister_steel_process pm_bessemer_process } }
+pmg_automation_building_steel_mill = { production_methods = { pm_automation_disabled } }
+pmg_mining = { production_methods = { pm_picks } }
+""",
+    "common/buildings/b.txt": """
+building_steel_mill = { building_group = bg_heavy_industry unlocking_technologies = { steelworking }
+	production_method_groups = { pmg_base_building_steel_mill pmg_automation_building_steel_mill } }
+building_iron_mine = { building_group = bg_mining production_method_groups = { pmg_mining } }
+building_barracks = { building_group = bg_military }
+""",
+    "common/technology/technologies/p.txt": """
+steelworking = { era = era_1 category = production unlocking_technologies = { shaft_mining } }
+shaft_mining = { era = era_1 category = production modifier = { building_iron_mine_throughput_add = 0.1 } }
+bessemer_process = { era = era_2 category = production unlocking_technologies = { steelworking } }
+""",
+    "common/country_definitions/00_c.txt": 'PRU = { color = { 40 60 110 } country_type = recognized }\nAUS = { color = hsv { 0 1 1 } }\n',
+    "localization/english/x_l_english.yml": 'l_english:\n pm_blister_steel_process:0 "Blister Steel Process"\n iron:0 "Iron"\n',
+    "localization/german/x_l_german.yml": 'l_german:\n pm_blister_steel_process:0 "Zementstahl-Verfahren"\n iron:0 "Eisen"\n',
+}
+
+
+class ExtractTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        game = Path(self.tmp.name)
+        for rel, text in FILES.items():
+            (game / rel).parent.mkdir(parents=True, exist_ok=True)
+            (game / rel).write_text(text, encoding="utf-8")
+        previous = {"goods": {"iron": {"group": "mine", "icon": "g_iron"}}, "buildings": {}, "methods": {}, "techs": {},
+                    "countries": {"PRU": {}, "AUS": {}}, "scale": {"cap": 20}}
+        self.data = ex.extract(game, "9.9", previous)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_methods(self):
+        pm = self.data["methods"]["pm_blister_steel_process"]
+        self.assertEqual(pm["in"], {"iron": 40.0, "coal": 30.0})
+        self.assertEqual(pm["out"], {"steel": 65.0})
+        self.assertEqual(pm["tech"], ["steelworking"])
+        self.assertEqual(pm["de"], "Zementstahl-Verfahren")
+
+    def test_buildings(self):
+        b = self.data["buildings"]
+        self.assertNotIn("building_barracks", b)
+        self.assertEqual([g["methods"] for g in b["building_steel_mill"]["groups"]],
+                         [["pm_blister_steel_process", "pm_bessemer_process"], ["pm_automation_disabled"]])
+        self.assertTrue(b["building_steel_mill"]["scale"])
+
+    def test_techs_and_keep(self):
+        t = self.data["techs"]
+        self.assertEqual(t["bessemer_process"]["era"], 2)
+        self.assertTrue(t["shaft_mining"]["relevant"])  # Durchsatz-Effekt
+        self.assertEqual(t["shaft_mining"]["effects"], {"building_iron_mine_throughput_add": 0.1})
+        self.assertEqual(self.data["goods"]["iron"]["icon"], "g_iron")
+        self.assertEqual(self.data["goods"]["iron"]["de"], "Eisen")
+        self.assertIn("PRU", self.data["countries"])
+        self.assertEqual(self.data["goodsOrder"], ["iron", "coal", "steel", "tools"])
+        self.assertEqual(self.data["countries"]["PRU"]["color"], [40, 60, 110])
+        self.assertEqual(self.data["countries"]["AUS"]["color"], [255, 0, 0])
+
+
+WORLD = {
+    "map_data/state_regions/00_x.txt": """
+STATE_TEST = {
+    id = 7
+    traits = { "state_trait_good_coal" "state_trait_harbor" }
+    arable_land = 40
+    arable_resources = { "building_wheat_farm" "building_unknown" }
+    capped_resources = { building_iron_mine = 12 }
+    resource = { type = "building_oil_rig" undiscovered_amount = 30 }
+}
+STATE_EMPTY = { id = 8 }
+sea_x = { }
+""",
+    "common/state_traits/00_t.txt": """
+state_trait_good_coal = { modifier = { building_iron_mine_throughput_add = 0.1 } disabling_technologies = { future } }
+state_trait_harbor = { modifier = { state_trade_capacity_mult = 0.15 } }
+""",
+    "common/defines/00_defines.txt": "NEconomy = { PRICE_RANGE = 0.75 BUY_SELL_DIFF_AT_MAX_FACTOR = 2 # Kommentar\n }\n",
+}
+
+
+class WorldTest(unittest.TestCase):
+    def test_states_traits_defines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel, text in WORLD.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text, encoding="utf-8")
+            buildings = {"building_iron_mine": {}, "building_wheat_farm": {}, "building_oil_rig": {}}
+            w = ex.extract_world([Path(tmp) / "fehlt", root], buildings, {})
+        st = w["states"]["STATE_TEST"]
+        self.assertEqual(st["capped"], {"building_iron_mine": 12})
+        self.assertEqual(st["arable"], 40)
+        self.assertEqual(st["arableB"], ["building_wheat_farm"])
+        self.assertEqual(st["discover"], {"building_oil_rig": {"amount": 0, "undiscovered": 30}})
+        self.assertEqual(st["traits"], ["state_trait_good_coal"], "nur Merkmale mit Durchsatz-/Ausstoss-Bonus")
+        self.assertNotIn("STATE_EMPTY", w["states"])
+        tr = w["stateTraits"]["state_trait_good_coal"]
+        self.assertEqual(tr["mods"], {"building_iron_mine_throughput_add": 0.1})
+        self.assertEqual(tr["disabledBy"], ["future"])
+        self.assertEqual(tr["en"], "Good Coal")
+        self.assertEqual(w["defines"], {"priceRange": 0.75, "buySellDiffAtMax": 2.0})
+        self.assertEqual(w["groupParents"], {"bg_staple_crops": "bg_agriculture"})
+
+
+if __name__ == "__main__":
+    unittest.main()

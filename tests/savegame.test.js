@@ -1,0 +1,166 @@
+// Tests mit einem synthetischen Spielstand (Aufbau nach Paradox-Schema, nicht aus einem echten Spiel).
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const zlib = require("node:zlib");
+const sg = require("../src/js/savegame.js");
+
+const GAMESTATE = require("node:fs").readFileSync(require("node:path").join(__dirname, "fixture_gamestate.txt"), "utf8");
+
+function zipStored(name, content) {
+  // Minimal-ZIP mit einem deflate-Eintrag.
+  const data = zlib.deflateRawSync(Buffer.from(content));
+  const nameBuf = Buffer.from(name);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8);
+  local.writeUInt32LE(data.length, 18); local.writeUInt32LE(content.length, 22); local.writeUInt16LE(nameBuf.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10);
+  central.writeUInt32LE(data.length, 20); central.writeUInt32LE(content.length, 24); central.writeUInt16LE(nameBuf.length, 28);
+  central.writeUInt32LE(0, 42);
+  const cdOffset = local.length + nameBuf.length + data.length;
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(1, 8); eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(central.length + nameBuf.length, 12); eocd.writeUInt32LE(cdOffset, 16);
+  return Buffer.concat([local, nameBuf, data, central, nameBuf, eocd]);
+}
+
+const inflate = async d => new Uint8Array(zlib.inflateRawSync(Buffer.from(d)));
+
+test("Klartext-Spielstand ohne ZIP wird gelesen", async () => {
+  const res = await sg.read(new Uint8Array(Buffer.from("SAV0103abcdef\n" + GAMESTATE)), { inflate });
+  assert.ok(res.ok, JSON.stringify(res));
+  assert.equal(res.country, "PRU");
+  assert.equal(res.date, "1850.3.1");
+  assert.deepEqual(res.research, ["shaft_mining", "steelworking", "bessemer_process"]);
+  assert.equal(res.existing.building_steel_mill, 7);
+  assert.equal(res.existing.building_iron_mine, 4, "nur eigene Staaten");
+  assert.deepEqual(res.pms.building_steel_mill, ["pm_automation_disabled", "pm_bessemer_process"]);
+  assert.equal(res.playthrough, "abc-123");
+});
+
+test("ZIP-verpackter Spielstand mit Kopfzeile wird entpackt", async () => {
+  const bytes = Buffer.concat([Buffer.from("SAV0103abcdef\n"), zipStored("gamestate", GAMESTATE)]);
+  const res = await sg.read(new Uint8Array(bytes), { inflate });
+  assert.equal(res.country, "PRU");
+});
+
+test("Unlesbare Binaerdaten fuehren zu Fehler statt Absturz", async () => {
+  const bin = Buffer.alloc(5000);
+  for (let i = 0; i < bin.length; i++) bin[i] = (i * 37) % 256;
+  const res = await sg.read(new Uint8Array(Buffer.concat([Buffer.from("SAV0103\n"), bin])), { inflate });
+  assert.equal(res.ok, false);
+});
+
+test("Diagnose listet Abschnitte und Feldnamen", async () => {
+  const res = await sg.read(new Uint8Array(Buffer.from(GAMESTATE)), { inflate });
+  assert.ok(res.diag.topKeys.includes("huge_section"));
+  assert.equal(res.diag.sections.building_manager.entries, 4);
+  assert.ok(res.diag.sections.building_manager.sampleKeys.includes("building"));
+});
+
+test("Fehlender Spieler fuehrt zu verstaendlichem Fehler", async () => {
+  const res = await sg.read(new Uint8Array(Buffer.from("meta_data={ version=\"1.15.3\" }")), { inflate });
+  assert.equal(res.ok, false);
+  assert.equal(res.error, "noPlayer");
+});
+
+// ---------- Binaerformat (normale Spielstaende) ----------
+const path = require("node:path");
+const fs = require("node:fs");
+const { binaryAutosave } = require("./binary_fixture.js");
+const data = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/gamedata.json"), "utf8"));
+const known = { buildings: new Set(Object.keys(data.buildings)), methods: new Set(Object.keys(data.methods)), techs: new Set(Object.keys(data.techs)),
+  goodsOrder: data.goodsOrder, outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(data.methods[pm]?.out || {}))),
+  goodsCost: Object.fromEntries(Object.entries(data.goods).map(([g, x]) => [g, x.cost || 0])),
+  baseOutput: pms => { const o = {}; for (const pm of pms) for (const [g, v] of Object.entries(data.methods[pm]?.out || {})) o[g] = (o[g] || 0) + v; return o; } };
+
+function expectedPrussia() {
+  let iron = 0, logging = 0;
+  for (let s = 0; s < 150; s++) {
+    if (s % 3 === 0) continue; // Oesterreich
+    if (s % 3 === 1) iron += 1 + (s % 7); else logging += 1 + (s % 7);
+  }
+  return { iron, logging };
+}
+
+for (const seed of [42, 7, 2024]) {
+  test(`Binaerer Autosave wird ohne Token-Tabelle gelesen (zufaellige Tokens, Seed ${seed})`, async () => {
+    const { file, gamestate, tokens } = binaryAutosave(seed);
+    const res = await sg.read(new Uint8Array(file), { inflate, known });
+    assert.ok(res.ok, JSON.stringify(res.error || res.diag));
+    assert.equal(res.kind, "binary");
+    assert.equal(res.country, "PRU");
+    assert.equal(res.detected, "PRU");
+    assert.equal(res.version, "1.15.3");
+    assert.equal(res.date, "1850.3.1");
+    assert.equal(res.playthrough, "1a2b3c4d-1111-2222-3333-444455556666");
+    assert.deepEqual(res.research, ["shaft_mining", "steelworking", "bessemer_process", "enclosure", "manufacturies"]);
+    const exp = expectedPrussia();
+    assert.equal(res.existing.building_iron_mine, exp.iron);
+    assert.equal(res.existing.building_logging_camp, exp.logging);
+    assert.equal(res.existing.building_steel_mill, 40);
+    assert.deepEqual(res.pms.building_steel_mill, ["pm_automation_disabled", "pm_bessemer_process"]);
+    // Die erkannten Token-Nummern muessen den zufaellig vergebenen entsprechen.
+    const hex = n => "0x" + n.toString(16).padStart(4, "0");
+    const t = res.diag.found.tokens;
+    assert.equal(t.building, hex(tokens.get("building")));
+    assert.equal(t.state, hex(tokens.get("state")));
+    assert.equal(t.levels, hex(tokens.get("levels")));
+    assert.equal(t.country, hex(tokens.get("country")));
+    assert.equal(t.acquired_technologies, hex(tokens.get("acquired_technologies")));
+    assert.equal(res.diag.walkEnd, gamestate.length, "Binaer-Durchlauf endet exakt am Dateiende");
+    // Warenfluesse: Eingang/Ausgang erkannt und fuer Preussen summiert
+    assert.equal(t.input_goods, hex(tokens.get("input_goods")));
+    assert.equal(t.output_goods, hex(tokens.get("output_goods")));
+    assert.equal(res.flows.produced.iron, exp.iron * 20);
+    assert.equal(res.flows.consumed.tools, exp.iron * 5);
+    assert.equal(res.flows.produced.steel, 3600);
+    assert.equal(res.flows.consumed.iron, 2400);
+    assert.equal(res.flows.produced.wood, exp.logging * 30);
+    // Einzelne Gebaeude: besetzte Stufen per Gegenprobe erkannt, Staatsname gelesen
+    assert.equal(t.staffed_levels, hex(tokens.get("employed_levels")));
+    const mill = res.buildings.find(b => b.type === "building_steel_mill");
+    assert.equal(mill.levels, 40);
+    assert.equal(mill.staffed, 40);
+    assert.equal(mill.stateName, "STATE_1");
+    assert.deepEqual(mill.output, { steel: 3600 });
+    // Gesetze und Markt
+    assert.deepEqual(res.laws, ["law_slavery_banned"]);
+    assert.deepEqual(res.world.marketMembers.sort(), ["BAV", "PRU"]);
+    assert.equal(res.world.goods.steel.mp, 3600, "Stahl im Markt Preussen+Bayern");
+    assert.ok(res.world.goods.steel.wp > 3600, "Welt enthaelt auch Oesterreich");
+    assert.equal(res.world.goods.steel.surplus[0][0], "AUS");
+    // Marktpreise aus dem Umsatzfeld
+    assert.equal(t.revenue, hex(tokens.get("revenue")));
+    assert.ok(Math.abs(res.world.goods.iron.price - 30) < 1, "Eisenpreis im Markt " + res.world.goods.iron.price);
+  });
+}
+
+test("Binaer: anderes Land waehlbar (Oesterreich)", async () => {
+  const res = await sg.read(new Uint8Array(binaryAutosave().file), { inflate, known, preferTag: "AUS" });
+  assert.equal(res.country, "AUS");
+  assert.ok(res.existing.building_steel_mill > 0);
+  assert.deepEqual(res.research, ["steelworking", "enclosure"]);
+  assert.deepEqual(res.countries.map(c => c.tag).sort(), ["AUS", "PRU"]);
+  assert.equal(res.forCountry("PRU").existing.building_steel_mill, 40);
+});
+
+test("Datumskodierung: 1836.1.1 = 59883360 Stunden", () => {
+  assert.equal(sg.decodeDate(59883360), "1836.1.1");
+  assert.equal(sg.decodeDate(59883360 + 8760 * 14 + (31 + 28) * 24), "1850.3.1");
+});
+
+// Optional: echter Spielstand (wird nicht mitgeliefert). Aufruf z. B.:
+//   V3_REAL_SAVE="C:/.../save games/meinspiel.v3" V3_REAL_TAG=USA node --test tests/
+test("Echter Spielstand (nur mit V3_REAL_SAVE)", { skip: !process.env.V3_REAL_SAVE }, async () => {
+  const names = new Map(Object.entries(data.countries).flatMap(([t, c]) => [[c.de.toLowerCase(), t], [c.en.toLowerCase(), t]]));
+  const res = await sg.read(new Uint8Array(fs.readFileSync(process.env.V3_REAL_SAVE)), { inflate, known: { ...known, names } });
+  assert.ok(res.ok, JSON.stringify(res.diag));
+  assert.equal(res.diag.walkEnd, res.diag.bytes, "Binaer-Durchlauf vollstaendig");
+  assert.equal(res.diag.found.stateCoverage, 1);
+  if (process.env.V3_REAL_TAG) assert.equal(res.detected, process.env.V3_REAL_TAG);
+  assert.ok(res.research.length > 0 && Object.keys(res.existing).length > 0);
+  assert.ok(res.flows && Object.keys(res.flows.produced).length > 10, "Warenfluesse gelesen");
+  assert.ok(res.diag.found.staffingCheck >= 0.9, "Gegenprobe besetzte Stufen x Durchsatz");
+  assert.ok(res.buildings.length > 0 && res.buildings.every(b => b.stateName), "Gebaeude mit Staatsnamen");
+});

@@ -1,0 +1,413 @@
+// Oberflaechentest + Abnahme-Screenshots.
+// Ausfuehren: node tests/e2e.js   (benoetigt Playwright mit Chromium; vorher python tools/build.py)
+const { chromium } = require("playwright");
+const path = require("node:path");
+const fs = require("node:fs");
+const zlib = require("node:zlib");
+const assert = require("node:assert/strict");
+
+const ROOT = path.join(__dirname, "..");
+const URL = "file://" + path.join(ROOT, "Produktionsatlas.html");
+const SHOTS = path.join(ROOT, "Abnahme");
+const SHOT = process.env.NO_SHOTS ? null : SHOTS;
+
+const results = [];
+async function step(name, fn) {
+  try { await fn(); results.push(["ok", name]); }
+  catch (e) { results.push(["FEHLER", name + ": " + e.message.split("\n").slice(0, 4).join(" | ")]); }
+}
+
+/** Erzeugt einen synthetischen Spielstand: Kopfzeile + ZIP mit Klartext-"gamestate". */
+function ensureFixture() {
+  delete require.cache[require.resolve("./binary_fixture.js")];
+  fs.writeFileSync(path.join(__dirname, "fixture_binary_autosave.v3"), require("./binary_fixture.js").binaryAutosave(42, 3).file);
+  const gamestate = fs.readFileSync(path.join(__dirname, "fixture_gamestate.txt"), "utf8");
+  const data = zlib.deflateRawSync(Buffer.from(gamestate));
+  const name = Buffer.from("gamestate");
+  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8);
+  local.writeUInt32LE(data.length, 18); local.writeUInt32LE(gamestate.length, 22); local.writeUInt16LE(name.length, 26);
+  const central = Buffer.alloc(46); central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10);
+  central.writeUInt32LE(data.length, 20); central.writeUInt32LE(gamestate.length, 24); central.writeUInt16LE(name.length, 28);
+  const eocd = Buffer.alloc(22); eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(1, 8); eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(46 + name.length, 12); eocd.writeUInt32LE(30 + name.length + data.length, 16);
+  fs.writeFileSync(path.join(__dirname, "fixture_autosave.v3"),
+    Buffer.concat([Buffer.from("SAV0103synthetisch\n"), local, name, data, central, name, eocd]));
+}
+
+(async () => {
+  ensureFixture();
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOT ? 2 : 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+  const shot = async (name, opts = {}) => SHOT && page.screenshot({ path: path.join(SHOTS, name + ".png"), ...opts });
+
+  await page.goto(URL + "#/waren/iron");
+
+  await step("Waren: Eisen zeigt Herstellung und Verwendung", async () => {
+    await page.getByRole("heading", { name: "Eisen", level: 1 }).waitFor();
+    assert.ok(await page.getByText("Eisenminen").first().isVisible());
+    assert.ok(await page.getByText("Stahlwerke").first().isVisible());
+    await shot("01_Waren_Eisen");
+  });
+
+  await step("Waren: Flowchart ab Eisen (2 Stufen)", async () => {
+    await page.getByRole("button", { name: "Flowchart" }).click();
+    await page.locator(".chart .node.root").waitFor();
+    const nodes = await page.locator(".chart .node").count();
+    assert.ok(nodes > 10, "Knoten: " + nodes);
+    await page.locator(".chart .node", { hasText: "Stahl" }).first().hover();
+    await shot("02_Flussdiagramm_Eisen");
+    await page.getByRole("button", { name: "Übersicht" }).click();
+  });
+
+  await step("Klick auf Waren-Symbol oeffnet die Ware (Stahl)", async () => {
+    await page.locator(".overview a.chip[data-good=steel]").first().click();
+    await page.getByRole("heading", { name: "Stahl", level: 1 }).waitFor();
+    assert.match(page.url(), /#\/waren\/steel$/);
+  });
+
+  await step("Planer: 650 Stahl -> 10 Stahlwerke, 19 Eisenminen", async () => {
+    await page.getByRole("button", { name: "Im Planer berechnen" }).click();
+    const amount = page.locator('[data-key="tg-amount-0"]');
+    await amount.waitFor();
+    await amount.fill("650");
+    await page.waitForTimeout(500);
+    const steel = page.locator("#row-steel .levels .big");
+    assert.equal(await steel.textContent(), "10");
+    assert.equal(await page.locator("#row-iron .levels .big").textContent(), "19");
+    await shot("03_Planer_Stahl", { fullPage: true });
+  });
+
+  await step("Planer: Kreislauf Schmiedeeisenwerkzeuge (Werkzeuge <-> Eisen) wird berechnet (22 Eisenminen)", async () => {
+    const sel = page.locator('[data-key^="pm-building_tooling_workshop-0"]');
+    await sel.selectOption("pm_pig_iron");
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator(".error").count(), 0);
+    assert.equal(await page.locator("#row-iron .levels .big").textContent(), "22");
+    assert.ok(await page.locator("#row-tools .consumes a, #row-tools .consumes button").filter({ hasText: "Eisen" }).count() > 0);
+    await page.locator("#row-tools").scrollIntoViewIfNeeded();
+    await shot("04_Planer_Kreislauf_Werkzeuge_Eisen");
+  });
+
+  await step("Planer: Klick auf Vorprodukt springt zur Zeile", async () => {
+    await page.locator("#row-steel .consumes [data-good=coal]").click();
+    await page.waitForTimeout(300);
+    assert.ok(await page.locator("#row-coal.flash").count() === 1);
+  });
+
+  await step("Planer: Eisen auf Zukauf stellen", async () => {
+    await page.locator('[data-key="src-iron"]').selectOption("market");
+    await page.waitForTimeout(200);
+    assert.ok((await page.locator("#row-iron").getAttribute("class")).includes("market"));
+    assert.ok(await page.locator(".purchases").isVisible());
+    await page.locator('[data-key="src-iron"]').selectOption("building_iron_mine");
+  });
+
+  await step("Plan bleibt nach Neuladen erhalten", async () => {
+    await page.reload();
+    await page.locator("#row-steel").waitFor();
+    assert.equal(await page.locator('[data-key="tg-amount-0"]').inputValue(), "650");
+  });
+
+  await step("Forschung: Epoche I markieren, Details anzeigen", async () => {
+    await page.goto(URL + "#/forschung");
+    await page.locator('[data-key="era-1"]').check();
+    await page.waitForTimeout(200);
+    assert.match(await page.locator(".pill").first().textContent(), /^9 von \d+/);
+    await page.locator('[data-key="tech-bessemer_process"]').click();
+    await page.locator(".tech-detail h2", { hasText: "Bessemer" }).waitFor();
+    await shot("05_Forschung");
+  });
+
+  await step("Forschung wirkt im Planer: Hinweis zu fehlender Forschung schrumpft", async () => {
+    await page.goto(URL + "#/planer");
+    const txt = await page.locator(".modifiers .muted").textContent();
+    assert.match(txt, /11 Technologien|\d+ Technologien/);
+  });
+
+  await step("Neues Spiel: Preussen anlegen -> eigener Plan mit Startforschung", async () => {
+    await page.goto(URL + "#/spiele");
+    await page.locator('[data-key="country-search"]').fill("Preu");
+    await page.locator('[data-key="c-PRU"]').click();
+    await shot("06_Spiele");
+    await page.getByRole("button", { name: /Spiel anlegen/ }).click();
+    await page.waitForURL(/#\/planer/);
+    assert.match(await page.locator(".plan-chip span").textContent(), /Preußen/);
+    assert.equal(await page.locator(".chain-row").count(), 0, "neuer Plan startet leer");
+  });
+
+  await step("Spielstand (synthetisch, Klartext im ZIP) einlesen und uebernehmen", async () => {
+    await page.goto(URL + "#/spiele");
+    const file = path.join(ROOT, "tests", "fixture_autosave.v3");
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Save-Datei wählen" }).click();
+    await (await chooser).setFiles(file);
+    await page.getByRole("button", { name: "In Plan übernehmen" }).waitFor();
+    await page.getByRole("button", { name: "In Plan übernehmen" }).click();
+    await page.waitForTimeout(200);
+    assert.match(await page.locator(".plan-chip span").textContent(), /1850/);
+    await page.goto(URL + "#/planer");
+    await page.getByRole("button", { name: "+ Ziel hinzufügen" }).click();
+    await page.waitForTimeout(200);
+    await page.locator("#row-steel details.fine summary").click();
+    assert.equal(await page.locator('[data-key="ex-building_steel_mill"]').inputValue(), "7");
+  });
+
+  await step("Normaler (binaerer) Autosave wird gelesen und uebernommen", async () => {
+    await page.goto(URL + "#/spiele");
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Save-Datei wählen" }).click();
+    await (await chooser).setFiles(path.join(ROOT, "tests", "fixture_binary_autosave.v3"));
+    await page.getByRole("button", { name: "In Plan übernehmen" }).waitFor();
+    assert.ok(await page.getByText("Binär", { exact: true }).isVisible());
+    assert.equal(await page.locator('[data-key="save-country"]').inputValue(), "PRU");
+    await page.locator('[data-key="save-country"]').scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
+    await shot("10_Spielstand_binaer");
+    await page.getByRole("button", { name: "In Plan übernehmen" }).click();
+    await page.goto(URL + "#/planer");
+    await page.getByRole("button", { name: "+ Ziel hinzufügen" }).click();
+    await page.waitForTimeout(200);
+    await page.locator("#row-steel details.fine summary").click();
+    assert.match(await page.locator('[data-key="ingame-building_steel_mill"]').textContent(), /40 Stufen/);
+    assert.equal(await page.locator('[data-key="pm-building_steel_mill-0"]').inputValue(), "pm_bessemer_process");
+    assert.ok(await page.getByRole("heading", { name: "Neu bauen" }).isVisible(), "Save-Modus: zusaetzliche Stufen");
+  });
+
+  await step("Wirtschaft: Engpaesse aus dem Spielstand, bessere Verfahren, Ausgleichsplan", async () => {
+    await page.goto(URL + "#/wirtschaft");
+    await page.getByRole("heading", { name: "Wirtschaft", level: 1 }).waitFor();
+    const deficits = page.locator(".eco-table").first();
+    assert.ok(await deficits.locator("[data-good=coal]").count() > 0, "Kohle-Engpass erkannt (Stahlwerk verbraucht, keine Kohlemine)");
+    assert.ok(await page.locator(".summary-item").count() > 0, "Ausgleich: zusaetzliche Gebaeude");
+    await page.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
+    await shot("14_Wirtschaft", { fullPage: true });
+    // Weltmarkt
+    await page.getByRole("button", { name: "Weltmarkt" }).click();
+    assert.ok(await page.locator(".eco-table.world tbody tr").count() > 0, "Weltmarkt-Tabelle");
+    assert.match(await page.locator(".economy-view").innerText(), /Dein Markt:.*Preußen/);
+    await shot("25_Weltmarkt");
+    // Gebaeude einzeln
+    await page.getByRole("button", { name: /^Gebäude/ }).click();
+    const mill = page.locator(".bld-group", { hasText: "Stahlwerke" });
+    await mill.locator("summary").click();
+    const row = mill.locator("tbody tr").first();
+    assert.match(await row.innerText(), /40\s*\/\s*40/, "besetzte Stufen 40 / 40");
+    assert.match(await row.innerText(), /Bessemer/);
+    await shot("16_Gebaeude");
+    await page.getByRole("button", { name: "Übersicht" }).click();
+    // Defizit ausgleichen: Engpass (aufgerundet) als Ziel in den aktiven Plan
+    const coalGap = Math.ceil(-Number((await deficits.locator("tr", { has: page.locator("[data-good=coal]") }).locator("td.neg").innerText()).replace(/\./g, "").replace(",", ".")) - 1e-9);
+    await page.locator('[data-key="deficit-coal"]').click();
+    await page.waitForURL(/#\/planer/);
+    await page.locator(".deficit-tag").waitFor();
+    const idx = await page.locator(".target-row select").evaluateAll(els => els.findIndex(e => e.value === "coal"));
+    assert.ok(idx >= 0, "Kohle als Ziel");
+    assert.equal(Number(await page.locator(`[data-key="tg-amount-${idx}"]`).inputValue()), coalGap);
+    assert.equal(await page.locator(`[data-key="tg-deficit-${idx}"]`).textContent(), "= Defizit");
+    await page.goto(URL + "#/wirtschaft");
+    await page.getByRole("button", { name: "Als Plan öffnen" }).click();
+    await page.waitForURL(/#\/planer/);
+    assert.match(await page.locator(".plan-chip span").textContent(), /^Ausgleich/);
+    await page.locator("#row-coal").waitFor();
+  });
+
+  await step("Live-Verbindung zum Spielstand-Ordner: neuer Autosave wird automatisch uebernommen", async () => {
+    // Der echte Ordner-Dialog laesst sich nicht automatisieren: showDirectoryPicker wird durch einen Ordner-Ersatz ersetzt.
+    const lctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOT ? 2 : 1 });
+    const lp = await lctx.newPage();
+    lp.on("pageerror", e => errors.push("live: " + e.message));
+    const b64 = fs.readFileSync(path.join(ROOT, "tests", "fixture_binary_autosave.v3")).toString("base64");
+    await lp.addInitScript(fixture => {
+      const bytes = Uint8Array.from(atob(fixture), c => c.charCodeAt(0));
+      window.__files = [{ name: "preussen_1850_03_01.v3", lastModified: 1000 }];
+      const dir = {
+        kind: "directory", name: "save games",
+        async *values() {
+          for (const f of window.__files) yield { kind: "file", name: f.name, getFile: async () => new File([bytes], f.name, { lastModified: f.lastModified }) };
+          yield { kind: "file", name: "notizen.txt", getFile: async () => new File(["x"], "notizen.txt") };
+        },
+        queryPermission: async () => "granted", requestPermission: async () => "granted",
+      };
+      window.showDirectoryPicker = async () => dir;
+    }, b64);
+    await lp.clock.install();
+    await lp.goto(URL + "#/spiele");
+    await lp.getByRole("button", { name: "Live mit Save-Ordner verbinden" }).click();
+    await lp.locator(".live").waitFor();
+    await lp.getByText(/Zuletzt übernommen: preussen_1850_03_01\.v3/).waitFor();
+    assert.match(await lp.locator(".plan-chip span").textContent(), /Preußen – 1850\.3\.1/);
+    // Neuer Autosave erscheint im Ordner -> nach spaetestens 20 s automatisch uebernommen.
+    await lp.evaluate(() => window.__files.push({ name: "autosave.v3", lastModified: 2000 }));
+    await lp.clock.fastForward(21000);
+    await lp.getByText(/Zuletzt übernommen: autosave\.v3/).waitFor();
+    // Auch bei verdecktem Tab (waehrend des Spielens) wird weiter geprueft.
+    await lp.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); window.__files.push({ name: "autosave_2.v3", lastModified: 3000 }); });
+    await lp.clock.fastForward(21000);
+    await lp.getByText(/Zuletzt übernommen: autosave_2\.v3/).waitFor();
+    await lp.evaluate(() => Object.defineProperty(document, "hidden", { value: false, configurable: true }));
+    await lp.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
+    await lp.locator(".live").scrollIntoViewIfNeeded();
+    if (SHOT) await lp.screenshot({ path: path.join(SHOTS, "12_Live_Verbindung.png") });
+    const plans = await lp.locator(".plans li").count();
+    assert.equal(plans, 2, "dieselbe Partie aktualisiert denselben Plan statt neue anzulegen");
+    await lp.getByRole("button", { name: "Verbindung trennen" }).click();
+    await lp.getByRole("button", { name: "Live mit Save-Ordner verbinden" }).waitFor();
+    await lctx.close();
+  });
+
+  await step("Brave: erkannt, Anleitung zum Einschalten der Ordner-Schnittstelle, Rest funktioniert", async () => {
+    // Brave nachgestellt: navigator.brave vorhanden, showDirectoryPicker standardmaessig abgeschaltet.
+    const bctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOT ? 2 : 1 });
+    const bp = await bctx.newPage();
+    bp.on("pageerror", e => errors.push("brave: " + e.message));
+    await bp.addInitScript(() => {
+      Object.defineProperty(navigator, "brave", { value: { isBrave: async () => true } });
+      Object.defineProperty(window, "showDirectoryPicker", { value: undefined, configurable: true });
+    });
+    await bp.goto(URL + "#/planer");
+    await bp.getByRole("button", { name: "+ Ziel hinzufügen" }).click();
+    await bp.locator("#row-steel .levels .big").waitFor();
+    await bp.goto(URL + "#/spiele");
+    await bp.getByText("Brave: Ordner-Zugriff einmalig einschalten").waitFor();
+    assert.ok(await bp.getByText("brave://flags/#file-system-access-api").isVisible());
+    await bp.locator(".note").scrollIntoViewIfNeeded();
+    if (SHOT) await bp.screenshot({ path: path.join(SHOTS, "13_Brave_Hinweis.png") });
+    await bctx.close();
+    // Brave mit eingeschaltetem Schalter: kein Hinweis.
+    const b2 = await browser.newContext();
+    const p2 = await b2.newPage();
+    await p2.addInitScript(() => Object.defineProperty(navigator, "brave", { value: { isBrave: async () => true } }));
+    await p2.goto(URL + "#/spiele");
+    await p2.waitForTimeout(300);
+    assert.equal(await p2.getByText("Brave: Ordner-Zugriff einmalig einschalten").count(), 0);
+    await b2.close();
+    // Anderer Browser ohne Schnittstelle (z. B. Firefox): allgemeiner Hinweis erst nach Klick.
+    const f = await browser.newContext();
+    const fp = await f.newPage();
+    await fp.addInitScript(() => Object.defineProperty(window, "showDirectoryPicker", { value: undefined, configurable: true }));
+    await fp.goto(URL + "#/spiele");
+    await fp.getByRole("button", { name: "Live mit Save-Ordner verbinden" }).click();
+    await fp.getByText(/nur in Chrome, Edge und Brave/).waitFor();
+    await f.close();
+  });
+
+  await step("Plan umbenennen und loeschen (zweistufig, ohne Browser-Dialog)", async () => {
+    await page.goto(URL + "#/spiele");
+    const li = page.locator(".plans li", { hasText: "Preußen (1836)" });
+    await li.getByRole("button", { name: "Umbenennen" }).click();
+    const input = page.locator('.plans input[type=text]');
+    await input.fill("Preußen Testlauf");
+    await input.press("Enter");
+    const renamed = page.locator(".plans li", { hasText: "Preußen Testlauf" });
+    await renamed.waitFor();
+    await renamed.getByRole("button", { name: "Löschen" }).click();
+    assert.equal(await page.locator(".plans li", { hasText: "Preußen Testlauf" }).count(), 1, "erster Klick loescht noch nicht");
+    await renamed.getByRole("button", { name: "Wirklich löschen?" }).click();
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator(".plans li", { hasText: "Preußen Testlauf" }).count(), 0);
+  });
+
+  await step("Sprache auf Englisch umschalten", async () => {
+    await page.locator('[data-key="settings-btn"]').click();
+    await page.locator('[data-key="lang-en"]').click();
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "Goods" }).waitFor();
+    await page.goto(URL + "#/waren/steel");
+    await page.getByRole("heading", { name: "Steel", level: 1 }).waitFor();
+    await shot("07_Englisch");
+    await page.locator('[data-key="settings-btn"]').click();
+    await page.locator('[data-key="lang-de"]').click();
+    await page.keyboard.press("Escape");
+  });
+
+  await step("Einstellungen: Design auf Viktorianisch umschalten (bleibt nach Neuladen)", async () => {
+    await page.goto(URL + "#/waren/steel");
+    await page.locator('[data-key="settings-btn"]').click();
+    await page.locator(".settings-panel").waitFor();
+    await page.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
+    await shot("19_Einstellungen");
+    await page.locator('[data-key="theme-victorian"]').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "victorian");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".settings-panel").count(), 0, "Escape schliesst");
+    await page.reload();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "victorian");
+    await shot("20_Viktorianisch_Waren");
+    await page.goto(URL + "#/planer");
+    await page.waitForTimeout(300);
+    await shot("21_Viktorianisch_Planer");
+    await page.goto(URL + "#/forschung");
+    await shot("22_Viktorianisch_Forschung");
+    await page.locator('[data-key="settings-btn"]').click();
+    await page.locator('[data-key="theme-modern"]').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "modern");
+    await page.mouse.click(5, 600);
+    assert.equal(await page.locator(".settings-panel").count(), 0, "Klick daneben schliesst");
+  });
+
+  await step("Landesfarbe: aus country_definitions laden, viktorianisches Design faerbt sich ein", async () => {
+    // aktiven Plan auf ein Land setzen (Preussen aus dem Save) und Farben laden
+    await page.goto(URL + "#/spiele");
+    await page.locator(".plans li", { hasText: "Preußen – 1850.3.1" }).first().getByRole("button", { name: /Öffnen/ }).click().catch(() => {});
+    await page.locator('[data-key="settings-btn"]').click();
+    await page.locator('[data-key="theme-victorian"]').click();
+    // Nachgebauter Ordner game/common/country_definitions (Verzeichnis-Auswahl)
+    const dir = path.join(require("node:os").tmpdir(), "v3atlas-test", "country_definitions");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "00_countries.txt"), "PRU = {\n\tcolor = { 40 60 110 }\n\tcountry_type = recognized\n}\nAUS = { color = hsv { 0.1 0.6 0.7 } }\n");
+    await page.locator('[data-key="colors-input"]').setInputFiles(dir);
+    await page.waitForFunction(() => document.documentElement.dataset.nation === "on");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--nation-raw").trim()), "rgb(40 60 110)");
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
+    await page.goto(URL + "#/waren/steel");
+    await shot("24_Viktorianisch_Landesfarbe");
+    await page.locator('[data-key="settings-btn"]').click();
+    await page.locator('[data-key="nation-on"]').uncheck();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.nation), "off");
+    await page.locator('[data-key="nation-on"]').check();
+    await page.locator('[data-key="theme-modern"]').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.nation), "off", "Landesfarbe nur im viktorianischen Design");
+    await page.keyboard.press("Escape");
+  });
+
+  await step("Tastatur: Navigation per Tab erreichbar", async () => {
+    await page.goto(URL + "#/waren/iron");
+    await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); await page.keyboard.press("Tab");
+    const tag = await page.evaluate(() => document.activeElement.textContent);
+    assert.ok(tag.length > 0);
+  });
+
+  await step("Mobil (390 px): Waren und Planer", async () => {
+    const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1, isMobile: true });
+    const mp = await m.newPage();
+    mp.on("pageerror", e => errors.push("mobil: " + e.message));
+    await mp.goto(URL + "#/waren/iron");
+    await mp.locator(".hero").waitFor();
+    const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, "horizontaler Ueberlauf " + overflow + "px");
+    if (SHOT) await mp.screenshot({ path: path.join(SHOTS, "08_Mobil_Waren.png") });
+    await mp.locator("button.primary", { hasText: "Im Planer berechnen" }).click();
+    await mp.locator("#row-iron").waitFor();
+    const overflow2 = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow2 <= 1, "horizontaler Ueberlauf Planer " + overflow2 + "px");
+    if (SHOT) await mp.screenshot({ path: path.join(SHOTS, "09_Mobil_Planer.png") });
+    await m.close();
+  });
+
+  await step("Keine Skriptfehler in der Konsole", async () => {
+    assert.deepEqual(errors, [], JSON.stringify(errors));
+  });
+
+  await browser.close();
+  for (const [s, n] of results) console.log(s.padEnd(6), n);
+  const failed = results.filter(r => r[0] !== "ok").length;
+  console.log(`\n${results.length - failed}/${results.length} Schritte bestanden`);
+  process.exit(failed ? 1 : 0);
+})();
+

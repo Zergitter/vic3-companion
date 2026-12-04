@@ -1,0 +1,160 @@
+# Victoria 3 · Produktionsatlas
+
+Inoffizielle Planungshilfe für Victoria 3 (Datenstand 1.15.3, Grundspiel, aus den Spieldateien extrahiert). Sie läuft offline im Browser und braucht keine Installation.
+
+## Benutzen
+
+**`Produktionsatlas.html` doppelklicken.** Das ist alles.
+
+| Browser | Atlas, Planer, Wirtschaft, Forschung, Spiele, Save-Datei | Live-Verbindung zum Save-Ordner |
+|---|---|---|
+| Chrome, Edge | ja | ja |
+| Brave | ja | ja, nach einmaligem Einschalten: `brave://flags/#file-system-access-api` → „Enabled“ → Brave neu starten (der Atlas zeigt die Anleitung an) |
+| Firefox, Safari | ja (nicht getestet) | nein |
+
+| Ansicht | Wofür |
+|---|---|
+| **Waren** | Woraus wird eine Ware hergestellt, wofür wird sie verwendet? Mit Flowchart über bis zu 3 Stufen. Jedes Symbol ist anklickbar. |
+| **Planer** | Zielmenge pro Woche eingeben, z. B. 650 Stahl. Du siehst, wie viele Stufen von jedem Gebäude du brauchst, bis hinunter zu den Minen. Quelle (Gebäude oder Zukauf) und Verfahren stellst du direkt in der Zeile der jeweiligen Ware ein. |
+| **Wirtschaft** | Nach dem Einlesen eines Spielstands: Engpässe (Gebäude verbrauchen mehr, als du herstellst), Überschüsse, schon erforschte bessere Verfahren mit Mehrausstoß und ein Ausgleichsplan („+11 Stahlwerke …“), der sich als eigener Plan im Planer öffnen lässt. Unter „Gebäude“ steht jedes deiner Gebäude einzeln: Staat, Stufen, besetzte Stufen, Durchsatz, Verfahren und Warenflüsse. Unter „Weltmarkt“ findest du die Gebäudebilanz aller Länder: Welt, dein Markt (mit Mitgliedern), dein Anteil sowie Bezugsquellen und Abnehmer je Ware. |
+| **Forschung** | Erforschte Technologien anklicken; das Häkchen über einer Epoche markiert die ganze Spalte. Forschungsboni fließen automatisch in den Planer ein. |
+| **Spiele** | Neues Spiel mit Land und dessen Startforschung von 1836, gespeicherte Pläne, Backup als Datei, Spielstand einlesen (experimentell). |
+
+- **Einstellungen** (⚙ oben rechts): Sprache (Deutsch/English, Deutsch ist Standard) und Design (**Modern** oder **Viktorianisch**, an die Spieloberfläche angelehnt). Wird im Browser gespeichert.
+- **Landesfarbe im viktorianischen Design:** Das Design übernimmt die Farbe des Landes im aktiven Plan. Die Farben aller 291 Länder sind aus den Spieldateien hinterlegt. Für neue Länder (D00 …) kommen sie aus dem Save. Für Mods lassen sie sich in den Einstellungen aus einem Spielordner nachladen.
+- Pläne werden automatisch im Browser gespeichert. Für einen anderen Rechner oder Browser nimmst du sie mit **Spiele → Backup → Pläne exportieren** mit.
+- **Feineinstellungen** je Gebäude im Planer: schon vorhandene Stufen und ein eigener Durchsatzbonus, z. B. für Firmen oder Staatsmerkmale.
+
+### Planer mit Save: aktuelle Produktion und Landesboni
+
+Sobald ein Save eingelesen ist, rechnet der Planer mit deinem echten Spielstand (beides in „Modifikatoren“ abschaltbar):
+
+- **Aktuelle Produktion:** Die Stufenzahlen sind das, was du **zusätzlich bauen** musst. Vorhandene Gebäude sind schon ausgelastet und werden nicht abgezogen.
+  - Bestehende **Engpässe** in der Kette (z. B. Stahl −1.343/Woche) werden mit ausgeglichen.
+  - **Überschüsse** werden genutzt, aber nur bei reinen Vorprodukten (Eisen, Blei, Schwefel, Kupfer, Hartholz, Gummi, Färbemittel, Seide, Motoren, Stahl, Werkzeuge, Sprengstoffe, Dünger, Klipper, Dampfschiffe). Bei allen anderen Waren verbrauchen Bevölkerung oder Militär zusätzlich. Das steht nicht im Save, deshalb wäre ein Überschuss dort nur scheinbar.
+- **Landesboni:** Je Gebäudetyp wird gemessen, welchen Durchsatz deine Gebäude im Save haben, abzüglich Skaleneffekt und Forschung. Der Rest sind Gesetze, Firmen, Events, Staatsmerkmale usw. Er fließt als „Landesbonus (Save)“ in die Rechnung ein. Bei Gebäudetypen, die du noch nicht hast, gibt es nichts zu messen; dort ist der Landesbonus 0.
+- **Skaleneffekt:** +1 % Durchsatz je besetzter Stufe ab der ersten, bis zur Obergrenze. So ist es im Save gemessen. Neue Stufen werden beim stärksten bestehenden Standort angebaut und erhalten dessen Skaleneffekt.
+
+### Lieferkette: Verbindungen
+
+- Jede Vorstufe hängt unter ihrem **größten tatsächlichen Abnehmer**. Die Linie fällt unter dem Warensymbol des Abnehmers herab. Kreisläufe wie Werkzeuge ↔ Eisen werden an der schwächsten Verbindung aufgebrochen.
+- **„Geht an“** listet alle Abnehmer mit Menge: Ziel, Gebäude der Kette, Engpass im Save. Ein Klick springt zur Zeile.
+- Was nur gebaut wird, um Engpässe aus dem Save zu decken, steht getrennt unter **„Engpässe im Save ausgleichen“**.
+
+### Wo bauen?
+
+- Bewertet werden alle eigenen Staaten: Durchsatz nach dem Bau (Skaleneffekt des Standorts + dort gemessener Bonus) × lokaler Verkaufspreis ÷ Marktpreis × Anteil der Stufen, die sich besetzen lassen.
+- **Arbeitskräfte:** Arbeitslose + Bauern je Staat aus dem Save (ohne Sklaven). ⚠ heißt: dort reichen sie nicht für alle neuen Stufen.
+- **Rohstoffgebäude** (Minen, Plantagen, Holzfäller …) nur in Staaten mit bestehendem Standort, weil die Vorkommen je Staat (`map_data/state_regions`) noch nicht eingelesen sind.
+
+### Preise
+
+- Drei Ebenen aus dem Save, jeweils Umsatz ÷ Ausstoß der Gebäude: **Weltpreis** (Mittel über alle Märkte), **Marktpreis** deines Markts, **lokaler Preis** im Staat (bei „Wo bauen?“).
+- **Preis nach dem Bau:** Preis = Grundpreis × (1 + 0,75 × (Nachfrage − Angebot) ÷ min(Nachfrage, Angebot)), höchstens ±75 %. Das Verhältnis Nachfrage/Angebot wird aus dem aktuellen Preis zurückgerechnet (der Verbrauch der Bevölkerung steht nicht im Save). Neue Stufen erhöhen das Angebot, ihr Verbrauch die Nachfrage der Vorstufen.
+- **Warenmarge je Stufe** = Ausstoß × Preis − Eingänge × Preis, zu den Preisen nach dem Bau, ohne Löhne.
+
+### Gesetze
+
+Die aktiven Gesetze deines Landes liest der Atlas aus dem Save. Die Gesetzesbedingungen der Verfahren stammen exakt aus den Spieldateien (`unlocking_laws`/`disallowing_laws`), für 94 Verfahren.
+- Gesperrte Verfahren werden nie empfohlen.
+- Im Planer sind sie mit ⛔ markiert, mit dem sperrenden Gesetz im Hinweis, z. B. „Gesperrt durch dein Gesetz: Gehöftbauern“.
+
+### Wirtschaft: was sie kann und was nicht
+
+Grundlage sind die tatsächlichen Warenflüsse aller Gebäude deines Landes, so wie sie im Spielstand stehen (pro Woche). Den Verbrauch der Bevölkerung und den Handel speichert das Spiel nicht, es berechnet sie beim Laden neu. Marktpreise leitet der Atlas aus Umsatz ÷ Ausstoß der Gebäude ab. Deshalb zeigt der Atlas Engpässe nur bei Waren, die deine Gebäude verbrauchen (Vorprodukte wie Stahl, Glas, Werkzeuge). Konsumgüter wie Kleidung erscheinen getrennt als „Endprodukte“ ohne Bewertung. „Bessere Verfahren“ rechnet mit Grundwerten ohne Boni; Löhne, Arbeitskräfte und Zufriedenheit sind nicht berücksichtigt.
+
+### Savegame einlesen (experimentell)
+
+Unter **Spiele → Savegame einlesen** wählst du eine `.v3`-Datei, z. B. `Dokumente/Paradox Interactive/Victoria 3/save games/autosave.v3`. Oder du stellst mit **„Live mit Save-Ordner verbinden“** eine Dauerverbindung zum Ordner `save games` her (Chrome, Edge, Brave). Dann wird alle 20 s der neueste Spielstand gesucht und automatisch übernommen, auch während du spielst und der Browser im Hintergrund ist. Der Ordner wird gemerkt. Nach dem Neuladen genügt ein Klick auf „Wieder verbinden“, dann fragt der Browser einmal nach der Erlaubnis. Gelesen werden normale (binäre) Spielstände und Autosaves, außerdem Klartext- und mit Rakaly umgewandelte Spielstände. Übernommen werden Forschung, vorhandene Gebäudestufen und die meistgenutzten Verfahren deines Landes, je Partie in einen eigenen Plan. Ist das Land nicht eindeutig, wählst du es aus. Geprüft mit einem echten 1.15.3-Spielstand (manuell gespeichert). Echte Autosaves sind nur nachgebaut getestet, siehe „Bekannte Grenzen“.
+
+## Ordner
+
+```
+Produktionsatlas.html     fertige App (eine Datei, offline)
+LICENSE · NOTICE          Unlicense für den eigenen Code; Spielinhalte ausgenommen
+LEGAL.md                  Rechtliches: Marken, Spielinhalte, Datenschutz, Entfernung auf Anfrage
+Abnahme/                  Screenshots aus dem automatischen Oberflächentest
+src/                      Quellcode: index.html, css/app.css, js/*.js
+data/gamedata.json        alle Spieldaten in einem Modell (aus den Spieldateien, © Paradox)
+data/icons/               Spielsymbole (WebP, © Paradox)
+tools/build.py            baut Produktionsatlas.html (nur Python-Standardbibliothek)
+tools/extract_gamedata.py erzeugt gamedata.json aus den Spieldateien (für neue Versionen)
+tests/                    Rechen-, Spielstand-, Extraktor- und Oberflächentests
+```
+
+### Quellcode-Module (`src/js`)
+
+| Datei | Aufgabe |
+|---|---|
+| `model.js` | Datenzugriff: Verfahrenskombinationen, Hersteller/Verbraucher, Forschungsabhängigkeiten |
+| `solver.js` | Rechenkern: Stufen über die ganze Kette, Kreisläufe, Nebenprodukte, Modifikatoren |
+| `savegame.js` | Spielstand lesen: Container/ZIP, Binär-Leser ohne Token-Tabelle, Klartext-Parser, Auswertung je Land, Diagnose |
+| `economy.js` | Wirtschaftsanalyse: Bilanz je Ware, bessere Verfahren, Ausgleichsplan |
+| `store.js` | Pläne/Spiele speichern, Export/Import |
+| `i18n.js` | Oberflächentexte DE/EN, Zahlenformat |
+| `ui.js` | DOM-Helfer, Symbole, Fokus-Erhalt beim Neuzeichnen |
+| `view_*.js`, `app.js` | die vier Ansichten, Navigation |
+
+`model.js`, `solver.js`, `savegame.js`, `store.js` und `i18n.js` kommen ohne Browser aus und sind unter Node testbar.
+
+## Entwickeln
+
+```bash
+python tools/build.py
+```
+
+```bash
+node --test tests/*.test.js
+```
+
+```bash
+python -m unittest discover tests
+```
+
+```bash
+node tests/e2e.js
+```
+
+Mit einem echten Spielstand zusätzlich: `V3_REAL_SAVE="<Pfad>.v3" V3_REAL_TAG=USA node --test tests/*.test.js`.
+
+Der letzte Test braucht Playwright mit Chromium und erzeugt nebenbei die Bilder in `Abnahme/`.
+
+### Neue Spielversion
+
+```bash
+python tools/extract_gamedata.py "<Steam>/steamapps/common/Victoria 3/game" --version 1.16
+```
+
+```bash
+python tools/build.py
+```
+
+Gelesen werden `common/goods`, `buildings`, `production_method_groups`, `production_methods`, `technology`, `laws`, `country_definitions`, `state_traits`, `defines` (Preisformel), `building_groups` (falls vorhanden), `map_data/state_regions` (Vorkommen je Staat) und die deutsche und englische Lokalisierung. Liegen die Ordner in Teilkopien, gibt man mehrere Ordner an; der erste muss `common/goods` usw. enthalten.
+
+Danach die ausgegebenen Zähler (vorher/jetzt) prüfen und die Tests laufen lassen. Geprüft mit den echten Dateien von 1.15.3.
+
+## Rechenannahmen
+
+- Durchsatz skaliert Ein- und Ausgänge eines Gebäudes gleichermaßen.
+- Skaleneffekt: +1 % je Stufe ab der ersten (ECONOMY_OF_SCALE_START_LEVEL = 1), bis zur Obergrenze (20 % + Forschung). Für Eisenbahn, Hafen und Bausektor gilt er nicht.
+- Volle Belegschaft. Gebäude verbrauchen ihre Eingänge bei der gerundeten Stufenzahl, so wie im Spiel.
+- Haushalte, Militär und Staat als Verbraucher sind nicht Teil der Rechnung. Gerechnet wird, was du als Ziel einträgst.
+
+## Bekannte Grenzen
+
+- **Spielstände:** Geprüft mit einem echten, manuell gespeicherten 1.15.3-Spielstand. Echte Autosaves (mit vorgeschaltetem Meta-Block) sind nur nachgebaut getestet. Die Feldbedeutungen erkennt der Atlas aus dem Inhalt; neue Spielversionen können das ändern.
+- **Verbrauch der Bevölkerung und Handel** stehen nicht im Save. Engpässe zeigt der Atlas deshalb nur bei Waren, die Gebäude verbrauchen.
+- **Vorkommen:** Aus den Spieldateien kommen gedeckelte Vorkommen und Ackerland je Staat. Wie viel von Öl, Gummi und Gold im Spiel schon entdeckt oder erschöpft ist, liest der Atlas nicht.
+- **Gebäudegruppen:** Ohne `common/building_groups` nimmt der Extraktor nur an, dass Staatsmerkmale für Landwirtschaft auch für Grundnahrungs-Höfe gelten.
+- **Warenmarge:** ohne Löhne.
+- **Live-Verbindung:** Der echte Ordner-Dialog lässt sich nicht automatisch testen; geprüft ist die Logik mit einem nachgebauten Ordner. Brave ist nur nachgestellt getestet.
+- **Browser:** getestet in Chromium (Desktop 1440 px, Mobil 390 px). Firefox und Safari sind ungetestet. „Ordner beobachten“ gibt es nur in Chrome, Edge und Brave; die Dateiauswahl funktioniert überall.
+
+## Lizenz und Rechtliches
+
+- **Eigener Code und Doku:** gemeinfrei unter der [Unlicense](LICENSE). Nutzen, ändern und weitergeben ohne Bedingung.
+- **Spielinhalte** (`data/icons/`, `data/gamedata.json` und deren Kopien in der HTML) gehören Paradox Interactive AB und sind von der Lizenz ausgenommen; siehe [NOTICE](NOTICE).
+- Inoffizielles, nicht kommerzielles Fan-Werkzeug, nicht mit Paradox Interactive verbunden. „Victoria 3“ und „Paradox Interactive“ sind Marken der Paradox Interactive AB.
+- Läuft nur lokal im Browser, ohne Server und ohne Tracking.
+
+Alles Weitere steht in [LEGAL.md](LEGAL.md), auch zum Datenschutz, zu Spielständen und zur Entfernung auf Anfrage.

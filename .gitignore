@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+*.pyc
+# Spielstaende: echte nie einchecken; tests/fixture_*.v3 erzeugt der Oberflaechentest selbst
+*.v3

@@ -1,0 +1,1059 @@
+/* Spielstand-Leser (experimentell).
+   Liest Victoria-3-Spielstaende direkt im Browser:
+   - normale Spielstaende (binaer kodiert, ZIP) – ohne Token-Tabelle, siehe "Binaerformat" unten
+   - Klartext-Spielstaende (Debug-Modus) und mit Rakaly umgewandelte ("melted") Spielstaende
+
+   Aufbau einer .v3-Datei (laut Victoria3-Tools-Dokumentation, geprueft dort an 1.13.11):
+     24 Byte Kopfzeile "SAV" + 4 Hex Flags + 8 Hex Spielstand-ID + 8 Hex Meta-Groesse + "\n"
+     Autosaves (Flags 0103): danach ein roher Meta-Block der angegebenen Groesse, dann die ZIP.
+     Manuelle Saves (Flags 0105): direkt die ZIP mit "gamestate" und "meta".
+     Bit 0 der Flags = binaer kodiert. Melted (0100): Klartext ohne ZIP.
+
+   NICHT gegen echte 1.15-Spielstaende geprueft. Deshalb tolerant aufgebaut und mit Diagnose. */
+(function (root) {
+  "use strict";
+
+  const SECTIONS = {
+    meta_data: null, // alles behalten
+    player_manager: ["country"],
+    country_manager: ["definition"],
+    states: ["country", "owner"],
+    technology: ["country", "acquired_technologies", "researched_technologies"],
+    building_manager: ["building", "state", "levels", "level", "production_methods", "input_goods", "output_goods"],
+  };
+
+  // ---------- Container (Kopfzeile + ZIP) ----------
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+  function readHeader(bytes) {
+    if (bytes.length < 8 || bytes[0] !== 0x53 || bytes[1] !== 0x41 || bytes[2] !== 0x56) return null;
+    let nl = bytes.indexOf(10);
+    if (nl < 0 || nl > 64) nl = 23;
+    const line = new TextDecoder("latin1").decode(bytes.subarray(0, nl));
+    const flags = parseInt(line.slice(3, 7), 16);
+    const metaSize = line.length >= 23 ? parseInt(line.slice(15, 23), 16) : 0;
+    return { flags: Number.isFinite(flags) ? flags : 0, metaSize: Number.isFinite(metaSize) ? metaSize : 0, length: nl + 1 };
+  }
+
+  function isZipAt(bytes, i) {
+    return i >= 0 && i + 4 <= bytes.length && bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 3 && bytes[i + 3] === 4;
+  }
+
+  function findZipStart(bytes, header) {
+    if (header) {
+      if (isZipAt(bytes, header.length)) return header.length;
+      if (isZipAt(bytes, header.length + header.metaSize)) return header.length + header.metaSize;
+    }
+    const limit = Math.min(bytes.length - 4, 1 << 20);
+    for (let i = 0; i <= limit; i++) if (isZipAt(bytes, i)) return i;
+    return -1;
+  }
+
+  /** Liefert {name, method, data(komprimiert)} fuer alle Eintraege einer ZIP ab Offset `start`. */
+  function zipEntries(bytes, start) {
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(start, bytes.length - 65557); i--) {
+      if (u32(bytes, i) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("zip");
+    const count = u16(bytes, eocd + 10);
+    let p = start + u32(bytes, eocd + 16);
+    const entries = [];
+    for (let k = 0; k < count; k++) {
+      if (u32(bytes, p) !== 0x02014b50) throw new Error("zip");
+      const method = u16(bytes, p + 10);
+      const csize = u32(bytes, p + 20);
+      const nameLen = u16(bytes, p + 28), extraLen = u16(bytes, p + 30), commentLen = u16(bytes, p + 32);
+      const local = start + u32(bytes, p + 42);
+      const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      const dataStart = local + 30 + u16(bytes, local + 26) + u16(bytes, local + 28);
+      entries.push({ name, method, data: bytes.subarray(dataStart, dataStart + csize) });
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    return entries;
+  }
+
+  async function inflateRaw(data) {
+    const ds = new DecompressionStream("deflate-raw");
+    const stream = new Blob([data]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  function looksBinary(bytes) {
+    const n = Math.min(bytes.length, 8192);
+    let odd = 0;
+    for (let i = 0; i < n; i++) {
+      const c = bytes[i];
+      if (c === 0 || (c < 9) || (c > 13 && c < 32)) odd++;
+    }
+    return odd > n * 0.02;
+  }
+
+  /** Bytes -> {kind: "text"|"binary", body: Uint8Array} des Spielstands (gamestate). */
+  async function extractBody(bytes, inflate = inflateRaw) {
+    const header = readHeader(bytes);
+    const zipAt = findZipStart(bytes, header);
+    let body = bytes;
+    if (zipAt >= 0) {
+      const entries = zipEntries(bytes, zipAt);
+      const entry = entries.find(e => e.name === "gamestate") || entries[0];
+      if (!entry) throw new Error("zip");
+      body = entry.method === 0 ? entry.data : await inflate(entry.data);
+    } else if (header) {
+      body = bytes.subarray(header.length);
+    }
+    return { kind: looksBinary(body) ? "binary" : "text", body, header };
+  }
+
+  // ---------- Paradox-Skript-Parser ----------
+  /** Parser mit Filter: nur benoetigte Abschnitte werden aufgebaut, der Rest wird schnell uebersprungen. */
+  function parse(text) {
+    let i = 0;
+    const len = text.length;
+    const topKeys = new Set();
+
+    function ws() {
+      while (i < len) {
+        const c = text.charCodeAt(i);
+        if (c === 35) { while (i < len && text.charCodeAt(i) !== 10) i++; } // # Kommentar
+        else if (c <= 32) i++;
+        else break;
+      }
+    }
+    function token() {
+      ws();
+      if (i >= len) return null;
+      const c = text.charCodeAt(i);
+      if (c === 123 || c === 125) { i++; return c === 123 ? "{" : "}"; }
+      if (c === 61) { i++; return "="; }
+      if (c === 34) {
+        let j = i + 1;
+        while (j < len && text.charCodeAt(j) !== 34) { if (text.charCodeAt(j) === 92) j++; j++; }
+        const s = text.slice(i + 1, j);
+        i = j + 1;
+        return { s };
+      }
+      let j = i;
+      while (j < len) {
+        const d = text.charCodeAt(j);
+        if (d <= 32 || d === 123 || d === 125 || d === 61 || d === 34 || d === 35) break;
+        j++;
+      }
+      if (j === i) { i++; return { s: text[i - 1] }; }
+      const s = text.slice(i, j);
+      i = j;
+      return { s };
+    }
+    function peekIs(ch) { ws(); return text[i] === ch; }
+    function skipBlock() { // nach "{"
+      let depth = 1;
+      while (i < len && depth) {
+        const c = text.charCodeAt(i);
+        if (c === 34) { i++; while (i < len && text.charCodeAt(i) !== 34) { if (text.charCodeAt(i) === 92) i++; i++; } i++; continue; }
+        if (c === 35) { while (i < len && text.charCodeAt(i) !== 10) i++; continue; }
+        if (c === 123) depth++;
+        else if (c === 125) depth--;
+        i++;
+      }
+    }
+    function put(obj, key, val) {
+      if (key === "__proto__") return;
+      if (!Object.hasOwn(obj, key)) obj[key] = val;
+      else if (Array.isArray(obj[key]) && obj[key].__dup) obj[key].push(val);
+      else { const arr = [obj[key], val]; arr.__dup = true; obj[key] = arr; }
+    }
+    /** Liest einen Block nach "{". keep(key, depth) entscheidet, ob ein Schluessel aufgebaut wird. */
+    const MAX_DEPTH = 200; // tiefer verschachtelt ist kein echter Spielstand; Rest ueberspringen statt Stapelueberlauf
+    function block(keep, depth) {
+      const obj = {};
+      const list = [];
+      if (depth > MAX_DEPTH) { skipBlock(); return obj; }
+      for (;;) {
+        const tk = token();
+        if (tk === null || tk === "}") break;
+        if (tk === "{") { list.push(block(keep, depth + 1)); continue; }
+        if (tk === "=") continue;
+        if (peekIs("=") || peekIs("<") || peekIs(">") || peekIs("?")) {
+          // Operator lesen (=, ?=, <=, >= ...)
+          const op = token();
+          if (op !== "=" && text[i] === "=") i++;
+          const key = tk.s;
+          const v = token();
+          const wanted = keep(key, depth);
+          if (v === "{") {
+            if (wanted) put(obj, key, block(keep, depth + 1)); else skipBlock();
+          } else if (v && v !== "}" && wanted) {
+            put(obj, key, v.s);
+          } else if (v === "}") break;
+        } else {
+          list.push(tk.s);
+        }
+      }
+      if (list.length) obj._ = list;
+      return obj;
+    }
+
+    const result = {};
+    for (;;) {
+      const tk = token();
+      if (tk === null) break;
+      if (tk === "{" ) { skipBlock(); continue; }
+      if (tk === "}" || tk === "=") continue;
+      const key = tk.s;
+      if (!peekIs("=")) continue;
+      token();
+      topKeys.add(key);
+      const v = token();
+      if (v === "{") {
+        if (Object.hasOwn(SECTIONS, key)) {
+          const allowed = SECTIONS[key];
+          // Tiefe 0 = Abschnitt, 1 = "database", 2 = Eintrag-ID, 3 = Felder des Eintrags
+          const keep = allowed === null ? () => true
+            : (k, d) => d < 2 || (d === 2 && allowed.includes(k)) || (d > 2);
+          result[key] = block(keep, 0);
+        } else skipBlock();
+      } else if (v && typeof v === "object") {
+        result[key] = v.s;
+      }
+    }
+    result.__topKeys = [...topKeys];
+    return result;
+  }
+
+  // ---------- Binaerformat ----------
+  /* Kodierung (Clausewitz-Binaerformat, laut Victoria3-Tools-Doku, geprueft dort an 1.13.11):
+     Folge von 2-Byte-Tokens (little endian). 0x0001 "=", 0x0003 "{", 0x0004 "}",
+     0x000c i32, 0x0014 u32, 0x000d f32 (4 Byte), 0x000e bool (1 Byte), 0x000f/0x0017 Zeichenkette (u16 Laenge + Bytes),
+     0x0167 Festkomma (8 Byte, /100000), 0x029c u64, 0x0317 i64 (je 8 Byte). Jede andere Zahl ist ein Token
+     (Feldname oder Aufzaehlungswert). Feldnamen sind nur als Token-Nummern gespeichert, und deren Tabelle ist nicht
+     oeffentlich und aendert sich mit Spielversionen.
+     Deshalb erkennt dieser Leser die benoetigten Felder an ihrem INHALT: Gebaeude-, Verfahrens- und Technologienamen
+     sowie Laenderkuerzel stehen als Klartext-Zeichenketten im Spielstand. */
+  const BT = { EQ: 0x0001, OPEN: 0x0003, CLOSE: 0x0004, I32: 0x000c, U32: 0x0014, F32: 0x000d, BOOL: 0x000e,
+    STR: 0x000f, USTR: 0x0017, FIX: 0x0167, U64: 0x029c, I64: 0x0317 };
+  const TAG = /^[A-Z][A-Z0-9]{2}$/;
+
+  function createBinaryReader(d) {
+    const N = d.length;
+    const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    const utf8 = new TextDecoder("utf-8");
+    const U = o => (o + 1 < N ? d[o] | (d[o + 1] << 8) : BT.CLOSE);
+    let truncated = false; // ein Block oder Wert reicht ueber das Dateiende hinaus (Datei abgeschnitten)
+    const end = o => { if (o > N) truncated = true; return o; };
+
+    function skip(o) {
+      const t = U(o);
+      switch (t) {
+        case BT.OPEN: {
+          o += 2;
+          let depth = 1;
+          while (depth && o < N) {
+            const k = U(o); o += 2;
+            if (k === BT.OPEN) depth++;
+            else if (k === BT.CLOSE) depth--;
+            else if (k === BT.STR || k === BT.USTR) o += 2 + U(o);
+            else if (k === BT.I32 || k === BT.U32 || k === BT.F32) o += 4;
+            else if (k === BT.BOOL) o += 1;
+            else if (k === BT.FIX || k === BT.U64 || k === BT.I64) o += 8;
+          }
+          if (depth) truncated = true;
+          return end(o);
+        }
+        case BT.STR: case BT.USTR: return end(o + 4 + U(o + 2));
+        case BT.I32: case BT.U32: case BT.F32: return end(o + 6);
+        case BT.BOOL: return end(o + 3);
+        case BT.FIX: case BT.U64: case BT.I64: return end(o + 10);
+        default: return o + 2;
+      }
+    }
+    /** Direkte Kinder ab Offset o (bis "}" oder end): {k: Offset Schluessel|null, v: Offset Wert, e: Ende}. */
+    function children(o, end = N) {
+      const out = [];
+      while (o < end && U(o) !== BT.CLOSE) {
+        const kEnd = skip(o);
+        if (U(kEnd) === BT.EQ) {
+          const v = kEnd + 2;
+          const e = skip(v);
+          out.push({ k: o, v, e });
+          o = e;
+        } else {
+          out.push({ k: null, v: o, e: kEnd });
+          o = kEnd;
+        }
+      }
+      return { list: out, end: o };
+    }
+    const inner = v => children(v + 2).list;
+    const isOpen = o => U(o) === BT.OPEN;
+    const isNum = o => { const t = U(o); return t === BT.I32 || t === BT.U32; };
+    const isStr = o => { const t = U(o); return t === BT.STR || t === BT.USTR; };
+    function str(o) { return utf8.decode(d.subarray(o + 4, o + 4 + U(o + 2))); }
+    function num(o) {
+      if (o + 6 > N) { truncated = true; return 0; }
+      return U(o) === BT.U32 ? dv.getUint32(o + 2, true) : dv.getInt32(o + 2, true);
+    }
+    function key(o) { return isNum(o) ? num(o) : isStr(o) ? str(o) : "#" + U(o).toString(16); }
+    function bool(o) { return U(o) === BT.BOOL && o + 3 <= N ? d[o + 2] !== 0 : null; }
+    function fix(o) { return U(o) === BT.FIX && o + 10 <= N ? Number(dv.getBigInt64(o + 2, true)) / 100000 : null; }
+    /** Liste von Zeichenketten { "a" "b" } oder null. */
+    function strList(v) {
+      if (!isOpen(v)) return null;
+      const items = inner(v);
+      if (!items.length || items.some(c => c.k !== null || !isStr(c.v))) return null;
+      return items.map(c => str(c.v));
+    }
+    return { N, U, skip, children, inner, isOpen, isNum, isStr, str, num, key, bool, fix, strList, get truncated() { return truncated; } };
+  }
+
+  /** Datumswert: Stunden seit Jahr -5000, 365-Tage-Jahre (1836.1.1 = 59883360). */
+  function decodeDate(h) {
+    const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const days = Math.floor(h / 24);
+    const year = Math.floor(days / 365) - 5000;
+    let doy = days % 365, m = 0;
+    while (doy >= MONTHS[m]) { doy -= MONTHS[m]; m++; }
+    return year + "." + (m + 1) + "." + (doy + 1);
+  }
+
+  function analyzeBinary(d, known) {
+    const B = createBinaryReader(d);
+    const top = B.children(0);
+    const diag = { kind: "binary", bytes: d.length, walkEnd: top.end, sections: top.list.length, found: {} };
+    if (top.end < d.length - 2) diag.warning = "walk";
+    // Abgeschnittene Datei (z. B. Autosave wird gerade noch geschrieben): lieber ablehnen als Teildaten liefern
+    if (B.truncated) return { ok: false, error: "truncated", diag };
+
+    // Datenbanken finden: Bloecke, deren Kinder ueberwiegend "<Zahl>={...}" sind (direkt oder eine Ebene tiefer).
+    const dbs = [];
+    function consider(path, v) {
+      const kids = B.inner(v);
+      const sample = kids.slice(0, 80);
+      const keyed = sample.filter(c => c.k !== null && B.isNum(c.k)).length;
+      if (sample.length < 1 || keyed / sample.length < 0.8) return false;
+      dbs.push({ path, entries: kids.filter(c => c.k !== null && B.isNum(c.k) && B.isOpen(c.v)).map(c => ({ id: B.num(c.k), v: c.v })) });
+      return true;
+    }
+    for (const sec of top.list) {
+      if (sec.k === null || !B.isOpen(sec.v)) continue;
+      const name = B.key(sec.k);
+      if (consider(name, sec.v)) continue;
+      for (const c of B.inner(sec.v)) {
+        if (c.k !== null && !B.isNum(c.k) && B.isOpen(c.v)) consider(name + "/" + B.key(c.k), c.v);
+      }
+    }
+    diag.databases = dbs.length;
+
+    const fieldsOf = v => B.inner(v).filter(c => c.k !== null && !B.isNum(c.k));
+    const sampleOf = (db, n = 300) => db.entries.length <= n ? db.entries
+      : Array.from({ length: n }, (_, i) => db.entries[Math.floor(i * db.entries.length / n)]);
+
+    // 1) Gebaeude: Feld mit bekanntem Gebaeudenamen, Liste mit Verfahrensnamen.
+    let bdb = null, bScore = 0;
+    for (const db of dbs) {
+      const sample = sampleOf(db);
+      const hits = sample.filter(e => fieldsOf(e.v).some(f => B.isStr(f.v) && known.buildings(B.str(f.v)))).length;
+      const score = hits / Math.max(1, sample.length);
+      if (score > bScore && hits >= 3) { bScore = score; bdb = db; }
+    }
+    if (!bdb) return { ok: false, error: "noBuildings", diag };
+    const tally = () => new Map();
+    const bump = (m, k, n = 1) => m.set(k, (m.get(k) || 0) + n);
+    const tType = tally(), tPms = tally(), numStats = new Map();
+    for (const e of sampleOf(bdb, 2000)) {
+      for (const f of fieldsOf(e.v)) {
+        const k = B.U(f.k);
+        if (B.isStr(f.v) && known.buildings(B.str(f.v))) bump(tType, k);
+        else if (B.isOpen(f.v)) {
+          const list = B.strList(f.v);
+          if (list && list.filter(known.methods).length >= list.length / 2) bump(tPms, k);
+        } else if (B.isNum(f.v)) {
+          const s = numStats.get(k) || { n: 0, values: [] };
+          s.n++; s.values.push(B.num(f.v)); numStats.set(k, s);
+        }
+      }
+    }
+    const best = m => [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const K_TYPE = best(tType), K_PMS = best(tPms);
+
+    // 1b) Warenfluesse je Gebaeude: { … <Waren>={ <Warennummer>={ <Menge>=Festkomma … } } } – Eingang und Ausgang.
+    //     Welcher Block der Ausgang ist, zeigt der Abgleich mit den Erzeugnissen der Produktionsverfahren.
+    function flowOf(v) {
+      if (!B.isOpen(v)) return null;
+      for (const c of B.inner(v)) {
+        if (c.k === null || B.isNum(c.k) || !B.isOpen(c.v)) continue;
+        const items = B.inner(c.v);
+        if (!items.length || !items.every(i => i.k !== null && B.isNum(i.k) && B.isOpen(i.v))) continue;
+        const map = {};
+        for (const i of items) {
+          const a = B.inner(i.v).find(x => x.k !== null && B.U(x.v) === BT.FIX);
+          if (a) map[B.num(i.k)] = B.fix(a.v);
+        }
+        return map;
+      }
+      return null;
+    }
+    let K_IN = null, K_OUT = null;
+    if (known.goodsOrder && known.outputsOf) {
+      const outScore = tally(), seen = tally();
+      for (const e of sampleOf(bdb, 1500)) {
+        const fields = fieldsOf(e.v);
+        const pmField = fields.find(f => B.U(f.k) === K_PMS);
+        const outs = known.outputsOf(pmField ? B.strList(pmField.v) || [] : []);
+        for (const f of fields) {
+          if (B.U(f.k) === K_PMS || !B.isOpen(f.v)) continue;
+          const map = flowOf(f.v);
+          if (!map || !Object.keys(map).length) continue;
+          const goods = Object.keys(map).map(i => known.goodsOrder[i]);
+          bump(seen, B.U(f.k));
+          if (outs.size) bump(outScore, B.U(f.k), goods.filter(g => outs.has(g)).length / goods.length);
+        }
+      }
+      const flowToks = [...seen.entries()].filter(([, n]) => n >= 3).map(([k]) => k);
+      if (flowToks.length >= 2) {
+        flowToks.sort((a, b) => (outScore.get(b) || 0) / seen.get(b) - (outScore.get(a) || 0) / seen.get(a));
+        K_OUT = flowToks[0];
+        K_IN = flowToks.slice(1).sort((a, b) => seen.get(b) - seen.get(a))[0];
+      }
+    }
+
+    // 2) Laender: Feld mit dreistelligem Kuerzel.
+    let cdb = null, cScore = 0, K_DEF = null;
+    for (const db of dbs) {
+      if (db === bdb) continue;
+      const sample = sampleOf(db, 120);
+      const t = tally();
+      let hits = 0;
+      for (const e of sample) {
+        const f = fieldsOf(e.v).find(x => B.isStr(x.v) && TAG.test(B.str(x.v)));
+        if (f) { hits++; bump(t, B.U(f.k)); }
+      }
+      const score = hits / Math.max(1, sample.length);
+      if (score > cScore && hits >= 2) { cScore = score; cdb = db; K_DEF = best(t); }
+    }
+    if (!cdb) return { ok: false, error: "noCountries", diag };
+    const countries = {};
+    for (const e of cdb.entries) {
+      const f = fieldsOf(e.v).find(x => B.U(x.k) === K_DEF && B.isStr(x.v));
+      if (f) countries[e.id] = B.str(f.v);
+    }
+    const isCountry = id => Object.prototype.hasOwnProperty.call(countries, id);
+
+    // 3) Forschung: Liste mit Technologienamen + Zahlenfeld, das auf ein Land zeigt (= Token "country").
+    let tdb = null, tScore = 0;
+    for (const db of dbs) {
+      if (db === bdb || db === cdb) continue;
+      const sample = sampleOf(db, 120);
+      const hits = sample.filter(e => fieldsOf(e.v).some(f => { const l = B.strList(f.v); return l && l.filter(known.techs).length >= l.length / 2; })).length;
+      const score = hits / Math.max(1, sample.length);
+      if (score > tScore && hits >= 1) { tScore = score; tdb = db; }
+    }
+    let K_COUNTRY = null, K_ACQ = null;
+    const techs = {};
+    if (tdb) {
+      const listLen = tally(), owner = tally();
+      for (const e of sampleOf(tdb, 400)) {
+        for (const f of fieldsOf(e.v)) {
+          const l = B.strList(f.v);
+          if (l && l.filter(known.techs).length >= l.length / 2) bump(listLen, B.U(f.k), l.length);
+          else if (B.isNum(f.v) && isCountry(B.num(f.v))) bump(owner, B.U(f.k));
+        }
+      }
+      K_ACQ = best(listLen); // laengste Liste = erforschte Technologien
+      K_COUNTRY = best(owner);
+      for (const e of tdb.entries) {
+        let c = null, list = null;
+        for (const f of fieldsOf(e.v)) {
+          const k = B.U(f.k);
+          if (k === K_COUNTRY && B.isNum(f.v)) c = B.num(f.v);
+          else if (k === K_ACQ) list = B.strList(f.v);
+        }
+        if (c !== null && list) techs[c] = list.filter(known.techs);
+      }
+    }
+
+    // 4) Staaten: Datenbank, deren Eintraege ein Land-Feld haben und deren IDs die Staatsfelder der Gebaeude abdecken.
+    const stateCandidates = [];
+    for (const [k, s] of numStats) if (s.n >= 3) stateCandidates.push(k);
+    let sdb = null, K_STATE = null, sCover = 0, sScore = 0, K_OWNER = K_COUNTRY;
+    for (const db of dbs) {
+      if (db === bdb || db === cdb || db === tdb) continue;
+      const sample = sampleOf(db, 120);
+      const own = tally();
+      for (const e of sample) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && isCountry(B.num(f.v))) bump(own, B.U(f.k));
+      const ownerTok = K_COUNTRY !== null && own.has(K_COUNTRY) ? K_COUNTRY : best(own);
+      if (ownerTok === undefined || (own.get(ownerTok) || 0) < sample.length * 0.6) continue;
+      const ids = new Set(db.entries.map(e => e.id));
+      for (const k of stateCandidates) {
+        const vals = numStats.get(k).values;
+        const cover = vals.filter(v => ids.has(v)).length / vals.length;
+        // Jedes Gebaeude liegt in einem Staat: Abdeckung ~100 %. Dazu viele verschiedene Staaten (distinct) und
+        // ein hoher Anteil genutzter Eintraege (usage) – Charaktere/Pops (riesig) und Kleinst-Datenbanken fallen so heraus.
+        const distinct = new Set(vals.filter(v => ids.has(v))).size;
+        const usage = distinct / Math.max(1, ids.size);
+        const score = (cover >= 0.99 ? 1 : cover >= 0.9 ? 0.01 : 0) * distinct * usage;
+        if (score > sScore) { sScore = score; sCover = cover; sdb = db; K_STATE = k; K_OWNER = ownerTok; }
+      }
+    }
+    if (!sdb || sCover < 0.9) return { ok: false, error: "noStates", diag: { ...diag, stateCoverage: sCover } };
+    const states = {}, stateNames = {};
+    for (const e of sdb.entries) {
+      const fields = fieldsOf(e.v);
+      const f = fields.find(x => B.U(x.k) === K_OWNER && B.isNum(x.v));
+      if (f) states[e.id] = B.num(f.v);
+      const nm = fields.find(x => B.isStr(x.v) && /^STATE_/.test(B.str(x.v)));
+      if (nm) stateNames[e.id] = B.str(nm.v);
+    }
+
+    // 5) Stufen: Ganzzahlfeld (ausser Staat), das in (fast) allen Gebaeuden steht und plausible Werte hat.
+    //    Gibt es mehrere (z. B. Stufen und aktive Stufen), zaehlt das mit der groesseren Summe: Stufen >= aktive Stufen.
+    let K_LEVELS = null;
+    let levelCands = [...numStats].filter(([k, s]) => k !== K_STATE
+      && s.values.filter(v => v >= 0 && v <= 5000).length / s.values.length >= 0.95
+      && s.values.some(v => v > 0));
+    // Gegenprobe: Stufen haengen mit dem Ausstoss zusammen (Ausstoss / Grundausstoss je Stufe). Felder ohne diesen
+    // Zusammenhang (z. B. Laendernummern) fallen weg; besteht keins die Probe, bleibt die Auswahl wie zuvor.
+    if (known.baseOutput && K_OUT !== null && levelCands.length > 1) {
+      const sample = sampleOf(bdb, 600).map(e => fieldsOf(e.v));
+      const corr = (xs, ys) => {
+        const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+        let sxy = 0, sxx = 0, syy = 0;
+        for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+        return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0;
+      };
+      const passing = levelCands.filter(([k]) => {
+        const xs = [], ys = [];
+        for (const fields of sample) {
+          const lf = fields.find(f => B.U(f.k) === k && B.isNum(f.v));
+          const pf = fields.find(f => B.U(f.k) === K_PMS), of = fields.find(f => B.U(f.k) === K_OUT);
+          if (!lf || !pf || !of) continue;
+          const out = flowOf(of.v) || {}, base = known.baseOutput(B.strList(pf.v) || []);
+          const g = Object.keys(base).find(x => base[x] > 0 && out[x] > 0);
+          if (!g) continue;
+          xs.push(B.num(lf.v)); ys.push(out[g] / base[g]);
+        }
+        return xs.length < 10 || corr(xs, ys) >= 0.5;
+      });
+      diag.found.levelCandidates = levelCands.length + "→" + passing.length;
+      if (passing.length) levelCands = passing;
+    }
+    const maxN = Math.max(0, ...levelCands.map(([, s]) => s.n));
+    let lBest = -1;
+    for (const [k, s] of levelCands) {
+      if (s.n < maxN * 0.95) continue;
+      const sum = s.values.reduce((a, b) => a + b, 0);
+      if (sum > lBest) { lBest = sum; K_LEVELS = k; }
+    }
+    if (K_LEVELS === null) return { ok: false, error: "noLevels", diag };
+
+    // 5b) Besetzte Stufen und Durchsatz-Faktor: per Gegenprobe Ausstoss = Grundwert x besetzte Stufen x Durchsatz.
+    let K_STAFFED = null, K_THRU = null, staffMatch = 0;
+    if (known.baseOutput && K_OUT !== null) {
+      const sample = [];
+      for (const e of sampleOf(bdb, 600)) {
+        const fixes = {}; let pms = [], out = null;
+        for (const f of fieldsOf(e.v)) {
+          const k = B.U(f.k);
+          if (B.U(f.v) === BT.FIX) fixes[k] = B.fix(f.v);
+          else if (k === K_PMS) pms = B.strList(f.v) || [];
+          else if (k === K_OUT) out = flowOf(f.v);
+        }
+        const base = known.baseOutput(pms);
+        const main = Object.keys(base).sort((a, b) => base[b] - base[a])[0];
+        const idx = main ? known.goodsOrder.indexOf(main) : -1;
+        if (out && idx >= 0 && out[idx] > 0) sample.push({ ratio: out[idx] / base[main], fixes });
+      }
+      const tokens = [...new Set(sample.flatMap(r => Object.keys(r.fixes).map(Number)))];
+      const close = (a, b) => Math.abs(a - b) <= 0.015 * Math.max(1, Math.abs(b));
+      for (const a of tokens) for (const t of [null, ...tokens]) {
+        if (t === a) continue;
+        const hits = sample.filter(r => r.fixes[a] !== undefined && close(r.ratio, r.fixes[a] * (t === null ? 1 : r.fixes[t] ?? 1))).length;
+        const rate = hits / Math.max(1, sample.length);
+        if (rate > staffMatch) { staffMatch = rate; K_STAFFED = a; K_THRU = t; }
+      }
+      if (staffMatch < 0.8) { K_STAFFED = null; K_THRU = null; }
+    }
+
+    // 5c') Umsatz je Gebaeude: Festkommafeld, das geteilt durch die Ausstossmenge (Gebaeude mit einer Ware) je Land
+    //      einen einheitlichen Preis ergibt, der grob im Preisrahmen liegt (Median 20 % ... 180 % des Grundpreises; das Spiel erlaubt
+    //      -75 % ... +75 %, lokale Preise und Rundung brauchen etwas Spielraum).
+    let K_REV = null, revScore = Infinity;
+    if (known.goodsCost && K_OUT !== null) {
+      const groups = new Map(); // token -> Map(country|good -> [preise])
+      for (const e of sampleOf(bdb, 3000)) {
+        const fields = fieldsOf(e.v);
+        const outF = fields.find(f => B.U(f.k) === K_OUT);
+        const stF = fields.find(f => B.U(f.k) === K_STATE);
+        const out = outF ? flowOf(outF.v) : null;
+        if (!out || !stF) continue;
+        const goods = Object.entries(out).filter(([, v]) => v > 1);
+        if (goods.length !== 1) continue;
+        const [gi, amount] = goods[0];
+        const good = known.goodsOrder[gi];
+        const owner = states[B.num(stF.v)];
+        if (!known.goodsCost[good] || owner === undefined) continue;
+        for (const f of fields) {
+          if (B.U(f.v) !== BT.FIX) continue;
+          const val = B.fix(f.v);
+          if (!(val > 0)) continue;
+          const m = groups.get(B.U(f.k)) || new Map();
+          const key = owner + "|" + good;
+          (m.get(key) || m.set(key, []).get(key)).push(val / amount);
+          groups.set(B.U(f.k), m);
+        }
+      }
+      for (const [tok, m] of groups) {
+        let n = 0, disp = 0, inRange = 0;
+        for (const [key, prices] of m) {
+          if (prices.length < 3) continue;
+          const sorted = prices.slice().sort((a, b) => a - b), med = sorted[sorted.length >> 1];
+          const base = known.goodsCost[key.split("|")[1]];
+          n++; disp += (sorted[sorted.length - 1] - sorted[0]) / med;
+          if (med >= base * 0.2 && med <= base * 1.8) inRange++;
+        }
+        if (n >= 3 && inRange / n >= 0.9 && disp / n < revScore) { revScore = disp / n; K_REV = tok; }
+      }
+    }
+
+    const buildings = [];
+    for (const e of bdb.entries) {
+      let type = null, state = null, levels = 0, pms = [], input = null, output = null, staffed = null, thru = null, revenue = null;
+      for (const f of fieldsOf(e.v)) {
+        const k = B.U(f.k);
+        if (k === K_TYPE && B.isStr(f.v)) type = B.str(f.v);
+        else if (k === K_STATE && B.isNum(f.v)) state = B.num(f.v);
+        else if (k === K_LEVELS && B.isNum(f.v)) levels = B.num(f.v);
+        else if (k === K_PMS) pms = B.strList(f.v) || [];
+        else if (k === K_IN) input = flowOf(f.v);
+        else if (k === K_OUT) output = flowOf(f.v);
+        else if (k === K_STAFFED) staffed = B.fix(f.v);
+        else if (k === K_THRU) thru = B.fix(f.v);
+        else if (k === K_REV) revenue = B.fix(f.v);
+      }
+      const named = map => (map ? Object.fromEntries(Object.entries(map).map(([i, v]) => [known.goodsOrder[i] || "good_" + i, v])) : {});
+      if (type && state !== null && levels > 0) buildings.push({ type, state, levels, pms, input: named(input), output: named(output),
+        staffed: K_STAFFED !== null ? (staffed ?? 0) : null, throughput: K_THRU !== null ? (thru ?? 1) : null, revenue });
+    }
+
+    // 5d) Maerkte: Laender-Feld, das auf eine Markt-Datenbank zeigt, deren Eintraege ihrerseits auf ein Land
+    //     ("Fuehrungsland") zeigen, das selbst in genau diesem Markt ist.
+    const marketOf = {};
+    {
+      const cFields = {};
+      for (const e of cdb.entries) for (const f of fieldsOf(e.v)) if (B.isNum(f.v)) (cFields[B.U(f.k)] = cFields[B.U(f.k)] || {})[e.id] = B.num(f.v);
+      let bestRate = 0, best = null;
+      for (const [tok, vals] of Object.entries(cFields)) {
+        const valSet = new Set(Object.values(vals));
+        if (Object.keys(vals).length < cdb.entries.length * 0.9) continue;
+        for (const db of dbs) {
+          if (db === cdb || db.entries.length < 2 || db.entries.length > cdb.entries.length) continue;
+          const ids = new Set(db.entries.map(e => e.id));
+          if (![...valSet].every(v => ids.has(v))) continue;
+          let hits = 0;
+          for (const e of db.entries) {
+            const owner = fieldsOf(e.v).find(f => B.isNum(f.v) && isCountry(B.num(f.v)));
+            if (owner && vals[B.num(owner.v)] === e.id) hits++;
+          }
+          const rate = hits / db.entries.length;
+          if (rate > bestRate) { bestRate = rate; best = vals; }
+        }
+      }
+      if (best && bestRate >= 0.8) Object.assign(marketOf, best);
+      diag.found.marketCheck = Math.round(bestRate * 1000) / 1000;
+    }
+
+    // 5e) Gesetze: Datenbank mit "law_…"-Namen und Land; aktive Gesetze tragen einen Wahrheitswert (= aktiv).
+    const laws = {};
+    for (const db of dbs) {
+      const sample = sampleOf(db, 200);
+      const lawTok = tally();
+      for (const e of sample) for (const f of fieldsOf(e.v)) if (B.isStr(f.v) && /^law_/.test(B.str(f.v))) bump(lawTok, B.U(f.k));
+      const K_LAW = best(lawTok);
+      if (K_LAW === undefined || lawTok.get(K_LAW) < sample.length * 0.8) continue;
+      const boolTok = tally();
+      for (const e of sample) for (const f of fieldsOf(e.v)) if (B.U(f.v) === BT.BOOL && B.bool(f.v)) bump(boolTok, B.U(f.k));
+      const K_ACTIVE = best(boolTok);
+      for (const e of db.entries) {
+        let law = null, c = null, active = false;
+        for (const f of fieldsOf(e.v)) {
+          const k = B.U(f.k);
+          if (k === K_LAW && B.isStr(f.v)) law = B.str(f.v);
+          else if (k === K_OWNER && B.isNum(f.v)) c = B.num(f.v);
+          else if (k === K_ACTIVE && B.bool(f.v)) active = true;
+        }
+        if (law && c !== null && active) (laws[c] = laws[c] || []).push(law);
+      }
+      diag.found.laws = db.path;
+      break;
+    }
+
+    // 5f) Bevoelkerung je Staat: Pops mit Beruf (Zeichenkette), Ort (Staat), Arbeitskraeften und Beschaeftigung je Gebaeude.
+    //     Arbeitskraefte/Beschaeftigte stehen im Festkomma-Container UNskaliert (Wert x 100000 = Personen).
+    const POP_TYPES = new Set(["peasants", "laborers", "farmers", "machinists", "engineers", "shopkeepers", "clerks", "bureaucrats",
+      "clergymen", "officers", "soldiers", "academics", "aristocrats", "capitalists", "slaves"]);
+    const statePop = {};
+    {
+      let pdb = null, best0 = 0;
+      for (const db of dbs) {
+        if (db.entries.length < 100) continue;
+        const sample = sampleOf(db, 150);
+        const hits = sample.filter(e => fieldsOf(e.v).some(f => B.isStr(f.v) && POP_TYPES.has(B.str(f.v)))).length;
+        if (hits / sample.length > best0 && hits / sample.length >= 0.8) { best0 = hits / sample.length; pdb = db; }
+      }
+      if (pdb) {
+        const stateIds = new Set(Object.keys(states).map(Number));
+        const typeTok = tally(), locTok = tally(), locStates = new Map();
+        const samples = sampleOf(pdb, 1500).map(e => fieldsOf(e.v));
+        for (const fields of samples) for (const f of fields) {
+          if (B.isStr(f.v) && POP_TYPES.has(B.str(f.v))) bump(typeTok, B.U(f.k));
+          else if (B.isNum(f.v) && stateIds.has(B.num(f.v))) {
+            const k = B.U(f.k);
+            bump(locTok, k);
+            if (!locStates.has(k)) locStates.set(k, new Set());
+            locStates.get(k).add(B.num(f.v));
+          }
+        }
+        // Ort: das Feld, das die meisten verschiedenen Staaten abdeckt (nicht nur zufaellig gleiche Zahlen wie Kultur-IDs)
+        const K_PT = best(typeTok);
+        const K_LOC = [...locTok.keys()].sort((a, b) => (locStates.get(b).size - locStates.get(a).size) || (locTok.get(b) - locTok.get(a)))[0];
+        // Beschaeftigung: Block mit Zahlen-Schluesseln und Festkomma-Werten; Arbeitskraefte: Festkommafeld >= Summe davon
+        const empOf = v => {
+          if (!B.isOpen(v)) return null;
+          const items = B.inner(v);
+          if (!items.length || !items.every(i => i.k !== null && B.isNum(i.k) && B.U(i.v) === BT.FIX)) return null;
+          return items.reduce((s, i) => s + B.fix(i.v), 0);
+        };
+        const empTok = tally(), wfScore = new Map();
+        for (const fields of samples) {
+          let emp = null, empK = null;
+          for (const f of fields) { const s = empOf(f.v); if (s !== null) { emp = s; empK = B.U(f.k); break; } }
+          if (empK !== null) bump(empTok, empK);
+          if (emp === null) continue;
+          for (const f of fields) if (B.U(f.v) === BT.FIX) {
+            const w = B.fix(f.v);
+            const ok = w > 0 && emp <= w * 1.02 && emp >= w * 0.5;
+            if (ok) bump(wfScore, B.U(f.k));
+          }
+        }
+        const K_EMP = best(empTok), K_WF = best(wfScore);
+        if (K_PT !== undefined && K_LOC !== undefined && K_WF !== undefined) {
+          for (const e of pdb.entries) {
+            let type = null, loc = null, wf = 0, emp = 0;
+            for (const f of fieldsOf(e.v)) {
+              const k = B.U(f.k);
+              if (k === K_PT && B.isStr(f.v)) type = B.str(f.v);
+              else if (k === K_LOC && B.isNum(f.v)) loc = B.num(f.v);
+              else if (k === K_WF && B.U(f.v) === BT.FIX) wf = B.fix(f.v) * 100000;
+              else if (k === K_EMP) emp = (empOf(f.v) || 0) * 100000;
+            }
+            if (loc === null || !type || type === "slaves") continue;
+            const s = (statePop[loc] = statePop[loc] || { workforce: 0, unemployed: 0, peasants: 0 });
+            s.workforce += wf;
+            if (type === "peasants") s.peasants += wf;
+            else s.unemployed += Math.max(0, wf - emp);
+          }
+          diag.found.pops = { db: pdb.path, type: "0x" + K_PT.toString(16), location: "0x" + K_LOC.toString(16),
+            workforce: "0x" + K_WF.toString(16), employment: K_EMP !== undefined ? "0x" + K_EMP.toString(16) : null };
+        }
+      }
+    }
+
+    // 5c) Landesfarben, soweit im Save (dynamisch entstandene Laender): Bloecke "TAG"={ <Farbe>=rgb { r g b } ... }
+    const colors = {};
+    const rgbOf = v => {
+      const kids = B.inner(v);
+      for (let i = 0; i < kids.length - 1; i++) {
+        if (kids[i].k !== null && !B.isOpen(kids[i].v) && B.U(kids[i].v) === 0x0243 && kids[i + 1].k === null && B.isOpen(kids[i + 1].v)) {
+          const nums = B.inner(kids[i + 1].v).filter(x => B.isNum(x.v)).map(x => B.num(x.v));
+          if (nums.length >= 3) return nums.slice(0, 3);
+        }
+      }
+      return null;
+    };
+    for (const sec of top.list) {
+      if (sec.k === null || !B.isOpen(sec.v) || sec.e - sec.v > 64 * 1024 * 1024) continue;
+      for (const c of B.inner(sec.v)) {
+        if (c.k === null || !B.isOpen(c.v) || c.e - c.v > 2 * 1024 * 1024) continue;
+        const items = B.inner(c.v);
+        const tagged = items.filter(x => x.k !== null && B.isStr(x.k) && TAG.test(B.str(x.k)) && B.isOpen(x.v));
+        if (tagged.length < 1 || tagged.length < items.length / 2) continue;
+        for (const x of tagged) { const rgb = rgbOf(x.v); if (rgb) colors[B.str(x.k)] = rgb; }
+      }
+    }
+
+    // 6) Metadaten und Spieler.
+    const meta = top.list[0] && B.isOpen(top.list[0].v) ? B.inner(top.list[0].v) : [];
+    let version = null, date = null, playerTag = null, playthrough = null;
+    const metaScan = list => {
+      for (const f of list) {
+        if (B.isStr(f.v)) {
+          const s = B.str(f.v);
+          if (!version && /^\d+\.\d+(\.\d+)*$/.test(s)) version = s;
+          else if (!playthrough && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) playthrough = s;
+          else if (!playerTag && TAG.test(s) && Object.values(countries).includes(s)) playerTag = s;
+        } else if (!date && B.isNum(f.v)) {
+          const h = B.num(f.v);
+          if (h >= 59883360 && h <= 59883360 + 8760 * 160) date = decodeDate(h);
+        }
+      }
+    };
+    metaScan(meta);
+    metaScan(top.list.filter(f => f.k !== null && !B.isOpen(f.v)));
+    // Spieler: zuerst Landesname (z. B. "Vereinigte Staaten von Amerika") oder Kuerzel aus den Metadaten,
+    // sonst ein kleiner Abschnitt, dessen anonyme Bloecke ALLE die Form { <Land-ID> "<Spielername>" } haben (Spielerliste).
+    let player = null;
+    if (known.names) {
+      for (const f of meta) {
+        if (!B.isStr(f.v)) continue;
+        const tag = known.names.get(B.str(f.v).toLowerCase());
+        const id = tag && idOfTag(countries, states, tag);
+        if (id !== undefined && id !== null && tag) { player = id; diag.found.player = "metaName"; break; }
+      }
+    }
+    if (player === null && playerTag) {
+      player = idOfTag(countries, states, playerTag) ?? null;
+      if (player !== null) diag.found.player = "metaTag";
+    }
+    for (const sec of top.list) {
+      if (player !== null) break;
+      if (sec.k === null || !B.isOpen(sec.v) || sec.e - sec.v > 4096) continue;
+      const blocks = B.inner(sec.v).filter(item => item.k === null && B.isOpen(item.v));
+      if (!blocks.length) continue;
+      const ids = blocks.map(item => {
+        const f = B.inner(item.v).filter(c => c.k !== null);
+        const id = f.find(c => B.isNum(c.v) && isCountry(B.num(c.v)));
+        return id && f.some(c => B.isStr(c.v)) ? B.num(id.v) : null;
+      });
+      if (ids.every(x => x !== null)) { player = ids[0]; diag.found.player = "players"; }
+    }
+
+    const hex = k => (k === null || k === undefined ? null : "0x" + Number(k).toString(16).padStart(4, "0"));
+    diag.found = { ...diag.found, buildings: bdb.path, countries: cdb.path, technology: tdb?.path || null, states: sdb.path,
+      tokens: { building: hex(K_TYPE), production_methods: hex(K_PMS), state: hex(K_STATE), levels: hex(K_LEVELS),
+        country: hex(K_OWNER), definition: hex(K_DEF), acquired_technologies: hex(K_ACQ),
+        input_goods: hex(K_IN), output_goods: hex(K_OUT), staffed_levels: hex(K_STAFFED), throughput: hex(K_THRU), revenue: hex(K_REV) },
+      revenueDispersion: K_REV === null ? null : Math.round(revScore * 1000) / 1000,
+      staffingCheck: Math.round(staffMatch * 1000) / 1000,
+      stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
+    return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
+      countries, techs, states, stateNames, buildings, colors, marketOf, laws, statePop, diag };
+  }
+
+  // ---------- Klartext -> gemeinsames Format ----------
+  function entriesOf(section) {
+    if (!section) return [];
+    const db = section.database && typeof section.database === "object" ? section.database : section;
+    return Object.entries(db).filter(([k, v]) => /^\d+$/.test(k) && v && typeof v === "object");
+  }
+  function first(v) { return Array.isArray(v) ? v[0] : v; }
+  function asList(v) {
+    if (!v) return [];
+    if (typeof v === "string") return [v];
+    if (Array.isArray(v)) return v.flatMap(asList);
+    return v._ || [];
+  }
+
+  /** Klartext-Warenfluss: verschachtelter Block mit Warennummern als Schluessel und value=Menge. */
+  function textFlow(obj, goodsOrder) {
+    const out = {};
+    if (!obj || typeof obj !== "object" || !goodsOrder) return out;
+    const stack = [first(obj)];
+    while (stack.length) {
+      const o = stack.pop();
+      if (!o || typeof o !== "object") continue;
+      for (const [k, v] of Object.entries(o)) {
+        if (/^\d+$/.test(k) && v && typeof v === "object" && first(v).value !== undefined) {
+          out[goodsOrder[k] || "good_" + k] = Number(first(first(v).value)) || 0;
+        } else if (v && typeof v === "object" && k !== "_") stack.push(first(v));
+      }
+    }
+    return out;
+  }
+
+  function analyzeText(tree, goodsOrder) {
+    const diag = { kind: "text", topKeys: tree.__topKeys.slice(0, 80), sections: {} };
+    for (const key of Object.keys(SECTIONS)) {
+      const entries = entriesOf(tree[key]);
+      diag.sections[key] = { present: key in tree, entries: entries.length,
+        sampleKeys: entries.length ? Object.keys(entries[0][1]).slice(0, 20) : Object.keys(tree[key] || {}).slice(0, 20) };
+    }
+    const meta = tree.meta_data || {};
+    const countries = Object.fromEntries(entriesOf(tree.country_manager).map(([id, e]) => [id, first(e.definition)]).filter(([, t]) => t));
+    const techs = {};
+    for (const [, e] of entriesOf(tree.technology)) {
+      const c = first(e.country);
+      if (c !== undefined) techs[c] = asList(e.acquired_technologies || e.researched_technologies);
+    }
+    const states = {};
+    for (const [id, e] of entriesOf(tree.states)) {
+      const c = first(e.country) ?? first(e.owner);
+      if (c !== undefined) states[id] = c;
+    }
+    const buildings = [];
+    for (const [, b] of entriesOf(tree.building_manager)) {
+      const type = first(b.building);
+      const levels = Number(first(b.levels) ?? first(b.level)) || 0;
+      if (type && levels > 0) buildings.push({ type, state: first(b.state), levels, pms: asList(b.production_methods),
+        input: textFlow(b.input_goods, goodsOrder), output: textFlow(b.output_goods, goodsOrder) });
+    }
+    const player = entriesOf(tree.player_manager).map(([, e]) => first(e.country)).filter(Boolean)[0] ?? null;
+    if (!Object.keys(countries).length || !buildings.length) return { ok: false, error: "noPlayer", diag };
+    return { ok: true, kind: "text", version: first(meta.version) || null, date: first(meta.game_date) || null,
+      playthrough: first(tree.playthrough_id) || first(meta.playthrough_id) || null,
+      player, countries, techs, states, buildings, diag };
+  }
+
+  // ---------- Auswertung fuer ein Land ----------
+  /** Laendernummer zu einem Kuerzel; gibt es das Kuerzel mehrfach (z. B. aufgeloeste Laender), die mit den meisten Staaten. */
+  function idOfTag(countries, states, tag) {
+    const ids = Object.keys(countries).filter(k => countries[k] === tag);
+    if (ids.length < 2) return ids[0];
+    const owned = id => Object.values(states || {}).filter(o => String(o) === String(id)).length;
+    return ids.sort((a, b) => owned(b) - owned(a))[0];
+  }
+
+  function forCountry(norm, tag) {
+    const id = idOfTag(norm.countries, norm.states, tag);
+    if (id === undefined) return null;
+    const owned = new Set(Object.keys(norm.states).filter(s => String(norm.states[s]) === String(id)));
+    const existing = {}, pmVotes = {}, produced = {}, consumed = {};
+    const list = [];
+    for (const b of norm.buildings) {
+      if (!owned.has(String(b.state))) continue;
+      list.push({ type: b.type, state: b.state, stateName: norm.stateNames?.[b.state] || null, levels: b.levels,
+        staffed: b.staffed ?? null, throughput: b.throughput ?? null, pms: b.pms, input: b.input || {}, output: b.output || {} });
+      existing[b.type] = (existing[b.type] || 0) + b.levels;
+      for (const [g, v] of Object.entries(b.output || {})) produced[g] = (produced[g] || 0) + v;
+      for (const [g, v] of Object.entries(b.input || {})) consumed[g] = (consumed[g] || 0) + v;
+      const key = b.pms.slice().sort().join("|");
+      if (key) { const v = (pmVotes[b.type] = pmVotes[b.type] || {}); v[key] = (v[key] || 0) + b.levels; }
+    }
+    const pms = {};
+    for (const [type, votes] of Object.entries(pmVotes)) pms[type] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0][0].split("|");
+    const hasFlows = Object.keys(produced).length + Object.keys(consumed).length > 0;
+    // Freie Arbeitskraefte je eigenem Staat: Arbeitslose + Bauern (Subsistenz, von Fabriken anwerbbar); ohne Sklaven
+    const population = {};
+    for (const st of owned) {
+      const p = norm.statePop?.[st];
+      if (!p) continue;
+      population[st] = { stateName: norm.stateNames?.[st] || null, workforce: Math.round(p.workforce),
+        unemployed: Math.round(p.unemployed), peasants: Math.round(p.peasants), available: Math.round(p.unemployed + p.peasants) };
+    }
+    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list,
+      population: Object.keys(population).length ? population : null,
+      laws: norm.laws?.[id] || null, world: worldFor(norm, id) };
+  }
+
+  /**
+   * Weltmarkt aus den Gebaeuden ALLER Laender: Herstellung und Gebaeudeverbrauch je Ware weltweit und im Markt des Landes,
+   * dazu je Ware die Laender mit dem groessten Ueberschuss bzw. Engpass (laut Gebaeudebilanz).
+   */
+  function worldFor(norm, playerId) {
+    if (!norm.buildings.some(b => b.output && Object.keys(b.output).length)) return null;
+    const per = {}; // Land -> {p:{}, c:{}}
+    const priceSamples = {}; // Ware -> {m: [], w: []}
+    const market = norm.marketOf && norm.marketOf[playerId] !== undefined ? norm.marketOf[playerId] : null;
+    for (const b of norm.buildings) {
+      const c = norm.states[b.state];
+      if (c === undefined) continue;
+      const e = (per[c] = per[c] || { p: {}, c: {} });
+      for (const [g, v] of Object.entries(b.output || {})) e.p[g] = (e.p[g] || 0) + v;
+      for (const [g, v] of Object.entries(b.input || {})) e.c[g] = (e.c[g] || 0) + v;
+      const outs = Object.entries(b.output || {}).filter(([, v]) => v > 1);
+      if (b.revenue > 0 && outs.length === 1) {
+        const [g, v] = outs[0];
+        const s = (priceSamples[g] = priceSamples[g] || { m: [], w: [] });
+        s.w.push(b.revenue / v);
+        if (market !== null && norm.marketOf[c] === market) s.m.push(b.revenue / v);
+      }
+    }
+    const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return Math.round(s[s.length >> 1] * 100) / 100; };
+    const members = market === null ? [] : Object.keys(norm.marketOf).filter(c => norm.marketOf[c] === market);
+    const goods = {};
+    const r1 = x => Math.round(x * 10) / 10;
+    for (const [c, e] of Object.entries(per)) {
+      const inMarket = members.includes(String(c));
+      for (const g of new Set([...Object.keys(e.p), ...Object.keys(e.c)])) {
+        const s = (goods[g] = goods[g] || { wp: 0, wc: 0, mp: 0, mc: 0, net: [] });
+        const p = e.p[g] || 0, q = e.c[g] || 0;
+        s.wp += p; s.wc += q;
+        if (inMarket) { s.mp += p; s.mc += q; }
+        if (norm.countries[c] && Math.abs(p - q) >= 1) s.net.push([norm.countries[c], p - q, p]);
+      }
+    }
+    const out = {};
+    for (const [g, s] of Object.entries(goods)) {
+      const byNet = s.net.slice().sort((a, b) => b[1] - a[1]);
+      out[g] = { wp: r1(s.wp), wc: r1(s.wc), mp: r1(s.mp), mc: r1(s.mc),
+        price: median(priceSamples[g]?.m || []), worldPrice: median(priceSamples[g]?.w || []),
+        surplus: byNet.filter(x => x[1] > 0).slice(0, 5).map(([tag, n]) => [tag, r1(n)]),
+        shortage: byNet.filter(x => x[1] < 0).slice(-5).reverse().map(([tag, n]) => [tag, r1(n)]),
+        producers: s.net.slice().sort((a, b) => b[2] - a[2]).slice(0, 5).map(([tag, , p]) => [tag, r1(p)]) };
+    }
+    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length };
+  }
+
+  /** Laender mit eigenen Gebaeuden, nach Gesamtstufen sortiert (fuer die Auswahl "Welches Land spielst du?"). */
+  function countryList(norm) {
+    const levels = {};
+    for (const b of norm.buildings) {
+      const c = norm.states[b.state];
+      if (c === undefined) continue;
+      const tag = norm.countries[c];
+      if (tag) levels[tag] = (levels[tag] || 0) + b.levels;
+    }
+    return Object.entries(levels).sort((a, b) => b[1] - a[1]).map(([tag, lv]) => ({ tag, levels: lv }));
+  }
+
+  const ANY = () => true;
+  function knownSets(known) {
+    const wrap = (set, re) => (set ? (s => set.has(s)) : (s => re.test(s)));
+    return {
+      buildings: wrap(known?.buildings, /^building_/),
+      methods: wrap(known?.methods, /^(pm_|default_)/),
+      techs: known?.techs ? (s => known.techs.has(s)) : ANY,
+      names: known?.names || null, // Map: Landesname (klein) -> Kuerzel
+      goodsOrder: known?.goodsOrder || null, // Warennummer -> Warencode
+      goodsCost: known?.goodsCost || null, // Warencode -> Grundpreis
+      outputsOf: known?.outputsOf || null, // PM-Liste -> Set der Erzeugnisse
+      baseOutput: known?.baseOutput || null, // PM-Liste -> {Ware: Grundausstoss je Stufe}
+    };
+  }
+
+  /**
+   * Liest einen Spielstand. opts: {inflate, known: {buildings, methods, techs: Set}, preferTag}
+   * Ergebnis: {ok, kind, version, date, playthrough, country, research, existing, pms, countries: [{tag, levels}],
+   *            forCountry(tag), diag}
+   */
+  /** Wie readUnchecked, wirft aber nie: kaputte oder halb geschriebene Dateien ergeben {ok: false, error}. */
+  async function read(bytes, opts = {}) {
+    try {
+      return await readUnchecked(bytes, opts);
+    } catch (err) {
+      // Mit Paradox-Kopfzeile, aber kaputter ZIP/Deflate-Daten: meist wird die Datei gerade noch geschrieben
+      const error = err instanceof RangeError || readHeader(bytes) ? "truncated" : "zip";
+      return { ok: false, error, diag: { exception: String(err?.message || err).slice(0, 200) } };
+    }
+  }
+
+  async function readUnchecked(bytes, opts = {}) {
+    const { kind, body, header } = await extractBody(bytes, opts.inflate);
+    const norm = kind === "binary" ? analyzeBinary(body, knownSets(opts.known))
+      : analyzeText(parse(new TextDecoder("utf-8").decode(body)), opts.known?.goodsOrder);
+    norm.diag.header = header ? { flags: header.flags.toString(16).padStart(4, "0"), metaSize: header.metaSize } : null;
+    if (!norm.ok) return norm;
+    const list = countryList(norm);
+    const detected = norm.player !== null && norm.player !== undefined ? norm.countries[norm.player] : null;
+    const tag = (opts.preferTag && list.some(c => c.tag === opts.preferTag) ? opts.preferTag : null) || detected || list[0]?.tag || null;
+    const summary = tag ? forCountry(norm, tag) : null;
+    return {
+      ok: true, kind: norm.kind, version: norm.version, date: norm.date, playthrough: norm.playthrough,
+      detected, countries: list, ...summary, forCountry: t => forCountry(norm, t), diag: norm.diag, colors: norm.colors || {},
+    };
+  }
+
+  const api = { read, extractBody, parse, analyzeText, analyzeBinary, createBinaryReader, decodeDate, looksBinary, zipEntries, findZipStart, readHeader };
+  root.V3 = root.V3 || {};
+  root.V3.savegame = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);

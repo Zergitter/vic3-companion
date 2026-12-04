@@ -1,0 +1,171 @@
+// Erzeugt einen synthetischen BINAEREN Victoria-3-Spielstand nach der dokumentierten Kodierung
+// (Victoria3-Tools, token-editing.md / save-file-format.md). Die Token-Nummern der Feldnamen werden
+// ZUFAELLIG vergeben, damit der Test beweist, dass der Leser keine Token-Tabelle braucht.
+// Kein echter Spielstand – nur Aufbau und Kodierung sind nachgebildet.
+const zlib = require("node:zlib");
+
+const T = { EQ: 0x0001, OPEN: 0x0003, CLOSE: 0x0004, I32: 0x000c, U32: 0x0014, F32: 0x000d, BOOL: 0x000e,
+  STR: 0x000f, USTR: 0x0017, FIX: 0x0167, U64: 0x029c, I64: 0x0317 };
+
+// Werte-Konstruktoren
+const i32 = v => ({ t: "i32", v }), u32 = v => ({ t: "u32", v }), str = v => ({ t: "str", v }), ustr = v => ({ t: "ustr", v });
+const fix = v => ({ t: "fix", v }), bool = v => ({ t: "bool", v }), u64 = v => ({ t: "u64", v }), i64 = v => ({ t: "i64", v });
+const f32 = v => ({ t: "f32", v }), tok = name => ({ t: "tok", name });
+const list = (...items) => ({ t: "list", items });      // { a b c }
+const obj = (...pairs) => ({ t: "obj", pairs });         // { key=value ... } (key: string -> Token, number -> u32)
+
+function encoder(seed) {
+  let s = seed;
+  const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648);
+  const tokens = new Map();
+  const reserved = new Set(Object.values(T));
+  function token(name) {
+    if (!tokens.has(name)) {
+      let id;
+      do { id = 0x0100 + (rnd() % 0x6000); } while (reserved.has(id) || [...tokens.values()].includes(id));
+      tokens.set(name, id);
+    }
+    return tokens.get(name);
+  }
+  const out = [];
+  const u16 = v => { const b = Buffer.alloc(2); b.writeUInt16LE(v); out.push(b); };
+  function value(v) {
+    switch (v.t) {
+      case "i32": { u16(T.I32); const b = Buffer.alloc(4); b.writeInt32LE(v.v); out.push(b); break; }
+      case "u32": { u16(T.U32); const b = Buffer.alloc(4); b.writeUInt32LE(v.v); out.push(b); break; }
+      case "f32": { u16(T.F32); const b = Buffer.alloc(4); b.writeInt32LE(Math.round(v.v * 1000)); out.push(b); break; }
+      case "str": case "ustr": { const b = Buffer.from(v.v, "utf8"); u16(v.t === "str" ? T.STR : T.USTR); u16(b.length); out.push(b); break; }
+      case "fix": { u16(T.FIX); const b = Buffer.alloc(8); b.writeBigInt64LE(BigInt(Math.round(v.v * 100000))); out.push(b); break; }
+      case "u64": { u16(T.U64); const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(v.v)); out.push(b); break; }
+      case "i64": { u16(T.I64); const b = Buffer.alloc(8); b.writeBigInt64LE(BigInt(v.v)); out.push(b); break; }
+      case "bool": { u16(T.BOOL); out.push(Buffer.from([v.v ? 1 : 0])); break; }
+      case "tok": u16(token(v.name)); break;
+      case "list": u16(T.OPEN); v.items.forEach(value); u16(T.CLOSE); break;
+      case "obj": u16(T.OPEN); pairs(v.pairs); u16(T.CLOSE); break;
+      default: throw new Error("type " + v.t);
+    }
+  }
+  function pairs(ps) {
+    for (const [k, v] of ps) {
+      if (typeof k === "number") value(u32(k)); else u16(token(k));
+      u16(T.EQ);
+      value(v);
+    }
+  }
+  return { encode(top) { out.length = 0; pairs(top); return Buffer.concat(out); }, tokens };
+}
+
+const ORDER = require("../data/gamedata.json").goodsOrder;
+/** Warenfluss-Block wie im Spielstand: { type=<tok> goods={ <nr>={ value=<fix> shares={ 0 0 0 } } } } */
+const flow = map => obj(["type", tok("flow_type")], ["goods", { t: "obj", pairs: Object.entries(map).map(([g, v]) => [ORDER.indexOf(g), obj(["value", fix(v)], ["shares", list(fix(0), fix(0), fix(0))])]) }]);
+const FLOWS = {
+  building_steel_mill: lv => [{ iron: 40 * lv, coal: 30 * lv }, { steel: 65 * lv }],
+  building_iron_mine: lv => [{ tools: 5 * lv }, { iron: 20 * lv }],
+  building_logging_camp: lv => [{}, { wood: 30 * lv }],
+};
+
+const hours = (y, m, d) => {
+  const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let doy = d - 1; for (let i = 0; i < m - 1; i++) doy += MONTHS[i];
+  return (y + 5000) * 8760 + doy * 24;
+};
+
+/** Baut den gamestate. Prussia (id 7) spielt; Staaten 0..199, Gebaeude verteilt auf 150 Staaten. */
+function gamestate(scale = 1) {
+  const STATES = 200;
+  const owner = id => (id % 3 === 0 ? 8 : 7); // jeder dritte Staat gehoert Oesterreich
+  const states = [];
+  for (let i = 0; i < STATES; i++) states.push([i, obj(["region", str("STATE_" + i)], ["country", u32(owner(i))], ["infrastructure", fix(12.5)], ["provinces", list(i32(i * 3), i32(i * 3 + 1))])]);
+  const buildings = [];
+  let id = 1000;
+  const types = [["building_steel_mill", ["pm_blister_steel_process", "pm_automation_disabled"]],
+    ["building_iron_mine", ["pm_picks_and_shovels_building_iron_mine", "pm_no_explosives", "pm_no_steam_automation", "pm_road_carts"]],
+    ["building_logging_camp", ["pm_simple_forestry", "pm_no_hardwood", "pm_no_equipment", "pm_road_carts"]]];
+  for (let rep = 0; rep < scale; rep++) for (let s = 0; s < 150; s++) {
+    const [type, pms] = types[s % 3];
+    const pairs = [["building", str(type)], ["state", u32(s)], ["levels", i32(1 + (s % 7))],
+      ["workforce", fix(4999.5)], ["employed_levels", fix(1 + (s % 7))], ["cash_reserves", fix(1200)], ["built_date", i32(hours(1830 + (s % 5), 1, 1))],
+      ["production_methods", list(...pms.map(str))], ["status", tok("producing")]];
+    const [fin, fout] = FLOWS[type](1 + (s % 7));
+    if (Object.keys(fin).length) pairs.push(["input_goods", flow(fin)]);
+    pairs.push(["output_goods", flow(fout)]);
+    const PRICE = { steel: 70, iron: 30, wood: 18 }; // je Markt gleicher Preis, leicht lokal gestreut
+    const [og, ov] = Object.entries(fout)[0];
+    pairs.push(["revenue", fix(ov * PRICE[og] * (1 + (s % 3) * 0.01))], ["expenses", fix(ov * 7 + s)]);
+    if (s % 4 === 0) pairs.push(["subsidized", bool(false)], ["owner_slot", i32(2)]);
+    buildings.push([id++, obj(...pairs)]);
+  }
+  // Ein Bessemer-Stahlwerk mit mehr Stufen in Staat 1 (Preussen) -> Mehrheitsverfahren muss Bessemer sein
+  buildings.push([id++, obj(["building", str("building_steel_mill")], ["state", u32(1)], ["levels", i32(40)],
+    ["production_methods", list(str("pm_bessemer_process"), str("pm_automation_disabled"))], ["employed_levels", fix(40)],
+    ["input_goods", flow({ iron: 2400, coal: 1200 })], ["output_goods", flow({ steel: 3600 })])]);
+  buildings.push([id++, tok("none")]); // geloeschter Eintrag
+  const characters = [];
+  for (let c = 0; c < 1000 * scale; c++) characters.push([c, obj(["first_name", str("Name" + c)], ["country", u32(c % 2 ? 7 : 8)], ["culture", tok("north_german")], ["birth", i32(hours(1800, 1, 1))])]);
+  const countries = [
+    [7, obj(["definition", str("PRU"), ], ["money", fix(10000.5)], ["capital", u32(1)], ["market", u32(0)], ["budget", obj(["weekly_income", list(fix(1), fix(2))])], ["color", tok("rgb")], ["color_values", obj(["r", i32(1)])])],
+    [8, obj(["definition", str("AUS")], ["money", fix(500)], ["capital", u32(0)], ["market", u32(1)])],
+    [9, obj(["definition", str("BAV")], ["capital", u32(5)], ["market", u32(0)])],
+  ];
+  return [
+    ["meta_data", obj(["save_game_version", i32(3)], ["version", str("1.15.3")], ["game_date", i32(hours(1850, 3, 1))],
+      ["name", str("Königreich Preußen")], ["flag", str("PRU")], ["rules", obj(["rule", tok("on")])])],
+    ["playthrough_id", str("1a2b3c4d-1111-2222-3333-444455556666")],
+    ["speed", i32(2)],
+    ["random_noise", obj(["big", u64(123456789012)], ["neg", i64(-5)], ["float", f32(1.25)], ["u", ustr("unquoted")],
+      ["anon", list(obj(["a", i32(1)]), obj(["b", i32(2)]))], ["enum", tok("linear")])],
+    ["player_manager", obj(["database", obj([0, obj(["user", str("Spieler")], ["country", u32(7)], ["id", i32(1)])])])],
+    ["country_manager", obj(["database", obj(...countries)])],
+    ["character_manager", obj(["database", { t: "obj", pairs: characters }])],
+    ["pops", obj(["database", ({ t: "obj", pairs: Array.from({ length: 300 * scale }, (_, p) => [p, obj(["type", tok("laborers")], ["location", u32(p % 200)],
+      ["culture", str("north_german")], ["workforce", fix(5000)], ["budget", obj(["wealth", i32(5)], ["items", list(fix(1), fix(2), fix(3))])])]) })])],
+    ["states", obj(["database", obj(...states)])],
+    ["technology", obj(["database", obj(
+      [1, obj(["country", u32(8)], ["acquired_technologies", list(str("steelworking"), str("enclosure"))])],
+      [2, obj(["country", u32(7)], ["research_technology", str("mechanical_tools")],
+        ["research_queue", list(str("mechanical_tools"))],
+        ["progressed_technologies", list(obj(["technology", str("mechanical_tools")], ["progress", fix(46.7)], ["is_researched", bool(false)]))],
+        ["acquired_technologies", list(str("shaft_mining"), str("steelworking"), str("bessemer_process"), str("enclosure"), str("manufacturies"))])],
+      [3, obj(["country", u32(9)], ["acquired_technologies", list(str("enclosure"))])],
+    )])],
+    ["building_manager", obj(["database", { t: "obj", pairs: buildings }])],
+    ["market_manager", obj(["database", obj([0, obj(["owner", u32(7)], ["prices_dirty", bool(false)])], [1, obj(["owner", u32(8)])])])],
+    ["laws", obj(["database", obj(
+      [0, obj(["law", str("law_slavery_banned")], ["country", u32(7)], ["active", bool(true)])],
+      [1, obj(["law", str("law_serfdom")], ["country", u32(7)])],
+      [2, obj(["law", str("law_free_trade")], ["country", u32(8)], ["active", bool(true)])])])],
+    ["trailing_flag", bool(true)],
+  ];
+}
+
+function zipOne(name, content) {
+  const data = zlib.deflateRawSync(content);
+  const nameBuf = Buffer.from(name);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8);
+  local.writeUInt32LE(data.length, 18); local.writeUInt32LE(content.length, 22); local.writeUInt16LE(nameBuf.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10);
+  central.writeUInt32LE(data.length, 20); central.writeUInt32LE(content.length, 24); central.writeUInt16LE(nameBuf.length, 28);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(1, 8); eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(46 + nameBuf.length, 12); eocd.writeUInt32LE(30 + nameBuf.length + data.length, 16);
+  return Buffer.concat([local, nameBuf, data, central, nameBuf, eocd]);
+}
+
+/** Autosave-Aufbau: 24-Byte-Kopf (Flags 0103) + roher Meta-Block + ZIP mit "gamestate". */
+function binaryAutosave(seed = 42, scale = 1) {
+  const enc = encoder(seed);
+  const gs = enc.encode(gamestate(scale));
+  const meta = enc.encode([gamestate()[0]]);
+  const header = Buffer.from("SAV0103" + "1234abcd" + meta.length.toString(16).padStart(8, "0") + "\n", "latin1");
+  return { file: Buffer.concat([header, meta, zipOne("gamestate", gs)]), gamestate: gs, tokens: enc.tokens };
+}
+
+module.exports = { binaryAutosave, zipOne, hours };
+
+if (require.main === module) {
+  const out = process.argv[2];
+  require("node:fs").writeFileSync(out, binaryAutosave().file);
+  console.log("geschrieben:", out);
+}
