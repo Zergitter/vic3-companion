@@ -9,8 +9,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ["i18n", "store", "colors", "model", "solver", "savegame", "ui",
-           "economy", "view_goods", "view_plan", "view_economy", "view_research", "view_games", "app"]
+SCRIPTS = ["i18n", "store", "colors", "model", "solver", "savegame", "ui", "chart",
+           "economy", "view_goods", "view_plan", "view_exchange", "view_economy", "view_research", "view_games", "app"]
 
 
 def safe(text):

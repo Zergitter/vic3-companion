@@ -208,8 +208,24 @@
         p.plan.countryBonus = Object.fromEntries(Object.entries(bonus).map(([b, v]) => [b, v.pct]));
         if (r.colors && Object.keys(r.colors).length) setTimeout(() => store.addCountryColors(r.colors), 0);
         p.laws = r.laws || null;
+        // Boerse: Kurs, Angebot und Nachfrage deines Markts je Save sammeln (gleiches Datum ersetzt, nach Datum sortiert)
+        const key = d => { const [y, m, dd] = String(d || "0.0.0").split(".").map(Number); return y * 10000 + (m || 0) * 100 + (dd || 0); };
+        // fremde Maerkte, die du dir in der Boerse ansiehst (hoechstens 5), bekommen ebenfalls einen Verlauf
+        const watch = (p.economy?.watch || []).slice(0, 5);
+        let history = (p.economy?.history || []).filter(s => s.date !== r.date);
+        if (r.world && r.date) {
+          const snap = { date: r.date, price: {}, supply: {}, demand: {} };
+          for (const [g, w] of Object.entries(r.world.goods || {})) {
+            if (Number.isFinite(w.price)) snap.price[g] = w.price;
+            snap.supply[g] = w.mp; snap.demand[g] = w.mc;
+          }
+          const others = Object.fromEntries((r.world.markets || []).filter(m => watch.includes(m.leader))
+            .map(m => [m.leader, { price: m.prices, supply: m.supply, demand: m.demand }]));
+          if (Object.keys(others).length) snap.markets = others;
+          history = [...history, snap].sort((a, b) => key(a.date) - key(b.date)).slice(-120);
+        }
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
-          population: r.population || null,
+          population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
             throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;

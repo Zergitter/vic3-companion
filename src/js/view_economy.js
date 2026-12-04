@@ -11,6 +11,7 @@
     const { model, store } = app;
 
     let tab = "overview";
+    let scope = "country"; // Engpaesse fuer dein Land oder deinen ganzen Markt
     let query = "";
     let onlyProduction = true;
     const pretty = key => String(key || "").replace(/^(STATE_|building_)/i, "").toLowerCase().split("_")
@@ -99,6 +100,80 @@
     }
 
     let worldAll = false;
+    let finSort = { key: "gdp", dir: -1 }, finQuery = "";
+    const exchange = root.V3.exchange(app);
+    /** Geldbetraege kompakt: £7,73 Mio, £54,9 Tsd (EN: £7.73 M, £54.9 k). */
+    function money(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return "–";
+      const a = Math.abs(v);
+      const [d, u] = a >= 1e9 ? [1e9, t("unitBn")] : a >= 1e6 ? [1e6, t("unitM")] : a >= 1e3 ? [1e3, t("unitK")] : [1, ""];
+      const x = a / d;
+      return (v < 0 ? "−" : "") + "£" + num(x, d > 1 ? (x < 10 ? 2 : x < 100 ? 1 : 0) : 0) + (u ? " " + u : "");
+    }
+
+    /** Staatsfinanzen: eigenes Land als Kennzahlen, darunter alle Laender (sortier- und durchsuchbar). */
+    function financeSection(data) {
+      const list = data.finance;
+      if (!list) return h("p", { class: "muted" }, data.world ? t("finReload") : t("bldReload"));
+      if (!list.length) return h("p", { class: "muted" }, t("finNoData"));
+      const own = list.find(f => f.tag === data.country);
+      const byGdp = list.slice().sort((a, b) => (b.gdp || 0) - (a.gdp || 0));
+      const members = new Set(data.world?.marketMembers || []);
+      const tile = (label, value, sub, cls) => h("div", { class: "fin-tile card" }, h("small", { class: "muted" }, label),
+        h("span", { class: "big " + (cls || "") }, value), sub ? h("small", { class: "muted" }, sub) : null);
+      let tiles = null;
+      if (own) {
+        const ofGdp = v => (own.gdp ? t("finOfGdp", { p: num(100 * v / own.gdp, 1) + " %" }) : null);
+        let outlook = null;
+        if (own.balance !== null) {
+          if (own.balance < 0 && own.reserves > 0) {
+            const weeks = Math.floor(own.reserves / -own.balance);
+            outlook = t("finLasts", { weeks: num(weeks, 0), years: num(weeks / 52, 1) });
+          } else if (own.balance < 0) outlook = t("finDebtGrows", { v: money(-own.balance) });
+          else if (own.debt > 0) outlook = t("finDebtFree", { weeks: num(Math.ceil(own.debt / Math.max(1, own.balance)), 0) });
+          else outlook = t("finSurplus");
+        }
+        tiles = h("div", { class: "fin-tiles" },
+          own.debt > 0 ? tile(t("finDebt"), money(own.debt), ofGdp(own.debt), "neg") : tile(t("finReserves"), money(own.reserves), ofGdp(own.reserves)),
+          tile(t("finGdp"), money(own.gdp), t("finRank", { rank: byGdp.indexOf(own) + 1, n: list.length })),
+          tile(t("finIncome"), money(own.income)),
+          tile(t("finExpenses"), money(own.expenses)),
+          tile(t("finBalance"), (own.balance > 0 ? "+" : "") + money(own.balance), outlook, own.balance < 0 ? "neg" : "pos"));
+      }
+      const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const q = fold(finQuery.trim());
+      const rows = list.filter(f => !q || fold(f.tag).includes(q) || fold(cName(f.tag)).includes(q))
+        .sort((a, b) => {
+          if (finSort.key === "name") return finSort.dir * cName(a.tag).localeCompare(cName(b.tag));
+          return finSort.dir * ((a[finSort.key] ?? -Infinity) - (b[finSort.key] ?? -Infinity));
+        });
+      const cols = [["name", t("finCountry")], ["gdp", t("finGdp")], ["reserves", t("finReserves")], ["debt", t("finDebt")],
+        ["income", t("finIncome")], ["expenses", t("finExpenses")], ["balance", t("finBalance")]];
+      const th = ([key, label]) => h("th", { class: (key === "name" ? "" : "num ") + "sortable", "aria-sort": finSort.key === key ? (finSort.dir < 0 ? "descending" : "ascending") : null },
+        h("button", { type: "button", class: "link", "data-key": "fin-sort-" + key,
+          onclick: () => { finSort = finSort.key === key ? { key, dir: -finSort.dir } : { key, dir: key === "name" ? 1 : -1 }; app.rerender(); } },
+          label + (finSort.key === key ? (finSort.dir < 0 ? " ▾" : " ▴") : "")));
+      const swatch = tag => { const c = model.data.countries[tag]?.color || store.state.countryColors?.[tag];
+        return h("span", { class: "swatch", style: Array.isArray(c) ? "background:rgb(" + c.join(" ") + ")" : null, "aria-hidden": "true" }); };
+      return h("div", {},
+        h("p", { class: "muted small basis" }, t("finIntro")),
+        tiles,
+        h("section", { class: "card" },
+          h("div", { class: "fin-tools" }, h("h2", {}, t("finAll", { n: list.length })),
+            h("input", { type: "search", placeholder: t("countrySearch"), value: finQuery, "data-key": "fin-search", "aria-label": t("countrySearch"),
+              oninput: e => { finQuery = e.target.value; app.rerender(); } })),
+          h("div", { class: "scroll" }, h("table", { class: "eco-table fin" },
+            h("thead", {}, h("tr", {}, cols.map(th))),
+            h("tbody", {}, rows.map(f => h("tr", { class: f.tag === data.country ? "own" : null, "data-tag": f.tag },
+              h("td", {}, h("span", { class: "c-name" }, swatch(f.tag), cName(f.tag), h("small", { class: "muted" }, " " + f.tag),
+                f.tag === data.country ? h("span", { class: "pill c-badge" }, t("finYou")) : members.has(f.tag) ? h("span", { class: "pill c-badge" }, t("finMarket")) : null)),
+              h("td", { class: "num" }, money(f.gdp)),
+              h("td", { class: "num" }, f.reserves ? money(f.reserves) : "–"),
+              h("td", { class: "num" + (f.debt ? " neg" : "") }, f.debt ? money(f.debt) : "–"),
+              h("td", { class: "num" }, money(f.income)),
+              h("td", { class: "num" }, money(f.expenses)),
+              h("td", { class: "num " + (f.balance < 0 ? "neg" : f.balance > 0 ? "pos" : "") }, (f.balance > 0 ? "+" : "") + money(f.balance)))))))));
+    }
     const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
     const sign = v => (v > 0 ? "+" : "") + num(v, 0);
 
@@ -150,11 +225,12 @@
       if (!price || !base) return h("td", { class: "num muted" }, "–");
       const d = price / base - 1;
       return h("td", { class: "num nowrap", title: t("priceTitle", { base: num(base, 0) }) + (w?.price ? "" : " · " + t("priceWorld"))
+        + (w?.price && w.priceSource === "estimate" ? " · " + t("priceEstimated") : "")
         + (w?.worldPrice ? " · " + t("priceWorldAvg", { p: num(w.worldPrice, 1) }) : "") },
         "£" + num(price, 1), " ", h("small", { class: d > 0.2 ? "neg" : d < -0.2 ? "pos" : "muted" }, pct(d)));
     }
 
-    function balanceTable(rows, kind) {
+    function balanceTable(rows, kind, flows) {
       return h("table", { class: "eco-table" },
         h("thead", {}, h("tr", {},
           h("th", {}, t("good")), h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")),
@@ -167,12 +243,12 @@
           h("td", { class: "num " + (kind === "deficit" ? "neg" : "pos") }, (r.net > 0 ? "+" : "") + num(r.net, 0)),
           h("td", {}, bar(r.coverage), " ", h("small", { class: "muted" }, r.coverage === null ? "" : num(r.coverage * 100, 0) + " %")),
           priceCell(r.good),
-          kind === "deficit" ? h("td", {}, deficitButton(r.good)) : null))));
+          kind === "deficit" ? h("td", {}, deficitButton(r.good, flows)) : null))));
     }
 
     /** Engpass als Ziel in den aktiven Plan uebernehmen (aufgerundet) und zum Planer springen. */
-    function deficitButton(good) {
-      const d = eco.deficitOf(store.profile.economy, good);
+    function deficitButton(good, flows) {
+      const d = eco.deficitOf(flows || store.profile.economy, good);
       if (!d || !(model.producers[good] || []).length) return null;
       return h("button", { type: "button", class: "ghost small", "data-key": "deficit-" + good, title: t("balanceDeficitTitle", { n: num(d, 0) }),
         onclick: () => {
@@ -237,23 +313,37 @@
         }
         const used = new Set((data.buildings || []).flatMap(b => b.pms));
         const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
-        const tabs = h("div", { class: "seg", role: "group", style: "margin-bottom:1rem" },
-          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")]].map(([id, label]) =>
+        const tabs = h("div", { class: "seg tabs", role: "group", style: "margin-bottom:1rem" },
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
             h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
               onclick: () => { tab = id; app.rerender(); } }, label)));
         if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
         if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
-        const bal = eco.balance(data, g => !!model.goods[g]);
+        if (tab === "finance") return h("div", { class: "economy-view" }, head, tabs, financeSection(data));
+        if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
+        // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)
+        const members = data.world?.marketMembers || [];
+        const marketFlows = data.world ? {
+          produced: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mp])),
+          consumed: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mc])) } : null;
+        if (scope === "market" && !(marketFlows && members.length > 1)) scope = "country";
+        const flows = scope === "market" ? marketFlows : data;
+        const scopeSwitch = marketFlows && members.length > 1 ? h("div", { class: "seg", role: "group", "aria-label": t("ecoScope") },
+          [["country", t("ecoScopeCountry")], ["market", t("ecoScopeMarket", { n: members.length })]].map(([id, label]) =>
+            h("button", { type: "button", class: scope === id ? "on" : null, "aria-pressed": String(scope === id), "data-key": "scope-" + id,
+              title: id === "market" ? members.map(cName).join(", ") : null, onclick: () => { scope = id; app.rerender(); } }, label))) : null;
+        const bal = eco.balance(flows, g => !!model.goods[g]);
         const plan = eco.balancingPlan(model, bal, profile.plan.pms);
         const res = plan.targets.length ? solve(model, plan, profile.research) : null;
         const notProducible = bal.deficits.filter(r => !(model.producers[r.good] || []).length);
 
         return h("div", { class: "economy-view" }, head, tabs,
-          h("p", { class: "muted small basis" }, t("ecoBasis")),
+          h("div", { class: "eco-scope" }, scopeSwitch,
+            h("p", { class: "muted small basis" }, scope === "market" ? t("ecoBasisMarket", { members: members.map(cName).join(", ") }) : t("ecoBasis"))),
           h("div", { class: "eco-grid" },
             h("section", { class: "card" },
               h("h2", {}, t("ecoDeficits"), " ", h("span", { class: "count" }, bal.deficits.length)),
-              bal.deficits.length ? balanceTable(bal.deficits, "deficit") : h("p", { class: "muted" }, t("ecoNoDeficits"))),
+              bal.deficits.length ? balanceTable(bal.deficits, "deficit", flows) : h("p", { class: "muted" }, t("ecoNoDeficits"))),
             h("section", { class: "card summary" },
               h("h2", {}, t("ecoBuildToBalance")),
               res && res.buildings.length ? [

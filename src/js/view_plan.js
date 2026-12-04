@@ -339,7 +339,8 @@
         const econ = store.profile.economy;
         if (saveMode() && plan.expandSites !== false && econ?.population) {
           const marketPrice = Object.fromEntries(Object.entries(econ.world?.goods || {}).map(([g, w]) => [g, w.price]));
-          const ctx = { population: econ.population, buildings: econ.buildings, research, countryBonus: eff.countryBonus, marketPrice };
+          const marketPriceEstimate = Object.fromEntries(Object.entries(econ.world?.goods || {}).map(([g, w]) => [g, w.priceEstimate ?? w.price]));
+          const ctx = { population: econ.population, buildings: econ.buildings, research, countryBonus: eff.countryBonus, marketPrice, marketPriceEstimate };
           const sites = { ...eff.sites };
           let changed = false;
           for (const b of res.buildings) {

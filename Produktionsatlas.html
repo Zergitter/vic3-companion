@@ -504,6 +504,99 @@ html[data-theme="victorian"][data-nation="on"] .plan-chip { border-color: var(--
 .deficit-tag { border-color: #7a3d36; color: #e0a49a; cursor: help; }
 button.small { min-height: 30px; padding: .2rem .6rem; font-size: .82rem; }
 
+/* Staatsfinanzen */
+.fin-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.fin-tile { display: flex; flex-direction: column; gap: .25rem; padding: .8rem 1rem; }
+.fin-tile .big.neg { color: var(--red); }
+.fin-tile .big.pos { color: var(--green, #8fbf7a); }
+.fin-tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.fin-tools h2 { margin: 0; }
+.fin-tools input[type=search] { min-width: 16rem; }
+.eco-table.fin th.sortable button { color: inherit; font: inherit; text-decoration: none; padding: 0; min-height: 0; border: none; background: none; }
+.eco-table.fin th.sortable button:hover { color: var(--gold2); }
+.eco-table.fin .c-name { display: flex; align-items: center; gap: .4rem; }
+.eco-table.fin .swatch { width: .75rem; height: .75rem; border-radius: 2px; background: var(--line); flex: none; }
+.eco-table.fin .c-badge { font-size: .7rem; padding: 0 .4rem; }
+.eco-table.fin tr.own td { background: rgba(214, 178, 94, .12); }
+html[data-theme="victorian"][data-nation="on"] .eco-table.fin tr.own td { background: color-mix(in srgb, var(--nation-main) 16%, transparent); }
+.eco-scope { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin-bottom: .6rem; }
+.eco-scope .basis { flex: 1 1 28rem; margin: 0; }
+
+/* Boerse */
+:root { --series-world: #338ced; --series-market: #e76624; --series-supply: #00a888; --series-demand: #d28e05; }
+.exchange .ex-h { margin: 0 0 .2rem; }
+.ex-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .7rem; margin: .5rem 0 1rem; }
+.ex-card { display: flex; flex-direction: column; gap: .3rem; text-align: left; position: relative; padding: .8rem .9rem; cursor: pointer; color: var(--text); }
+.ex-card.on { border-color: var(--gold); }
+.ex-card .ex-rank { position: absolute; top: .5rem; right: .7rem; color: var(--muted); font-size: .8rem; }
+.ex-card-head { display: flex; align-items: center; gap: .5rem; }
+.ex-card-val { display: flex; align-items: baseline; gap: .6rem; }
+.ex-chart-head { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.ex-chart-head h2 { margin: 0; }
+.ex-quote { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: .1rem; }
+.ex-quote .big { font-size: 2rem; }
+.ex-stats { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .7rem 0; font-variant-numeric: tabular-nums; }
+.ex-tools { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin-bottom: .4rem; }
+.ex-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--muted); font-size: .85rem; }
+.ex-legend > span, .chart-tip .tip-row, .ex-bar-label { display: inline-flex; align-items: center; gap: .35rem; }
+.key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+.key.ref { height: 0; border-top: 2px dashed var(--muted); }
+.up { color: var(--green); white-space: nowrap; }
+.down { color: var(--red); white-space: nowrap; }
+.chart-box { position: relative; }
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-svg .grid line { stroke: var(--line); stroke-width: 1; }
+.chart-svg .tick, .chart-svg .ref-label { fill: var(--muted); font: 11px var(--sans); }
+.chart-svg .ref { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1; }
+.chart-svg .cross { stroke: var(--text); stroke-opacity: .45; stroke-width: 1; }
+.chart-svg .dot { stroke: var(--card); stroke-width: 2; }
+.chart-svg .end-label { fill: #fff; font: 600 11px var(--sans); }
+.chart-tip { position: absolute; z-index: 5; min-width: 170px; background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .6rem; font-size: .85rem; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+.chart-tip .tip-row { display: flex; }
+.ex-bars { display: grid; gap: .35rem; margin: .3rem 0 .6rem; max-width: 640px; }
+.ex-bar { display: grid; grid-template-columns: 9rem 1fr 5rem; align-items: center; gap: .6rem; font-variant-numeric: tabular-nums; }
+.ex-bar b { text-align: right; }
+.ex-bar-track { height: 10px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+.ex-bar-track > span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.ex-ticker tr.on td { background: rgba(214, 178, 94, .12); }
+.ex-ticker .ex-pick { display: inline-flex; align-items: center; gap: .4rem; color: var(--text); text-decoration: none; }
+.ex-ticker .spark { display: block; }
+html[data-theme="victorian"] .chart-svg .dot { stroke: var(--card); }
+.seg.tabs { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.seg.tabs button { flex: none; white-space: nowrap; }
+.ex-scopes { margin-bottom: .6rem; }
+:root { --up: #0aac23; --down: #dc3c3d; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+html[data-theme="modern"] .up, html[data-theme="victorian"] .up { color: #3fc25a; }
+html[data-theme="modern"] .down, html[data-theme="victorian"] .down { color: #ef6a6b; }
+.chart-svg .candle.up { fill: var(--card); stroke: var(--up); stroke-width: 1.6; }
+.chart-svg .candle.down { fill: var(--down); stroke: var(--down); stroke-width: 1.6; }
+.chart-svg .candle.wick { stroke-width: 1.4; }
+.chart-svg .end.up { fill: var(--up); }
+.chart-svg .end.down { fill: var(--down); }
+.chart-svg .axis { stroke: var(--line); }
+.chart-svg .col-hover { fill: var(--text); fill-opacity: .06; }
+.key-candle { display: inline-block; width: 9px; height: 13px; border-radius: 2px; border: 1.6px solid; }
+.key-candle.up { border-color: var(--up); background: transparent; }
+.key-candle.down { border-color: var(--down); background: var(--down); }
+.chart-tip .tip-ohlc { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem .8rem; margin: .2rem 0; }
+@media (max-width: 700px) { .ex-bar { grid-template-columns: 6.5rem 1fr 4rem; } .ex-quote { margin-left: 0; align-items: flex-start; } .fin-tools input[type=search] { min-width: 0; width: 100%; } }
+/* Meistgefragte Waren: kurz aufleuchten bei neuem Kurs (gruen/rot) bzw. neu in der Liste (gelb) */
+@keyframes ex-flash-up { 0%, 35% { background: rgba(10, 172, 35, .38); border-color: var(--up); } 100% { background: var(--card); } }
+@keyframes ex-flash-down { 0%, 35% { background: rgba(220, 60, 61, .38); border-color: var(--down); } 100% { background: var(--card); } }
+@keyframes ex-flash-new { 0%, 35% { background: rgba(242, 166, 0, .42); border-color: #f2a600; } 100% { background: var(--card); } }
+.ex-card.flash-up { animation: ex-flash-up 1.8s ease-out; }
+.ex-card.flash-down { animation: ex-flash-down 1.8s ease-out; }
+.ex-card.flash-new { animation: ex-flash-new 2.2s ease-out; }
+.ex-card .ex-new { margin-right: .35rem; font-size: .7rem; padding: 0 .4rem; border-color: #f2a600; color: #f2c14e; }
+@media (prefers-reduced-motion: reduce) { .ex-card.flash-up, .ex-card.flash-down, .ex-card.flash-new { animation: none; } }
+.ex-scope-row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .6rem; }
+.ex-scope-row .ex-scopes { margin-bottom: 0; }
+.ex-foreign select { min-width: 14rem; max-width: 100%; }
+.ex-foreign.dim select { opacity: .7; }
+.ex-est { color: var(--gold2); font-weight: 500; }
+
 </style>
 </head>
 <body>
@@ -593,7 +686,12 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     bldDiff: ["abweichend", "differs"],
     bldDiffTitle: ["Andere Verfahren als bei den meisten Gebäuden dieses Typs", "Different methods than most buildings of this type"],
     ecoFromSave: ["Save vom {date}", "save of {date}"],
-    ecoBasis: ["Grundlage sind die tatsächlichen Warenflüsse aller Gebäude deines Landes laut Save (pro Woche). Nicht im Save gespeichert und daher nicht enthalten: Verbrauch der Bevölkerung, Handel und andere Länder deines Marktes.", "Based on the actual weekly goods flows of all buildings of your country in the save. Not stored in the save and therefore not included: population consumption, trade and other countries in your market."],
+    ecoBasis: ["Grundlage sind die tatsächlichen Warenflüsse aller Gebäude deines Landes laut Save (pro Woche), auch Regierung, Militär, Universitäten, Firmen und Monumente. Nicht im Save gespeichert, weil das Spiel sie beim Laden neu berechnet: Verbrauch der Bevölkerung und Handel (Importe/Exporte). Deshalb weicht das Markt-Fenster im Spiel ab, vor allem bei Waren, die auch die Bevölkerung kauft (z. B. Kohle, Holz, Stoffe), und bei Waren, die du importierst oder exportierst. Ein Autosave kann außerdem einige Wochen hinter dem Spiel liegen.",
+      "Based on the actual weekly goods flows of all buildings of your country in the save, including government, military, universities, companies and monuments. Not stored in the save because the game recalculates them on load: population consumption and trade (imports/exports). The market window in the game therefore differs, above all for goods that pops also buy (e.g. coal, wood, fabric) and for goods you import or export. An autosave may also lag some weeks behind the game."],
+    ecoBasisMarket: ["Alle Gebäude der Länder in deinem Markt ({members}), so wie das Markt-Fenster im Spiel den Markt zählt. Auch hier fehlen der Verbrauch der Bevölkerung und der Handel mit anderen Märkten.", "All buildings of the countries in your market ({members}), the way the market window in the game counts the market. Population consumption and trade with other markets are missing here too."],
+    ecoScope: ["Umfang", "Scope"],
+    ecoScopeCountry: ["Mein Land", "My country"],
+    ecoScopeMarket: ["Mein Markt ({n} Länder)", "My market ({n} countries)"],
     ecoEmpty: ["Hier erscheint die Analyse deiner Wirtschaft, sobald du unter „Spiele“ einen Save eingelesen oder den Save-Ordner live verbunden hast.", "Your economy analysis appears here once you read a save or live-connect the save folder under “Games”."],
     ecoToGames: ["Zu „Spiele“", "Go to “Games”"],
     ecoDeficits: ["Engpässe: Gebäude brauchen mehr, als du herstellst", "Shortages: buildings need more than you produce"],
@@ -644,7 +742,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     perLevel: ["pro Stufe und Woche", "per level and week"],
     basePrice: ["Grundpreis £{p}", "Base price £{p}"],
     price: ["Preis", "Price"],
-    priceTitle: ["Marktpreis laut Save (lokale Preise der Gebäude in deinem Markt, Median); Grundpreis £{base}", "Market price from save (local prices of buildings in your market, median); base price £{base}"],
+    priceTitle: ["Marktpreis deines Markts, wie ihn das Spiel im Save speichert; Grundpreis £{base}", "Market price of your market as stored by the game in the save; base price £{base}"],
+    priceEstimated: ["geschätzt aus Umsatz ÷ Menge der Gebäude (kein gespeicherter Preis gefunden)", "estimated from revenue ÷ quantity of buildings (no stored price found)"],
     priceWorld: ["kein Hersteller in deinem Markt – Weltdurchschnitt", "no producer in your market – world average"],
     priceWorldAvg: ["Welt: £{p}", "World: £{p}"],
     priceRow: ["Preis £{p0}", "Price £{p0}"],
@@ -674,6 +773,99 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     purchases: ["Zukauf", "Purchases"],
     chain: ["Lieferkette", "Supply chain"],
     mainNav: ["Hauptnavigation", "Main navigation"],
+    ecoTabFinance: ["Staatsfinanzen", "State finances"],
+    ecoTabExchange: ["Börse", "Exchange"],
+    exScope: ["Bereich", "Scope"],
+    exScopeMarket: ["Dein Markt", "Your market"],
+    exScopeWorld: ["Weltmarkt", "World market"],
+    exScopeForeign: ["Fremder Markt", "Foreign market"],
+    exEstimated: ["geschätzt", "estimated"],
+    exEstimatedNote: ["Kurse geschätzt (typisch ± 25 %): Für diesen Markt speichert das Spiel keine Kurse; abgeleitet aus dem Weltmarkt-Kurs und den Umsätzen der Gebäude dort.", "Prices estimated (typically ± 25 %): the game stores no prices for this market; derived from the world market price and the revenue of the buildings there."],
+    exForeignPick: ["Fremden Markt wählen", "Choose a foreign market"],
+    exMarketMembers: ["({n} Länder)", "({n} countries)"],
+    exIntroForeign: ["Markt von {market} ({members}): Kurse, Angebot und Nachfrage der Gebäude dort. Ab jetzt schreibt die App diesen Markt bei jedem eingelesenen Save mit, so entsteht auch hier ein Kursverlauf (bis zu 5 fremde Märkte).",
+      "Market of {market} ({members}): prices, supply and demand of the buildings there. From now on the app records this market with every save you read, so a price history builds up here too (up to 5 foreign markets)."],
+    exStoredNote: ["Kurse wie im Save gespeichert.", "Prices as stored in the save."],
+    exMembersMore: ["{list} und {n} weitere", "{list} and {n} more"],
+    exTopIntroForeign: ["Nach Wert der Nachfrage im Markt von {market} (Menge × Kurs, Gebäude).", "By value of demand in the market of {market} (quantity × price, buildings)."],
+    exQuoteForeign: ["Kurs im Markt von {market}", "Price in the market of {market}"],
+    exVsOwn: ["ggü. deinem Markt", "vs your market"],
+    exVsOwnTitle: ["Kurs dort im Vergleich zu deinem Markt: höher = dort teurer (Export lohnt eher), niedriger = dort billiger (Import lohnt eher)", "Price there compared with your market: higher = more expensive there (export more attractive), lower = cheaper there (import more attractive)"],
+    exSdTitleForeign: ["Angebot und Nachfrage (Markt von {market}, pro Woche)", "Supply and demand (market of {market}, per week)"],
+    exSdCollectForeign: ["Bisher nur der aktuelle Save; mit jedem weiteren Save dieser Partie kommt eine Kerze dazu.", "Only the current save so far; every further save of this playthrough adds a candle."],
+    exIntroMarket: ["Kurse, Angebot und Nachfrage deines Markts aus jedem Save, den du einliest – eine Kerze je Save (bisher {n}). Je mehr Saves, z. B. per Live-Verbindung, desto länger der Verlauf. Angebot und Nachfrage zählen die Gebäude im Markt; Bevölkerung und Handel speichert das Spiel nicht.",
+      "Prices, supply and demand of your market from every save you read – one candle per save (so far {n}). The more saves, e.g. via live connection, the longer the history. Supply and demand count the buildings in the market; the game does not store population and trade."],
+    exIntroWorld: ["Weltmarkt-Kurse der letzten {n} Wochen, so wie das Spiel sie im Save speichert – eine Kerze je 2 Wochen. Angebot und Nachfrage: alle Gebäude weltweit laut Save.", "World market prices of the last {n} weeks as stored by the game in the save – one candle per 2 weeks. Supply and demand: all buildings worldwide according to the save."],
+    exIntroNoHistory: ["Dieser Save enthält keinen Kursverlauf des Weltmarkts.", "This save has no world market price history."],
+    exTop: ["Meistgefragte Waren", "Most demanded goods"],
+    exNew: ["neu", "new"],
+    exTopIntro: ["Nach Wert der Nachfrage in deinem Markt (Menge × Kurs, Gebäude).", "By value of demand in your market (quantity × price, buildings)."],
+    exTopIntroWorld: ["Nach Wert der Nachfrage weltweit (Menge × Kurs, Gebäude aller Länder).", "By value of demand worldwide (quantity × price, buildings of all countries)."],
+    exDemandRow: ["Nachfrage {n}/Woche · £{v} Tsd", "Demand {n}/week · £{v}k"],
+    exBase: ["Grundpreis £{p}", "Base price £{p}"],
+    exRange: ["Zeitraum", "Range"],
+    range3m: ["3 M", "3 M"],
+    range6m: ["6 M", "6 M"],
+    range1y: ["1 J", "1 Y"],
+    rangeAll: ["Alles", "All"],
+    exUp: ["steigend", "rising"],
+    exDown: ["fallend", "falling"],
+    exChartAria: ["Kerzenchart {good}", "Candlestick chart {good}"],
+    exAsOf: ["Stand: Save vom {date}", "As of save {date}"],
+    exAsOfWorld: ["Weltmarkt, Stand {date}", "World market, as of {date}"],
+    exQuoteMarket: ["Kurs deines Markts", "Price in your market"],
+    exQuoteWorld: ["Weltmarkt-Kurs", "World market price"],
+    exSincePrev: ["seit Save vom {date}", "since save {date}"],
+    exHigh: ["Hoch", "High"],
+    exLow: ["Tief", "Low"],
+    ex52Change: ["52 W", "52 wk"],
+    exCandlesWorld: ["Kerzen: 2 Wochen", "Candles: 2 weeks"],
+    exCandlesMarket: ["Kerzen: je Save ({n})", "Candles: per save ({n})"],
+    exNoHistory: ["Für diese Ware gibt es noch keinen Kursverlauf.", "No price history for this good yet."],
+    exSdTitle: ["Angebot und Nachfrage (dein Markt, pro Woche)", "Supply and demand (your market, per week)"],
+    exSdTitleWorld: ["Angebot und Nachfrage (weltweit, pro Woche)", "Supply and demand (worldwide, per week)"],
+    exSupply: ["Angebot", "Supply"],
+    exDemand: ["Nachfrage", "Demand"],
+    exBalance: ["Saldo:", "Balance:"],
+    exCoverage: ["gedeckt zu {p} %", "{p} % covered"],
+    exSdCollect: ["Mit jedem weiteren Save dieser Partie kommt eine Kerze samt Angebot und Nachfrage dazu (bisher: {n}).", "Every further save of this playthrough adds a candle with supply and demand (so far: {n})."],
+    exSdNote: ["Angebot = Ausstoß der Gebäude, Nachfrage = Verbrauch der Gebäude; ohne Bevölkerung und Handel.", "Supply = output of buildings, demand = consumption of buildings; without population and trade."],
+    exTable: ["Werte als Tabelle", "Values as a table"],
+    exPeriod: ["Zeitraum", "Period"],
+    exO: ["Eröffnung", "Open"],
+    exH: ["Hoch", "High"],
+    exL: ["Tief", "Low"],
+    exC: ["Schluss", "Close"],
+    exTicker: ["Kurszettel", "Price board"],
+    exSearch: ["Ware suchen", "Search good"],
+    exPrice: ["Kurs", "Price"],
+    exChange: ["Änderung", "Change"],
+    ex4w: ["4 W", "4 wk"],
+    ex52w: ["52 W", "52 wk"],
+    exTrend: ["Verlauf", "Trend"],
+    finIntro: ["Aus dem Spielstand, für jedes Land: Goldreserven oder Schulden, BIP sowie Einnahmen und Ausgaben pro Woche. Die Felder erkennt der Atlas am Inhalt; Gegenprobe: Einnahmen − Ausgaben = Veränderung zur Vorwoche. Vergleiche die Werte deines Landes am besten einmal mit dem Budget im Spiel.",
+      "From the save, for every country: gold reserves or debt, GDP, and income and expenses per week. The atlas recognises the fields by their content; cross-check: income − expenses = change since last week. Best compare your country's values once with the budget in the game."],
+    finReload: ["Für die Staatsfinanzen den Spielstand bitte neu einlesen.", "Please read the save again for state finances."],
+    finNoData: ["Im Spielstand wurden keine Finanzdaten erkannt.", "No finance data recognised in the save."],
+    finReserves: ["Goldreserven", "Gold reserves"],
+    finDebt: ["Schulden", "Debt"],
+    finGdp: ["BIP", "GDP"],
+    finIncome: ["Einnahmen / Woche", "Income / week"],
+    finExpenses: ["Ausgaben / Woche", "Expenses / week"],
+    finBalance: ["Saldo / Woche", "Balance / week"],
+    finOfGdp: ["{p} des BIP", "{p} of GDP"],
+    finLasts: ["Bei diesem Saldo reichen die Reserven noch etwa {weeks} Wochen (≈ {years} Jahre).", "At this balance the reserves last about {weeks} weeks (≈ {years} years)."],
+    finDebtGrows: ["Die Schulden wachsen um {v} pro Woche.", "Debt grows by {v} per week."],
+    finDebtFree: ["Schuldenfrei in etwa {weeks} Wochen.", "Debt-free in about {weeks} weeks."],
+    finSurplus: ["Überschuss: Die Reserven wachsen.", "Surplus: reserves are growing."],
+    finRank: ["Platz {rank} von {n}", "Rank {rank} of {n}"],
+    finAll: ["Alle Länder ({n})", "All countries ({n})"],
+    finCountry: ["Land", "Country"],
+    finYou: ["du", "you"],
+    finMarket: ["dein Markt", "your market"],
+    unitBn: ["Mrd", "bn"],
+    unitM: ["Mio", "M"],
+    unitK: ["Tsd", "k"],
     skipToContent: ["Zum Inhalt", "Skip to content"],
     recoveryTitle: ["Gespeicherte Daten lassen sich nicht laden", "Saved data cannot be loaded"],
     recoveryText: ["Die im Browser gespeicherten Pläne sind beschädigt. Du kannst sie zuerst als Datei sichern und dann zurücksetzen.", "The plans stored in this browser are damaged. You can save them as a file first and then reset."],
@@ -2101,6 +2293,130 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     }
     const isCountry = id => Object.prototype.hasOwnProperty.call(countries, id);
 
+    // 2b) Staatsfinanzen. Im Laendereintrag steckt ein Block mit
+    //     - zwei Festkommafeldern, von denen je Land hoechstens eines > 0 ist: Goldreserven ODER Schulden,
+    //     - einem Verlaufsblock, dessen Festkommafeld den Vorwochenwert von (Schulden - Reserven) haelt,
+    //     - zwei Listen gleicher Laenge je Land: Einnahmen- und Ausgabenposten pro Woche.
+    //     Welche Liste die Einnahmen sind, zeigt die Gegenprobe: Einnahmen - Ausgaben = Veraenderung zur Vorwoche.
+    //     Das groesste weitere Festkommafeld des Blocks ist das BIP.
+    const finance = {};
+    const marketPrices = {}; // Land (Marktfuehrer) -> {Ware: Preis}
+    let FIN = null;
+    {
+      const ents = cdb.entries;
+      const blockTok = tally();
+      for (const e of sampleOf(cdb, 400)) for (const f of fieldsOf(e.v)) {
+        if (B.isOpen(f.v) && B.inner(f.v).filter(x => x.k !== null && B.U(x.v) === BT.FIX).length >= 3) bump(blockTok, B.U(f.k));
+      }
+      const readBlock = v => {
+        const sc = new Map(), lists = new Map(), series = new Map();
+        for (const x of B.inner(v)) {
+          if (x.k === null) continue;
+          const k = B.U(x.k);
+          if (B.U(x.v) === BT.FIX) sc.set(k, B.fix(x.v));
+          else if (B.isOpen(x.v)) {
+            const it = B.inner(x.v);
+            if (it.length && it.every(i => i.k === null && B.U(i.v) === BT.FIX)) lists.set(k, it.map(i => B.fix(i.v)));
+            else { const fx = it.filter(i => i.k !== null && B.U(i.v) === BT.FIX); if (fx.length === 1) series.set(k, B.fix(fx[0].v)); }
+          }
+        }
+        return { sc, lists, series };
+      };
+      // "ungefaehr gleich": kleine Laender haben kleine Betraege, daher relative Toleranz plus fester Sockel
+      const near = (a, b) => Math.abs(a - b) <= 0.25 * Math.max(Math.abs(a), Math.abs(b)) + 1000;
+      for (const [kb] of [...blockTok.entries()].sort((a, b) => b[1] - a[1]).filter(([, n]) => n >= 3)) {
+        const rows = [];
+        for (const e of sampleOf(cdb, 600)) {
+          const bf = fieldsOf(e.v).find(f => B.U(f.k) === kb && B.isOpen(f.v));
+          if (bf) rows.push(readBlock(bf.v));
+        }
+        if (rows.length < 3) continue;
+        const keys = [...new Set(rows.flatMap(r => [...r.sc.keys()]))];
+        const seriesKeys = [...new Set(rows.flatMap(r => [...r.series.keys()]))];
+        let found = null;
+        for (const a of keys) for (const b of keys) {
+          if (found || a === b) continue;
+          let both = 0, onlyA = 0, onlyB = 0;
+          for (const r of rows) {
+            const x = r.sc.get(a) || 0, y = r.sc.get(b) || 0;
+            if (x > 0 && y > 0) both++; else if (x > 0) onlyA++; else if (y > 0) onlyB++;
+          }
+          if (both || !onlyA || !onlyB || onlyA + onlyB < rows.length * 0.9) continue;
+          // a = Reserven, b = Schulden, wenn ein Verlauf den Vorwochenwert von (b - a) haelt
+          for (const ks of seriesKeys) {
+            const hits = rows.filter(r => r.series.has(ks) && near(r.series.get(ks), (r.sc.get(b) || 0) - (r.sc.get(a) || 0))).length;
+            if (hits >= rows.length * 0.7) { found = { reserves: a, debt: b, hist: ks }; break; }
+          }
+        }
+        if (!found) continue;
+        // Einnahmen/Ausgaben: zwei Listen; Gegenprobe gegen die Veraenderung zur Vorwoche
+        const lenOf = tally();
+        for (const r of rows) for (const [k, l] of r.lists) bump(lenOf, k + ":" + l.length);
+        const listKeys = [...new Set([...lenOf.keys()].filter(x => lenOf.get(x) >= rows.length * 0.9).map(x => Number(x.split(":")[0])))];
+        let inc = null, exp = null;
+        if (listKeys.length >= 2) {
+          let bestScore = 0;
+          const sum = l => (l || []).reduce((s, v) => s + v, 0);
+          for (const i of listKeys) for (const j of listKeys) {
+            if (i === j) continue;
+            const ok = rows.filter(r => {
+              const net = (r.sc.get(found.debt) || 0) - (r.sc.get(found.reserves) || 0);
+              const balance = r.series.get(found.hist) - net; // Ueberschuss senkt die Nettoschuld
+              return near(sum(r.lists.get(i)) - sum(r.lists.get(j)), balance);
+            }).length / rows.length;
+            if (ok > bestScore) { bestScore = ok; inc = i; exp = j; }
+          }
+          if (bestScore < 0.6) inc = exp = null;
+          found.listCheck = Math.round(bestScore * 1000) / 1000;
+        }
+        // BIP: weiteres Festkommafeld mit dem hoechsten Median, das fast ueberall steht
+        let gdp = null, gMed = -Infinity;
+        for (const k of keys) {
+          if (k === found.reserves || k === found.debt) continue;
+          const vals = rows.map(r => r.sc.get(k)).filter(v => v !== undefined);
+          if (vals.length < rows.length * 0.9) continue;
+          const med = vals.slice().sort((x, y) => x - y)[vals.length >> 1];
+          if (med > gMed) { gMed = med; gdp = k; }
+        }
+        FIN = { block: kb, ...found, income: inc, expenses: exp, gdp };
+        break;
+      }
+      // Marktpreise: Warenkarte im selben Block, deren Werte fast alle im Preisrahmen des Spiels liegen
+      // (Grundpreis -75 % ... +75 %); die Karte, die bei den meisten Laendern steht (Marktfuehrer), gewinnt.
+      if (FIN && known.goodsCost && known.goodsOrder) {
+        const cand = tally();
+        for (const e of sampleOf(cdb, 600)) {
+          const bf = fieldsOf(e.v).find(f => B.U(f.k) === FIN.block && B.isOpen(f.v));
+          if (!bf) continue;
+          for (const x of B.inner(bf.v)) {
+            if (x.k === null || !B.isOpen(x.v)) continue;
+            const m = flowOf(x.v);
+            if (!m) continue;
+            const vals = Object.entries(m).map(([i, p]) => [known.goodsCost[known.goodsOrder[i]] || 0, p]).filter(([base]) => base > 0);
+            if (vals.length >= 20 && vals.filter(([base, p]) => p >= base * 0.24 && p <= base * 1.76).length >= vals.length * 0.9) bump(cand, B.U(x.k));
+          }
+        }
+        FIN.prices = best(cand) ?? null;
+      }
+      if (FIN) {
+        const sum = l => (l || []).reduce((s, v) => s + v, 0);
+        for (const e of ents) {
+          const bf = fieldsOf(e.v).find(f => B.U(f.k) === FIN.block && B.isOpen(f.v));
+          if (!bf || !isCountry(e.id)) continue;
+          const r = readBlock(bf.v);
+          const income = FIN.income !== null ? sum(r.lists.get(FIN.income)) : null;
+          const expenses = FIN.expenses !== null ? sum(r.lists.get(FIN.expenses)) : null;
+          finance[e.id] = { reserves: r.sc.get(FIN.reserves) || 0, debt: r.sc.get(FIN.debt) || 0, gdp: FIN.gdp !== null ? r.sc.get(FIN.gdp) ?? null : null,
+            income, expenses, balance: income !== null && expenses !== null ? income - expenses : null };
+          if (FIN.prices !== null && FIN.prices !== undefined) {
+            const pm = B.inner(bf.v).find(x => x.k !== null && B.U(x.k) === FIN.prices);
+            const m = pm ? flowOf(pm.v) : null;
+            if (m) marketPrices[e.id] = Object.fromEntries(Object.entries(m).map(([i, p]) => [known.goodsOrder[i] || "good_" + i, Math.round(p * 100) / 100]));
+          }
+        }
+      }
+    }
+
     // 3) Forschung: Liste mit Technologienamen + Zahlenfeld, das auf ein Land zeigt (= Token "country").
     let tdb = null, tScore = 0;
     for (const db of dbs) {
@@ -2299,11 +2615,11 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
 
     // 5d) Maerkte: Laender-Feld, das auf eine Markt-Datenbank zeigt, deren Eintraege ihrerseits auf ein Land
     //     ("Fuehrungsland") zeigen, das selbst in genau diesem Markt ist.
-    const marketOf = {};
+    const marketOf = {}, marketOwner = {};
     {
       const cFields = {};
       for (const e of cdb.entries) for (const f of fieldsOf(e.v)) if (B.isNum(f.v)) (cFields[B.U(f.k)] = cFields[B.U(f.k)] || {})[e.id] = B.num(f.v);
-      let bestRate = 0, best = null;
+      let bestRate = 0, best = null, bestDb = null;
       for (const [tok, vals] of Object.entries(cFields)) {
         const valSet = new Set(Object.values(vals));
         if (Object.keys(vals).length < cdb.entries.length * 0.9) continue;
@@ -2317,10 +2633,17 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
             if (owner && vals[B.num(owner.v)] === e.id) hits++;
           }
           const rate = hits / db.entries.length;
-          if (rate > bestRate) { bestRate = rate; best = vals; }
+          if (rate > bestRate) { bestRate = rate; best = vals; bestDb = db; }
         }
       }
-      if (best && bestRate >= 0.8) Object.assign(marketOf, best);
+      if (best && bestRate >= 0.8) {
+        Object.assign(marketOf, best);
+        // Fuehrungsland je Markt (fuer die Beschriftung "Markt von ...")
+        for (const e of bestDb.entries) {
+          const owner = fieldsOf(e.v).find(f => B.isNum(f.v) && isCountry(B.num(f.v)));
+          if (owner) marketOwner[e.id] = B.num(owner.v);
+        }
+      }
       diag.found.marketCheck = Math.round(bestRate * 1000) / 1000;
     }
 
@@ -2443,6 +2766,52 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       }
     }
 
+    // 5g) Kursverlauf des Weltmarkts: Block mit >= 30 Unterbloecken je Warennummer, jeder mit Datum, Zaehler und einem
+    //     Ringspeicher aus Festkommawerten (Preise im Preisrahmen). Schreibposition = Zaehler mod Laenge.
+    let priceHistory = null;
+    if (known.goodsCost && known.goodsOrder) {
+      const START = 59883360; // 1836.1.1 in Stunden
+      const tryHistory = v => {
+        const kids = B.inner(v).filter(c => c.k !== null && B.isNum(c.k) && B.isOpen(c.v));
+        if (kids.length < 30) return null;
+        const goods = {};
+        let end = null, step = null, ok = 0;
+        for (const c of kids) {
+          const g = known.goodsOrder[B.num(c.k)];
+          const base = known.goodsCost[g];
+          if (!g || !base) continue;
+          const f = B.inner(c.v);
+          const list = f.find(x => x.k !== null && B.isOpen(x.v) && B.inner(x.v).length >= 12 && B.inner(x.v).every(i => i.k === null && B.U(i.v) === BT.FIX));
+          const ints = f.filter(x => x.k !== null && B.isNum(x.v)).map(x => B.num(x.v));
+          const date = ints.find(n => n >= START && n <= START + 8760 * 200);
+          const count = ints.find(n => n !== date && n >= 0 && n < 100000);
+          if (!list || date === undefined || count === undefined) continue;
+          const vals = B.inner(list.v).map(i => B.fix(i.v));
+          const n = vals.length;
+          const ordered = count < n ? vals.slice(0, count) : vals.slice(count % n).concat(vals.slice(0, count % n));
+          const med = ordered.slice().sort((a, b) => a - b)[ordered.length >> 1];
+          if (med >= base * 0.24 && med <= base * 1.76) ok++;
+          goods[g] = ordered.map(x => Math.round(x * 100) / 100);
+          end = date;
+          if (count > 0) step = Math.round((date - START) / 24 / count);
+        }
+        // Abstand der Werte in Tagen (im Spiel woechentlich); Unplausibles faellt auf 7 zurueck
+        return ok >= 30 ? { end: decodeDate(end), endHours: end, stepDays: step >= 1 && step <= 31 ? step : 7, goods } : null;
+      };
+      const visit = (v, depth) => {
+        if (priceHistory || depth > 3) return;
+        const h = tryHistory(v);
+        if (h) { priceHistory = h; return; }
+        for (const c of B.inner(v)) if (B.isOpen(c.v)) visit(c.v, depth + 1);
+      };
+      for (const sec of top.list) {
+        if (priceHistory) break;
+        // grosse Datenbanken (Gebaeude, Pops ...) ueberspringen: der Verlauf steckt in einem kleinen Abschnitt
+        if (sec.k !== null && B.isOpen(sec.v) && sec.e - sec.v < 2e6) visit(sec.v, 0);
+      }
+      if (priceHistory) diag.found.priceHistory = { goods: Object.keys(priceHistory.goods).length, end: priceHistory.end, stepDays: priceHistory.stepDays };
+    }
+
     // 6) Metadaten und Spieler.
     const meta = top.list[0] && B.isOpen(top.list[0].v) ? B.inner(top.list[0].v) : [];
     let version = null, date = null, playerTag = null, playthrough = null;
@@ -2495,10 +2864,14 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         country: hex(K_OWNER), definition: hex(K_DEF), acquired_technologies: hex(K_ACQ),
         input_goods: hex(K_IN), output_goods: hex(K_OUT), staffed_levels: hex(K_STAFFED), throughput: hex(K_THRU), revenue: hex(K_REV) },
       revenueDispersion: K_REV === null ? null : Math.round(revScore * 1000) / 1000,
+      finance: FIN ? { block: hex(FIN.block), reserves: hex(FIN.reserves), debt: hex(FIN.debt), gdp: hex(FIN.gdp),
+        income: hex(FIN.income), expenses: hex(FIN.expenses), listCheck: FIN.listCheck ?? null, countries: Object.keys(finance).length,
+        prices: hex(FIN.prices), priceMaps: Object.keys(marketPrices).length } : null,
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, laws, statePop, diag };
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, finance, marketPrices, priceHistory,
+      goodsCost: known.goodsCost || null, diag };
   }
 
   // ---------- Klartext -> gemeinsames Format ----------
@@ -2601,7 +2974,18 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       population[st] = { stateName: norm.stateNames?.[st] || null, workforce: Math.round(p.workforce),
         unemployed: Math.round(p.unemployed), peasants: Math.round(p.peasants), available: Math.round(p.unemployed + p.peasants) };
     }
-    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list,
+    let finance = null;
+    if (norm.finance && Object.keys(norm.finance).length) {
+      const r2 = x => (x === null || x === undefined ? null : Math.round(x));
+      finance = [];
+      for (const t of new Set(Object.values(norm.countries))) {
+        const cid = idOfTag(norm.countries, norm.states, t);
+        const f = norm.finance[cid];
+        if (f) finance.push({ tag: t, gdp: r2(f.gdp), reserves: r2(f.reserves), debt: r2(f.debt), income: r2(f.income), expenses: r2(f.expenses), balance: r2(f.balance) });
+      }
+    }
+    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list, finance,
+      priceHistory: norm.priceHistory || null,
       population: Object.keys(population).length ? population : null,
       laws: norm.laws?.[id] || null, world: worldFor(norm, id) };
   }
@@ -2614,6 +2998,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     if (!norm.buildings.some(b => b.output && Object.keys(b.output).length)) return null;
     const per = {}; // Land -> {p:{}, c:{}}
     const priceSamples = {}; // Ware -> {m: [], w: []}
+    const marketSamples = {}; // Markt -> Ware -> [Umsatz/Menge]
     const market = norm.marketOf && norm.marketOf[playerId] !== undefined ? norm.marketOf[playerId] : null;
     for (const b of norm.buildings) {
       const c = norm.states[b.state];
@@ -2627,6 +3012,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         const s = (priceSamples[g] = priceSamples[g] || { m: [], w: [] });
         s.w.push(b.revenue / v);
         if (market !== null && norm.marketOf[c] === market) s.m.push(b.revenue / v);
+        const mid = norm.marketOf?.[c];
+        if (mid !== undefined) { const ms = (marketSamples[mid] = marketSamples[mid] || {}); (ms[g] = ms[g] || []).push(b.revenue / v); }
       }
     }
     const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return Math.round(s[s.length >> 1] * 100) / 100; };
@@ -2643,16 +3030,63 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         if (norm.countries[c] && Math.abs(p - q) >= 1) s.net.push([norm.countries[c], p - q, p]);
       }
     }
+    // Gespeicherter Marktpreis (Karte eines Marktmitglieds) geht vor. Fehlt er (z. B. grosse Maerkte wie der britische),
+    // wird geschaetzt: gespeicherter Weltmarkt-Kurs x (Umsatz/Menge im Markt) / (Umsatz/Menge weltweit). Die Verzerrung
+    // der Umsatz-Schaetzung kuerzt sich so heraus.
+    const pmOwner = [playerId, ...members].find(c => norm.marketPrices?.[c]);
+    const stored = pmOwner !== undefined ? norm.marketPrices[pmOwner] : null;
+    const allMarkets = Object.values(norm.marketPrices || {});
+    const worldLast = g => { const l = norm.priceHistory?.goods?.[g]; return l && l.length ? l[l.length - 1] : null; };
+    const estimate = (mid, g) => {
+      const mm = median(marketSamples[mid]?.[g] || []), ww = median(priceSamples[g]?.w || []), wl = worldLast(g);
+      if (!(mm && ww && wl)) return null;
+      // im Preisrahmen des Spiels halten (Grundpreis -75 % ... +75 %); typische Abweichung der Schaetzung ~25 %
+      const base = norm.goodsCost?.[g] || null;
+      const est = wl * mm / ww;
+      return Math.round((base ? Math.max(base * 0.25, Math.min(base * 1.75, est)) : est) * 100) / 100;
+    };
     const out = {};
     for (const [g, s] of Object.entries(goods)) {
       const byNet = s.net.slice().sort((a, b) => b[1] - a[1]);
       out[g] = { wp: r1(s.wp), wc: r1(s.wc), mp: r1(s.mp), mc: r1(s.mc),
-        price: median(priceSamples[g]?.m || []), worldPrice: median(priceSamples[g]?.w || []),
+        price: stored?.[g] ?? (market !== null ? estimate(market, g) : null) ?? median(priceSamples[g]?.m || []),
+        priceSource: stored?.[g] !== undefined ? "market" : "estimate",
+        // Schaetzung aus Umsatz/Menge (fuer Verhaeltnisse wie lokaler Preis / Marktpreis; absolut ungenau)
+        priceEstimate: median(priceSamples[g]?.m || []),
+        worldPrice: median(allMarkets.map(m => m[g]).filter(v => v !== undefined)) ?? median(priceSamples[g]?.w || []),
         surplus: byNet.filter(x => x[1] > 0).slice(0, 5).map(([tag, n]) => [tag, r1(n)]),
         shortage: byNet.filter(x => x[1] < 0).slice(-5).reverse().map(([tag, n]) => [tag, r1(n)]),
         producers: s.net.slice().sort((a, b) => b[2] - a[2]).slice(0, 5).map(([tag, , p]) => [tag, r1(p)]) };
     }
-    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length };
+    // Alle Maerkte (fuer "fremde Maerkte" in der Boerse): Mitglieder, gespeicherte Kurse, Angebot/Nachfrage der Gebaeude
+    const markets = [];
+    if (norm.marketOf) {
+      const byMarket = {};
+      for (const [c, m] of Object.entries(norm.marketOf)) (byMarket[m] = byMarket[m] || []).push(c);
+      const round = m => Object.fromEntries(Object.entries(m).filter(([, v]) => v >= 0.05).map(([g, v]) => [g, r1(v)]));
+      for (const [m, cs] of Object.entries(byMarket)) {
+        const leader = cs.find(c => norm.marketPrices?.[c]);
+        const sup = {}, dem = {};
+        for (const c of cs) {
+          const e = per[c];
+          if (!e) continue;
+          for (const [g, v] of Object.entries(e.p)) sup[g] = (sup[g] || 0) + v;
+          for (const [g, v] of Object.entries(e.c)) dem[g] = (dem[g] || 0) + v;
+        }
+        const tags = cs.map(c => norm.countries[c]).filter(Boolean);
+        if (!tags.length || (!leader && !Object.keys(sup).length)) continue;
+        // Marktfuehrer: Mitglied mit Kurskarte, sonst das Mitglied mit den meisten Gebaeudestufen
+        const lvl = c => norm.buildings.reduce((a, b) => a + (String(norm.states[b.state]) === String(c) ? b.levels : 0), 0);
+        const owner = norm.marketOwner?.[m];
+        const head = owner !== undefined && cs.includes(String(owner)) ? String(owner) : leader ?? (cs.length > 1 ? cs.slice().sort((a, b) => lvl(b) - lvl(a))[0] : cs[0]);
+        const prices = leader ? norm.marketPrices[leader]
+          : Object.fromEntries(Object.keys(sup).concat(Object.keys(dem)).map(g => [g, estimate(m, g)]).filter(([, p]) => p));
+        if (!Object.keys(prices).length) continue;
+        markets.push({ id: Number(m), leader: norm.countries[head], members: tags, own: String(m) === String(market),
+          prices, estimated: !leader, supply: round(sup), demand: round(dem) });
+      }
+    }
+    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length, markets };
   }
 
   /** Laender mit eigenen Gebaeuden, nach Gesamtstufen sortiert (fuer die Auswahl "Welches Land spielst du?"). */
@@ -2816,6 +3250,157 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
 
   const api = { h, icon, iconSrc, goodChip, techChip, render, debounce, toast, confirmButton };
   root.V3.ui = api;
+})(window);
+
+</script>
+<script>/* chart.js */
+/* Kleine SVG-Diagramme ohne Bibliothek: Kerzenchart mit Volumen und Tooltip, Mini-Verlauf (Sparkline). */
+(function (root) {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+
+  function s(tag, attrs, ...kids) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined && v !== false) el.setAttribute(k, v);
+    for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return el;
+  }
+
+  /** "Schoene" Achsenwerte zwischen min und max. */
+  function niceTicks(min, max, count = 5) {
+    if (!(max > min)) { const d = Math.abs(min) * 0.1 || 1; min -= d; max += d; }
+    const raw = (max - min) / count;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => st >= raw) || 10 * mag;
+    const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+    const ticks = [];
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
+    return { lo, hi, ticks };
+  }
+
+  /**
+   * Kerzenchart (boersentypisch): gruen = steigend (hohl), rot = fallend (gefuellt) - Form traegt die Richtung mit,
+   * nicht nur die Farbe. Darunter optional ein Volumen-Bereich mit eigener Skala (Angebot/Nachfrage je Kerze).
+   *   candles: [{ x0, x1, o, h, l, c, label }]  (x in Tagen)
+   *   volume:  [{ x0, x1, a, b }] mit opts.volLabels [a, b] und opts.volColors [a, b]
+   *   refs: [{ y, label }], yLabel(y), xLabel(x), ariaLabel
+   */
+  function candleChart(opts) {
+    const W = opts.width || 760;
+    const volH = opts.volume && opts.volume.length ? 90 : 0;
+    const H = (opts.height || 300) + volH;
+    const M = { l: 56, r: 64, t: 14, b: 28 };
+    const wrap = root.V3.ui.h("div", { class: "chart-box" });
+    const cs = opts.candles || [];
+    if (!cs.length) return wrap;
+    const x0 = Math.min(...cs.map(c => c.x0)), x1 = Math.max(...cs.map(c => c.x1));
+    // Skala nur aus den Kursen (Bezugslinien wie der Grundpreis stauchen sonst die Kerzen); Bezugslinie nur, wenn sie hineinpasst
+    const ys = cs.flatMap(c => [c.h, c.l]);
+    const yT = niceTicks(Math.min(...ys), Math.max(...ys), 5);
+    const plotB = H - M.b - volH;
+    const X = x => M.l + (x - x0) / Math.max(1, x1 - x0) * (W - M.l - M.r);
+    const Y = y => plotB - (y - yT.lo) / (yT.hi - yT.lo) * (plotB - M.t);
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg candles", role: "img", "aria-label": opts.ariaLabel || "" });
+    const grid = s("g", { class: "grid" });
+    for (const v of yT.ticks) {
+      grid.append(s("line", { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v) }));
+      grid.append(s("text", { x: M.l - 8, y: Y(v) + 4, "text-anchor": "end", class: "tick" }, opts.yLabel ? opts.yLabel(v) : v));
+    }
+    const n = cs.length, step = Math.max(1, Math.ceil(n / 6));
+    cs.forEach((c, i) => {
+      if (i % step && i !== n - 1) return;
+      grid.append(s("text", { x: X((c.x0 + c.x1) / 2), y: H - 8, "text-anchor": "middle", class: "tick" }, opts.xLabel ? opts.xLabel(c.x1) : c.x1));
+    });
+    svg.append(grid);
+    for (const r of (opts.refs || []).filter(r => r.y >= yT.lo && r.y <= yT.hi)) {
+      svg.append(s("line", { x1: M.l, x2: W - M.r, y1: Y(r.y), y2: Y(r.y), class: "ref" }));
+      svg.append(s("text", { x: W - M.r + 6, y: Y(r.y) + 4, class: "ref-label" }, r.label));
+    }
+    const slot = (W - M.l - M.r) / n;
+    const bw = Math.max(3, Math.min(22, slot * 0.62));
+    const body = s("g");
+    cs.forEach((c, i) => {
+      const cx = M.l + slot * (i + 0.5);
+      const up = c.c >= c.o;
+      const cls = up ? "candle up" : "candle down";
+      const top = Y(Math.max(c.o, c.c)), bot = Y(Math.min(c.o, c.c));
+      body.append(s("line", { x1: cx, x2: cx, y1: Y(c.h), y2: Y(c.l), class: cls + " wick" }));
+      body.append(s("rect", { x: cx - bw / 2, y: top, width: bw, height: Math.max(1.5, bot - top), rx: 1.5, class: cls }));
+    });
+    svg.append(body);
+    // Volumen: zwei schmale Balken je Kerze, eigene Skala (eigener Bereich, keine zweite y-Achse im Kursbereich)
+    if (volH) {
+      const vMax = Math.max(1, ...opts.volume.flatMap(v => [v.a || 0, v.b || 0]));
+      const vTop = plotB + 18, vBot = H - M.b;
+      svg.append(s("line", { x1: M.l, x2: W - M.r, y1: vBot, y2: vBot, class: "axis" }));
+      svg.append(s("text", { x: M.l - 8, y: vTop + 8, "text-anchor": "end", class: "tick" }, opts.yVolLabel ? opts.yVolLabel(vMax) : Math.round(vMax)));
+      opts.volume.forEach(v => {
+        const i = cs.findIndex(c => c.x1 === v.x1);
+        if (i < 0) return;
+        const cx = M.l + slot * (i + 0.5), w = Math.max(2, bw / 2 - 1);
+        [[v.a, 0], [v.b, 1]].forEach(([val, k]) => {
+          const hgt = (val || 0) / vMax * (vBot - vTop);
+          svg.append(s("rect", { x: k ? cx + 1 : cx - w - 1, y: vBot - hgt, width: w, height: Math.max(0, hgt), rx: 1, fill: opts.volColors[k] }));
+        });
+      });
+    }
+    const last = cs[cs.length - 1];
+    svg.append(s("rect", { x: W - M.r + 4, y: Y(last.c) - 9, width: M.r - 6, height: 18, rx: 3, class: last.c >= last.o ? "end up" : "end down" }));
+    svg.append(s("text", { x: W - M.r + 4 + (M.r - 6) / 2, y: Y(last.c) + 4, "text-anchor": "middle", class: "end-label" }, opts.yLabel ? opts.yLabel(last.c) : last.c));
+    // Tooltip je Kerze (Trefferflaeche = ganze Spalte)
+    const tip = root.V3.ui.h("div", { class: "chart-tip", hidden: true });
+    const cross = s("rect", { y: M.t, height: H - M.b - M.t, width: slot, class: "col-hover", visibility: "hidden" });
+    svg.insertBefore(cross, body);
+    const hit = s("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: "transparent" });
+    hit.addEventListener("mousemove", ev => {
+      const box = svg.getBoundingClientRect();
+      const vx = (ev.clientX - box.left) / box.width * W;
+      const i = Math.max(0, Math.min(n - 1, Math.floor((vx - M.l) / slot)));
+      const c = cs[i];
+      cross.setAttribute("x", M.l + slot * i); cross.setAttribute("visibility", "visible");
+      const f = opts.tipLabel || opts.yLabel || (v => v);
+      const vol = (opts.volume || []).find(v => v.x1 === c.x1);
+      tip.replaceChildren(...[root.V3.ui.h("b", {}, c.label || ""),
+        root.V3.ui.h("div", { class: "tip-ohlc" }, ...[["O", c.o], ["H", c.h], ["L", c.l], ["C", c.c]].map(([k, v]) => root.V3.ui.h("span", {}, k + " ", root.V3.ui.h("b", {}, f(v))))),
+        root.V3.ui.h("div", { class: c.c >= c.o ? "up" : "down" }, (c.c >= c.o ? "▲ +" : "▼ −") + Math.abs((c.c / c.o - 1) * 100).toFixed(1).replace(".", ",") + " %"),
+        vol ? root.V3.ui.h("div", { class: "muted" }, opts.volLabels[0] + " " + Math.round(vol.a || 0) + " · " + opts.volLabels[1] + " " + Math.round(vol.b || 0)) : null].filter(Boolean));
+      tip.hidden = false;
+      const left = ((M.l + slot * (i + 1)) / W) * box.width;
+      tip.style.left = Math.min(Math.max(left + 8, 0), box.width - 200) + "px";
+      tip.style.top = "8px";
+    });
+    hit.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    svg.append(hit);
+    wrap.append(svg, tip);
+    return wrap;
+  }
+
+  /** Kerzen aus Schlusskursen: je `size` Werte eine Kerze; Eroeffnung = Schluss der Kerze davor. */
+  function toCandles(points, size, labelOf) {
+    const out = [];
+    for (let i = 0; i < points.length; i += size) {
+      const grp = points.slice(i, i + size);
+      const open = i > 0 ? points[i - 1].y : grp[0].y;
+      const vals = [open, ...grp.map(p => p.y)];
+      out.push({ x0: i > 0 ? points[i - 1].x : grp[0].x, x1: grp[grp.length - 1].x, o: open, c: grp[grp.length - 1].y,
+        h: Math.max(...vals), l: Math.min(...vals), label: labelOf ? labelOf(grp[0].x, grp[grp.length - 1].x) : "" });
+    }
+    return out;
+  }
+
+  /** Mini-Verlauf ohne Achsen (fuer Kurszettel und Karten). */
+  function sparkline(values, { width = 96, height = 26, color = "currentColor" } = {}) {
+    const v = (values || []).filter(Number.isFinite);
+    const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, width, height, class: "spark", "aria-hidden": "true" });
+    if (v.length < 2) return svg;
+    const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+    const d = v.map((y, i) => (i ? "L" : "M") + (i / (v.length - 1) * (width - 2) + 1).toFixed(1) + "," + (height - 2 - (y - lo) / span * (height - 4)).toFixed(1)).join("");
+    svg.append(s("path", { d, fill: "none", stroke: color, "stroke-width": 1.5, "stroke-linejoin": "round" }));
+    return svg;
+  }
+
+  root.V3 = root.V3 || {};
+  root.V3.chart = { candleChart, toCandles, sparkline, niceTicks };
 })(window);
 
 </script>
@@ -3059,7 +3644,10 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       const residual = b.throughput - 1 - scale(b.staffed) - tech;
       sitesByState[b.state] = { levels: b.levels, staffed: b.staffed, residual, stateName: b.stateName };
     }
+    // Lokaler Preis: Verhaeltnis Umsatz/Menge im Staat zu Umsatz/Menge im Markt (beides geschaetzt, Fehler heben sich auf),
+    // angewendet auf den gespeicherten Marktpreis
     const marketPrice = ctx.marketPrice?.[main] || null;
+    const marketEstimate = ctx.marketPriceEstimate?.[main] || marketPrice;
     // Landesbonus ohne Staatsmerkmale: aus den bestehenden Standorten gemessen (nach Stufen gewichtet), sonst der Durchschnitt
     const siteList = Object.values(sitesByState);
     const lv = siteList.reduce((a, s) => a + s.levels, 0);
@@ -3084,10 +3672,10 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       const need = x * jobs;
       const staffShare = Math.min(need > 0 ? Math.min(1, pop.available / need) : 1, free !== null && x > 0 ? Math.min(1, free / x) : 1);
       const lp = localPrice[state] ? localPrice[state].reduce((a, b) => a + b, 0) / localPrice[state].length : null;
-      const priceFactor = lp && marketPrice ? lp / marketPrice : 1;
+      const priceFactor = lp && marketEstimate ? lp / marketEstimate : 1;
       out.push({ state: Number(state), stateName: pop.stateName, existing: site ? site.levels : 0, staffed,
         residual: Math.round(residual * 1000) / 1000, throughput: Math.round(thr * 1000) / 1000,
-        localPrice: lp ? Math.round(lp * 100) / 100 : null, good: main,
+        localPrice: lp ? Math.round((marketPrice ? marketPrice * priceFactor : lp) * 100) / 100 : null, good: main,
         deposit: deposit ? { kind: deposit.kind, cap: deposit.cap, free, undiscovered: deposit.undiscovered || 0 } : null,
         traits: traits.map(t => ({ key: t.key, name: t.name, bonus: t.bonus })),
         jobsNeeded: Math.round(need), available: pop.available, staffShare, score: thr * priceFactor * staffShare + (site ? 1e-3 : 0) });
@@ -3687,7 +4275,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         const econ = store.profile.economy;
         if (saveMode() && plan.expandSites !== false && econ?.population) {
           const marketPrice = Object.fromEntries(Object.entries(econ.world?.goods || {}).map(([g, w]) => [g, w.price]));
-          const ctx = { population: econ.population, buildings: econ.buildings, research, countryBonus: eff.countryBonus, marketPrice };
+          const marketPriceEstimate = Object.fromEntries(Object.entries(econ.world?.goods || {}).map(([g, w]) => [g, w.priceEstimate ?? w.price]));
+          const ctx = { population: econ.population, buildings: econ.buildings, research, countryBonus: eff.countryBonus, marketPrice, marketPriceEstimate };
           const sites = { ...eff.sites };
           let changed = false;
           for (const b of res.buildings) {
@@ -3729,6 +4318,286 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
 })(window);
 
 </script>
+<script>/* view_exchange.js */
+/* Reiter "Boerse" (in der Wirtschaft) mit zwei Bereichen:
+   - Dein Markt: Kurse, Angebot und Nachfrage deines Markts aus jedem eingelesenen Save (die App sammelt sie;
+     je mehr Saves, z. B. per Live-Verbindung, desto laenger der Verlauf).
+   - Weltmarkt: Kurse der letzten 52 Wochen, so wie das Spiel sie im Save speichert; Angebot und Nachfrage aller
+     Gebaeude weltweit.
+   Je Bereich: meistgefragte Waren, Kerzenchart (gruen steigend, rot fallend) mit Angebot/Nachfrage, Kurszettel. */
+(function (root) {
+  "use strict";
+  const { h, icon } = root.V3.ui;
+  const { t, n, num } = root.V3.i18n;
+  const { candleChart, toCandles, sparkline } = root.V3.chart;
+
+  // Spieltage: 365-Tage-Jahre ohne Schaltjahre
+  const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const dayOf = date => {
+    const [y, m, d] = String(date || "").split(".").map(Number);
+    if (!y) return null;
+    return y * 365 + MONTHS.slice(0, (m || 1) - 1).reduce((a, b) => a + b, 0) + (d || 1) - 1;
+  };
+  const dateOf = day => {
+    const y = Math.floor(day / 365);
+    let r = Math.round(day - y * 365), m = 0;
+    while (m < 11 && r >= MONTHS[m]) { r -= MONTHS[m]; m++; }
+    return y + "." + (m + 1) + "." + (r + 1);
+  };
+  const COLORS = { supply: "var(--series-supply)", demand: "var(--series-demand)", spark: "var(--series-world)" };
+  const RANGES = [[13, "range3m"], [26, "range6m"], [52, "range1y"], [0, "rangeAll"]];
+
+  function createExchange(app) {
+    const { model } = app;
+    const state = { scope: "market", range: 52, query: "", foreign: null, selected: { market: null, world: null, foreign: null } };
+    // Aufleuchten der Karten: je Bereich die zuletzt gezeigte Rangliste (Ware -> Kurs) und ihr Datenstand
+    const seen = { market: null, world: null, foreign: null };
+    const cName = tag => (Object.hasOwn(model.data.countries, tag) ? n(model.data.countries[tag]) : tag);
+    /** Fremde Maerkte (ohne deinen), nach Wert der Nachfrage sortiert. */
+    function foreignMarkets(data) {
+      const value = m => Object.entries(m.demand || {}).reduce((a, [g, v]) => a + v * (m.prices?.[g] || model.goods[g]?.cost || 0), 0);
+      return (data.world?.markets || []).filter(m => !m.own && Object.keys(m.prices || {}).length)
+        .map(m => ({ ...m, value: value(m) })).sort((a, b) => b.value - a.value);
+    }
+    const marketOfTag = (data, tag) => (data.world?.markets || []).find(m => m.leader === tag) || null;
+
+    const pct = (a, b) => (a && b ? (a / b - 1) * 100 : null);
+    const change = v => (v === null || v === undefined ? h("span", { class: "muted" }, "–")
+      : h("span", { class: v > 0.05 ? "up" : v < -0.05 ? "down" : "muted" }, (v > 0.05 ? "▲ +" : v < -0.05 ? "▼ −" : "") + num(Math.abs(v), 1) + " %"));
+    const money = v => (Number.isFinite(v) ? "£" + num(v, v < 10 ? 2 : 1) : "–");
+
+    /** Schlusskurse einer Ware im gewaehlten Bereich (x in Spieltagen). */
+    function closes(data, scope, g) {
+      if (scope === "foreign") {
+        const tag = state.foreign;
+        const pts = (data.history || []).filter(s => Number.isFinite(s.markets?.[tag]?.price?.[g]) && dayOf(s.date) !== null)
+          .map(s => ({ x: dayOf(s.date), y: s.markets[tag].price[g], supply: s.markets[tag].supply?.[g] || 0, demand: s.markets[tag].demand?.[g] || 0 }));
+        const cur = marketOfTag(data, tag);
+        const d = dayOf(data.date);
+        if (cur && Number.isFinite(cur.prices?.[g]) && !pts.some(p => p.x === d)) pts.push({ x: d, y: cur.prices[g], supply: cur.supply?.[g] || 0, demand: cur.demand?.[g] || 0 });
+        return pts.sort((a, b) => a.x - b.x);
+      }
+      if (scope === "world") {
+        const ph = data.priceHistory;
+        if (!ph?.goods?.[g]) return [];
+        const end = dayOf(ph.end), list = ph.goods[g];
+        return list.map((y, i) => ({ x: end - (list.length - 1 - i) * (ph.stepDays || 7), y }));
+      }
+      return (data.history || []).filter(s => Number.isFinite(s.price?.[g]) && dayOf(s.date) !== null)
+        .map(s => ({ x: dayOf(s.date), y: s.price[g], supply: s.supply?.[g], demand: s.demand?.[g] }));
+    }
+
+    /** Zeilen fuer Karten und Kurszettel. */
+    function rows(data, scope) {
+      const goods = data.world?.goods || {};
+      const fm = scope === "foreign" ? marketOfTag(data, state.foreign) : null;
+      const has = g => (scope === "foreign" ? Number.isFinite(fm?.prices?.[g]) : goods[g] || (scope === "world" && data.priceHistory?.goods?.[g]));
+      return Object.keys(model.goods).filter(has).map(g => {
+        const w = goods[g] || {};
+        const series = closes(data, scope, g);
+        let price, ch, chLabel, own = null;
+        if (scope === "foreign") {
+          price = fm.prices[g];
+          const at = series.findIndex(p => p.x === dayOf(data.date));
+          ch = at > 0 ? pct(series[at].y, series[at - 1].y) : null;
+          chLabel = at > 0 ? t("exSincePrev", { date: dateOf(series[at - 1].x) }) : "";
+          own = Number.isFinite(w.price) ? pct(price, w.price) : null; // Abstand zu deinem Markt
+        } else if (scope === "world") {
+          price = series.length ? series[series.length - 1].y : w.worldPrice ?? null;
+          ch = series.length > 4 ? pct(price, series[series.length - 5].y) : null;
+          chLabel = t("ex4w");
+        } else {
+          price = w.price ?? null;
+          const at = series.findIndex(p => p.x === dayOf(data.date));
+          ch = at > 0 ? pct(series[at].y, series[at - 1].y) : null;
+          chLabel = at > 0 ? t("exSincePrev", { date: dateOf(series[at - 1].x) }) : "";
+        }
+        const supply = scope === "foreign" ? fm.supply?.[g] ?? 0 : scope === "world" ? w.wp ?? null : w.mp ?? null;
+        const demand = scope === "foreign" ? fm.demand?.[g] ?? 0 : scope === "world" ? w.wc ?? null : w.mc ?? null;
+        return { g, price, ch, chLabel, own, ch52: scope === "world" && series.length > 1 ? pct(price, series[0].y) : null,
+          series, supply, demand, value: (demand || 0) * (price || 0) };
+      });
+    }
+
+    /** Neuer Datenstand: Karten mit geaendertem Kurs leuchten gruen/rot, neu aufgerueckte Waren gelb (einmalig). */
+    function flashes(data, scope, top) {
+      const key = scope === "foreign" ? "foreign:" + state.foreign : scope; // je fremdem Markt getrennt merken
+      const stamp = (scope === "world" ? data.priceHistory?.end : null) || data.date || "";
+      let prev = seen[key];
+      if (!prev && scope === "market") {
+        // nach dem Neuladen: mit dem Save davor vergleichen (gleiche Rangfolge: Nachfrage x Kurs)
+        const hist = data.history || [];
+        const at = hist.findIndex(s => s.date === data.date);
+        const before = at > 0 ? hist[at - 1] : null;
+        if (before) {
+          const ranked = Object.keys(before.demand || {}).filter(g => before.demand[g] > 0 && Number.isFinite(before.price?.[g]))
+            .sort((a, b) => before.demand[b] * before.price[b] - before.demand[a] * before.price[a]).slice(0, 6);
+          prev = { stamp: before.date, prices: Object.fromEntries(ranked.map(g => [g, before.price[g]])) };
+        }
+      }
+      const now = { stamp, prices: Object.fromEntries(top.map(x => [x.g, x.price])) };
+      const out = {};
+      if (prev && prev.stamp !== stamp) {
+        for (const x of top) {
+          if (!(x.g in prev.prices)) out[x.g] = "flash-new";
+          else if (Number.isFinite(x.price) && Math.abs(x.price - prev.prices[x.g]) >= 0.005) out[x.g] = x.price > prev.prices[x.g] ? "flash-up" : "flash-down";
+        }
+      }
+      if (!prev || prev.stamp !== stamp) seen[key] = now;
+      return out;
+    }
+
+    function topCards(list, scope, data) {
+      const top = list.filter(x => x.demand > 0).sort((a, b) => b.value - a.value).slice(0, 6);
+      if (!top.length) return null;
+      const flash = flashes(data, scope, top);
+      return h("section", {},
+        h("h2", { class: "ex-h" }, t("exTop")),
+        h("p", { class: "muted small" }, scope === "world" ? t("exTopIntroWorld") : scope === "foreign" ? t("exTopIntroForeign", { market: cName(state.foreign) }) : t("exTopIntro")),
+        h("div", { class: "ex-top" }, top.map((x, i) => h("button", { type: "button", class: "ex-card card" + (x.g === state.selected[scope] ? " on" : "") + (flash[x.g] ? " " + flash[x.g] : ""),
+          "data-key": "ex-top-" + x.g, "data-flash": flash[x.g] || null, onclick: () => { state.selected[scope] = x.g; app.rerender(); } },
+          h("span", { class: "ex-rank" }, flash[x.g] === "flash-new" ? h("span", { class: "pill ex-new" }, t("exNew")) : null, String(i + 1)),
+          h("span", { class: "ex-card-head" }, icon(model.goods[x.g].icon, 30), h("b", {}, n(model.goods[x.g]))),
+          h("span", { class: "ex-card-val" }, h("span", { class: "big" }, money(x.price)), x.ch !== null ? change(x.ch) : null),
+          h("small", { class: "muted" }, t("exDemandRow", { n: num(x.demand, 0), v: num(x.value / 1000, 1) })),
+          sparkline(x.series.slice(-26).map(p => p.y), { width: 150, height: 28, color: COLORS.spark })))));
+    }
+
+    function chartPanel(data, scope, x) {
+      const g = x.g, good = model.goods[g];
+      const all = x.series;
+      const endDay = all.length ? all[all.length - 1].x : dayOf(data.date);
+      const pts = state.range ? all.filter(p => p.x > endDay - state.range * 7) : all;
+      // Weltmarkt: Wochenkurse -> Kerzen zu je 2 Wochen; dein Markt: eine Kerze je eingelesenem Save
+      const label = (a, b) => (a === b ? dateOf(b) : dateOf(a) + " – " + dateOf(b));
+      const candles = scope === "world" ? toCandles(pts, 2, label) : toCandles(pts, 1, label);
+      const volume = scope !== "world" ? pts.filter(p => Number.isFinite(p.supply)).map(p => ({ x1: p.x, a: p.supply, b: p.demand })) : [];
+      const base = good.cost;
+      const ys = all.map(p => p.y);
+      const ranges = h("div", { class: "seg", role: "group", "aria-label": t("exRange") }, RANGES.map(([w, lbl]) =>
+        h("button", { type: "button", class: state.range === w ? "on" : null, "aria-pressed": String(state.range === w), "data-key": "ex-range-" + w,
+          onclick: () => { state.range = w; app.rerender(); } }, t(lbl))));
+      const legend = h("div", { class: "ex-legend" },
+        h("span", {}, h("span", { class: "key-candle up" }), t("exUp")), h("span", {}, h("span", { class: "key-candle down" }), t("exDown")),
+        base ? h("span", {}, h("span", { class: "key ref" }), t("exBase", { p: num(base, 0) })) : null,
+        volume.length ? [h("span", {}, h("span", { class: "key", style: "background:" + COLORS.supply }), t("exSupply")),
+          h("span", {}, h("span", { class: "key", style: "background:" + COLORS.demand }), t("exDemand"))] : null);
+      const chart = candles.length
+        ? candleChart({ candles, volume, volColors: [COLORS.supply, COLORS.demand], volLabels: [t("exSupply"), t("exDemand")],
+          refs: base ? [{ y: base, label: "£" + num(base, 0) }] : [], yLabel: v => "£" + num(v, v < 10 ? 2 : 0), tipLabel: money, yVolLabel: v => num(v, 0),
+          xLabel: d => dateOf(d).replace(/\.\d+$/, ""), ariaLabel: t("exChartAria", { good: n(good) }) })
+        : null;
+      const maxSD = Math.max(x.supply || 0, x.demand || 0, 1);
+      const bar = (lbl, v, color) => h("div", { class: "ex-bar" }, h("span", { class: "ex-bar-label" }, h("span", { class: "key", style: "background:" + color }), lbl),
+        h("span", { class: "ex-bar-track" }, h("span", { style: `width:${(100 * (v || 0) / maxSD).toFixed(1)}%;background:${color}` })),
+        h("b", {}, num(v || 0, 0)));
+      const bal = (x.supply || 0) - (x.demand || 0);
+      const hist = scope === "world" ? 0 : pts.length;
+      return h("section", { class: "card ex-chart", id: "ex-chart" },
+        h("div", { class: "ex-chart-head" },
+          icon(good.icon, 40), h("div", {}, h("h2", {}, n(good)), h("small", { class: "muted" }, scope === "world" ? t("exAsOfWorld", { date: data.priceHistory?.end || data.date || "?" }) : t("exAsOf", { date: data.date || "?" }))),
+          h("div", { class: "ex-quote" },
+            h("span", { class: "big" }, money(x.price)),
+            x.ch !== null ? h("span", {}, change(x.ch), h("small", { class: "muted" }, " " + x.chLabel)) : null,
+            scope === "foreign" && x.own !== null ? h("span", {}, change(x.own), h("small", { class: "muted" }, " " + t("exVsOwn"))) : null,
+            h("small", { class: "muted" }, (scope === "world" ? t("exQuoteWorld") : scope === "foreign" ? t("exQuoteForeign", { market: cName(state.foreign) })
+              + (marketOfTag(data, state.foreign)?.estimated ? " (" + t("exEstimated") + ")" : "") : t("exQuoteMarket")) + " · " + t("exBase", { p: num(base || 0, 0) })))),
+        ys.length > 1 ? h("div", { class: "ex-stats" },
+          h("span", {}, h("small", { class: "muted" }, t("exHigh")), " ", h("b", {}, money(Math.max(...ys)))),
+          h("span", {}, h("small", { class: "muted" }, t("exLow")), " ", h("b", {}, money(Math.min(...ys)))),
+          scope === "world" ? h("span", {}, h("small", { class: "muted" }, t("ex52Change")), " ", change(x.ch52)) : null,
+          h("span", {}, h("small", { class: "muted" }, scope === "world" ? t("exCandlesWorld") : t("exCandlesMarket", { n: ys.length })))) : null,
+        h("div", { class: "ex-tools" }, ranges, legend),
+        chart || h("p", { class: "muted" }, t("exNoHistory")),
+        scope !== "world" && hist < 2 ? h("p", { class: "muted small" }, scope === "foreign" ? t("exSdCollectForeign") : t("exSdCollect", { n: hist })) : null,
+        h("h3", {}, scope === "world" ? t("exSdTitleWorld") : scope === "foreign" ? t("exSdTitleForeign", { market: cName(state.foreign) }) : t("exSdTitle")),
+        h("div", { class: "ex-bars" }, bar(t("exSupply"), x.supply, COLORS.supply), bar(t("exDemand"), x.demand, COLORS.demand),
+          h("p", { class: "small" }, t("exBalance") + " ", h("b", { class: bal < 0 ? "neg" : "pos" }, (bal > 0 ? "+" : bal < 0 ? "−" : "") + num(Math.abs(bal), 0)),
+            " · " + t("exCoverage", { p: x.demand ? num(100 * (x.supply || 0) / x.demand, 0) : "–" }))),
+        h("p", { class: "muted small" }, t("exSdNote")),
+        h("details", { class: "ex-table" }, h("summary", {}, t("exTable")),
+          h("div", { class: "scroll" }, h("table", { class: "eco-table" },
+            h("thead", {}, h("tr", {}, h("th", {}, t("exPeriod")), ...["O", "H", "L", "C"].map(k => h("th", { class: "num" }, t("ex" + k))))),
+            h("tbody", {}, candles.slice().reverse().map(c => h("tr", {}, h("td", {}, c.label),
+              ...[c.o, c.h, c.l, c.c].map(v => h("td", { class: "num" }, money(v))))))))));
+    }
+
+    function ticker(list, scope) {
+      const fold = v => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+      const q = fold(state.query.trim());
+      const shown = list.filter(x => !q || fold(n(model.goods[x.g])).includes(q) || fold(model.goods[x.g].en).includes(q) || fold(model.goods[x.g].de).includes(q) || x.g.includes(q))
+        .sort((a, b) => b.value - a.value || n(model.goods[a.g]).localeCompare(n(model.goods[b.g])));
+      return h("section", { class: "card" },
+        h("div", { class: "fin-tools" }, h("h2", {}, t("exTicker")),
+          h("input", { type: "search", placeholder: t("exSearch"), value: state.query, "data-key": "ex-search", "aria-label": t("exSearch"),
+            oninput: e => { state.query = e.target.value; app.rerender(); } })),
+        h("div", { class: "scroll" }, h("table", { class: "eco-table ex-ticker" },
+          h("thead", {}, h("tr", {}, h("th", {}, t("good")), h("th", { class: "num" }, t("exPrice")),
+            h("th", { class: "num" }, scope === "world" ? t("ex4w") : t("exChange")), scope === "world" ? h("th", { class: "num" }, t("ex52w")) : null,
+            scope === "foreign" ? h("th", { class: "num", title: t("exVsOwnTitle") }, t("exVsOwn")) : null,
+            h("th", {}, t("exTrend")), h("th", { class: "num" }, t("exSupply")), h("th", { class: "num" }, t("exDemand")))),
+          h("tbody", {}, shown.map(x => h("tr", { class: x.g === state.selected[scope] ? "on" : null, "data-good": x.g },
+            h("td", {}, h("button", { type: "button", class: "link ex-pick", "data-key": "ex-pick-" + x.g,
+              onclick: () => { state.selected[scope] = x.g; app.rerender(); document.getElementById("ex-chart")?.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+              icon(model.goods[x.g].icon, 20), n(model.goods[x.g]))),
+            h("td", { class: "num" }, money(x.price)),
+            h("td", { class: "num" }, change(x.ch)),
+            scope === "world" ? h("td", { class: "num" }, change(x.ch52)) : null,
+            scope === "foreign" ? h("td", { class: "num" }, change(x.own)) : null,
+            h("td", {}, sparkline(x.series.map(p => p.y), { color: COLORS.spark })),
+            h("td", { class: "num" }, x.supply === null ? "–" : num(x.supply, 0)),
+            h("td", { class: "num" }, x.demand === null ? "–" : num(x.demand, 0))))))));
+    }
+
+    return {
+      render(data) {
+        const others = foreignMarkets(data);
+        if (!state.foreign || !others.some(m => m.leader === state.foreign)) state.foreign = others[0]?.leader || null;
+        if (state.scope === "foreign" && !state.foreign) state.scope = "market";
+        const scope = state.scope;
+        const list = rows(data, scope);
+        const watchMarket = tag => {
+          // ab jetzt bei jedem Save mitschreiben (hoechstens 5 Maerkte)
+          app.store.updateProfile(p => { if (p.economy) p.economy.watch = [tag, ...(p.economy.watch || []).filter(x => x !== tag)].slice(0, 5); }, "plan");
+        };
+        const scopes = h("div", { class: "ex-scope-row" },
+          h("div", { class: "seg tabs ex-scopes", role: "group", "aria-label": t("exScope") },
+            [["market", t("exScopeMarket")], ["world", t("exScopeWorld")], others.length ? ["foreign", t("exScopeForeign")] : null].filter(Boolean).map(([id, lbl]) =>
+              h("button", { type: "button", class: scope === id ? "on" : null, "aria-pressed": String(scope === id), "data-key": "ex-scope-" + id,
+                onclick: () => { state.scope = id; if (id === "foreign" && state.foreign) watchMarket(state.foreign); app.rerender(); } }, lbl))),
+          others.length ? h("label", { class: "ex-foreign" + (scope === "foreign" ? "" : " dim") }, h("span", { class: "sr" }, t("exForeignPick")),
+            h("select", { "data-key": "ex-foreign", "aria-label": t("exForeignPick"),
+              onchange: e => { state.foreign = e.target.value; state.scope = "foreign"; watchMarket(state.foreign); app.rerender(); } },
+              others.map(m => h("option", { value: m.leader, selected: m.leader === state.foreign },
+                cName(m.leader) + (m.members.length > 1 ? " " + t("exMarketMembers", { n: m.members.length }) : "") + (m.estimated ? " · " + t("exEstimated") : ""))))) : null);
+        if (!list.length) return h("div", { class: "exchange" }, scopes, h("p", { class: "muted" }, t("bldReload")));
+        const pick = list.filter(x => x.demand > 0).sort((a, b) => b.value - a.value)[0] || list[0];
+        if (!state.selected[scope] || !list.some(x => x.g === state.selected[scope])) state.selected[scope] = pick.g;
+        const x = list.find(y => y.g === state.selected[scope]);
+        return h("div", { class: "exchange" },
+          scopes,
+          h("p", { class: "muted small basis" }, scope === "world"
+            ? (data.priceHistory ? t("exIntroWorld", { n: Object.values(data.priceHistory.goods)[0]?.length || 0 }) : t("exIntroNoHistory"))
+            : scope === "foreign"
+              ? (() => {
+                const fm = marketOfTag(data, state.foreign);
+                const names = (fm?.members || []).map(cName);
+                const members = names.length > 8 ? t("exMembersMore", { list: names.slice(0, 8).join(", "), n: names.length - 8 }) : names.join(", ");
+                return [t("exIntroForeign", { market: cName(state.foreign), members }), " ",
+                  fm?.estimated ? h("b", { class: "ex-est" }, t("exEstimatedNote")) : t("exStoredNote")];
+              })()
+              : t("exIntroMarket", { n: (data.history || []).length })),
+          topCards(list, scope, data),
+          chartPanel(data, scope, x),
+          ticker(list, scope));
+      },
+    };
+  }
+
+  root.V3.exchange = createExchange;
+})(window);
+
+</script>
 <script>/* view_economy.js */
 /* Ansicht "Wirtschaft": Engpaesse, Ueberschuesse, bessere Verfahren und ein Ausgleichsplan – aus dem Spielstand. */
 (function (root) {
@@ -3743,6 +4612,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     const { model, store } = app;
 
     let tab = "overview";
+    let scope = "country"; // Engpaesse fuer dein Land oder deinen ganzen Markt
     let query = "";
     let onlyProduction = true;
     const pretty = key => String(key || "").replace(/^(STATE_|building_)/i, "").toLowerCase().split("_")
@@ -3831,6 +4701,80 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     }
 
     let worldAll = false;
+    let finSort = { key: "gdp", dir: -1 }, finQuery = "";
+    const exchange = root.V3.exchange(app);
+    /** Geldbetraege kompakt: £7,73 Mio, £54,9 Tsd (EN: £7.73 M, £54.9 k). */
+    function money(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return "–";
+      const a = Math.abs(v);
+      const [d, u] = a >= 1e9 ? [1e9, t("unitBn")] : a >= 1e6 ? [1e6, t("unitM")] : a >= 1e3 ? [1e3, t("unitK")] : [1, ""];
+      const x = a / d;
+      return (v < 0 ? "−" : "") + "£" + num(x, d > 1 ? (x < 10 ? 2 : x < 100 ? 1 : 0) : 0) + (u ? " " + u : "");
+    }
+
+    /** Staatsfinanzen: eigenes Land als Kennzahlen, darunter alle Laender (sortier- und durchsuchbar). */
+    function financeSection(data) {
+      const list = data.finance;
+      if (!list) return h("p", { class: "muted" }, data.world ? t("finReload") : t("bldReload"));
+      if (!list.length) return h("p", { class: "muted" }, t("finNoData"));
+      const own = list.find(f => f.tag === data.country);
+      const byGdp = list.slice().sort((a, b) => (b.gdp || 0) - (a.gdp || 0));
+      const members = new Set(data.world?.marketMembers || []);
+      const tile = (label, value, sub, cls) => h("div", { class: "fin-tile card" }, h("small", { class: "muted" }, label),
+        h("span", { class: "big " + (cls || "") }, value), sub ? h("small", { class: "muted" }, sub) : null);
+      let tiles = null;
+      if (own) {
+        const ofGdp = v => (own.gdp ? t("finOfGdp", { p: num(100 * v / own.gdp, 1) + " %" }) : null);
+        let outlook = null;
+        if (own.balance !== null) {
+          if (own.balance < 0 && own.reserves > 0) {
+            const weeks = Math.floor(own.reserves / -own.balance);
+            outlook = t("finLasts", { weeks: num(weeks, 0), years: num(weeks / 52, 1) });
+          } else if (own.balance < 0) outlook = t("finDebtGrows", { v: money(-own.balance) });
+          else if (own.debt > 0) outlook = t("finDebtFree", { weeks: num(Math.ceil(own.debt / Math.max(1, own.balance)), 0) });
+          else outlook = t("finSurplus");
+        }
+        tiles = h("div", { class: "fin-tiles" },
+          own.debt > 0 ? tile(t("finDebt"), money(own.debt), ofGdp(own.debt), "neg") : tile(t("finReserves"), money(own.reserves), ofGdp(own.reserves)),
+          tile(t("finGdp"), money(own.gdp), t("finRank", { rank: byGdp.indexOf(own) + 1, n: list.length })),
+          tile(t("finIncome"), money(own.income)),
+          tile(t("finExpenses"), money(own.expenses)),
+          tile(t("finBalance"), (own.balance > 0 ? "+" : "") + money(own.balance), outlook, own.balance < 0 ? "neg" : "pos"));
+      }
+      const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const q = fold(finQuery.trim());
+      const rows = list.filter(f => !q || fold(f.tag).includes(q) || fold(cName(f.tag)).includes(q))
+        .sort((a, b) => {
+          if (finSort.key === "name") return finSort.dir * cName(a.tag).localeCompare(cName(b.tag));
+          return finSort.dir * ((a[finSort.key] ?? -Infinity) - (b[finSort.key] ?? -Infinity));
+        });
+      const cols = [["name", t("finCountry")], ["gdp", t("finGdp")], ["reserves", t("finReserves")], ["debt", t("finDebt")],
+        ["income", t("finIncome")], ["expenses", t("finExpenses")], ["balance", t("finBalance")]];
+      const th = ([key, label]) => h("th", { class: (key === "name" ? "" : "num ") + "sortable", "aria-sort": finSort.key === key ? (finSort.dir < 0 ? "descending" : "ascending") : null },
+        h("button", { type: "button", class: "link", "data-key": "fin-sort-" + key,
+          onclick: () => { finSort = finSort.key === key ? { key, dir: -finSort.dir } : { key, dir: key === "name" ? 1 : -1 }; app.rerender(); } },
+          label + (finSort.key === key ? (finSort.dir < 0 ? " ▾" : " ▴") : "")));
+      const swatch = tag => { const c = model.data.countries[tag]?.color || store.state.countryColors?.[tag];
+        return h("span", { class: "swatch", style: Array.isArray(c) ? "background:rgb(" + c.join(" ") + ")" : null, "aria-hidden": "true" }); };
+      return h("div", {},
+        h("p", { class: "muted small basis" }, t("finIntro")),
+        tiles,
+        h("section", { class: "card" },
+          h("div", { class: "fin-tools" }, h("h2", {}, t("finAll", { n: list.length })),
+            h("input", { type: "search", placeholder: t("countrySearch"), value: finQuery, "data-key": "fin-search", "aria-label": t("countrySearch"),
+              oninput: e => { finQuery = e.target.value; app.rerender(); } })),
+          h("div", { class: "scroll" }, h("table", { class: "eco-table fin" },
+            h("thead", {}, h("tr", {}, cols.map(th))),
+            h("tbody", {}, rows.map(f => h("tr", { class: f.tag === data.country ? "own" : null, "data-tag": f.tag },
+              h("td", {}, h("span", { class: "c-name" }, swatch(f.tag), cName(f.tag), h("small", { class: "muted" }, " " + f.tag),
+                f.tag === data.country ? h("span", { class: "pill c-badge" }, t("finYou")) : members.has(f.tag) ? h("span", { class: "pill c-badge" }, t("finMarket")) : null)),
+              h("td", { class: "num" }, money(f.gdp)),
+              h("td", { class: "num" }, f.reserves ? money(f.reserves) : "–"),
+              h("td", { class: "num" + (f.debt ? " neg" : "") }, f.debt ? money(f.debt) : "–"),
+              h("td", { class: "num" }, money(f.income)),
+              h("td", { class: "num" }, money(f.expenses)),
+              h("td", { class: "num " + (f.balance < 0 ? "neg" : f.balance > 0 ? "pos" : "") }, (f.balance > 0 ? "+" : "") + money(f.balance)))))))));
+    }
     const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
     const sign = v => (v > 0 ? "+" : "") + num(v, 0);
 
@@ -3882,11 +4826,12 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       if (!price || !base) return h("td", { class: "num muted" }, "–");
       const d = price / base - 1;
       return h("td", { class: "num nowrap", title: t("priceTitle", { base: num(base, 0) }) + (w?.price ? "" : " · " + t("priceWorld"))
+        + (w?.price && w.priceSource === "estimate" ? " · " + t("priceEstimated") : "")
         + (w?.worldPrice ? " · " + t("priceWorldAvg", { p: num(w.worldPrice, 1) }) : "") },
         "£" + num(price, 1), " ", h("small", { class: d > 0.2 ? "neg" : d < -0.2 ? "pos" : "muted" }, pct(d)));
     }
 
-    function balanceTable(rows, kind) {
+    function balanceTable(rows, kind, flows) {
       return h("table", { class: "eco-table" },
         h("thead", {}, h("tr", {},
           h("th", {}, t("good")), h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")),
@@ -3899,12 +4844,12 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
           h("td", { class: "num " + (kind === "deficit" ? "neg" : "pos") }, (r.net > 0 ? "+" : "") + num(r.net, 0)),
           h("td", {}, bar(r.coverage), " ", h("small", { class: "muted" }, r.coverage === null ? "" : num(r.coverage * 100, 0) + " %")),
           priceCell(r.good),
-          kind === "deficit" ? h("td", {}, deficitButton(r.good)) : null))));
+          kind === "deficit" ? h("td", {}, deficitButton(r.good, flows)) : null))));
     }
 
     /** Engpass als Ziel in den aktiven Plan uebernehmen (aufgerundet) und zum Planer springen. */
-    function deficitButton(good) {
-      const d = eco.deficitOf(store.profile.economy, good);
+    function deficitButton(good, flows) {
+      const d = eco.deficitOf(flows || store.profile.economy, good);
       if (!d || !(model.producers[good] || []).length) return null;
       return h("button", { type: "button", class: "ghost small", "data-key": "deficit-" + good, title: t("balanceDeficitTitle", { n: num(d, 0) }),
         onclick: () => {
@@ -3969,23 +4914,37 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         }
         const used = new Set((data.buildings || []).flatMap(b => b.pms));
         const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
-        const tabs = h("div", { class: "seg", role: "group", style: "margin-bottom:1rem" },
-          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")]].map(([id, label]) =>
+        const tabs = h("div", { class: "seg tabs", role: "group", style: "margin-bottom:1rem" },
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
             h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
               onclick: () => { tab = id; app.rerender(); } }, label)));
         if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
         if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
-        const bal = eco.balance(data, g => !!model.goods[g]);
+        if (tab === "finance") return h("div", { class: "economy-view" }, head, tabs, financeSection(data));
+        if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
+        // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)
+        const members = data.world?.marketMembers || [];
+        const marketFlows = data.world ? {
+          produced: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mp])),
+          consumed: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mc])) } : null;
+        if (scope === "market" && !(marketFlows && members.length > 1)) scope = "country";
+        const flows = scope === "market" ? marketFlows : data;
+        const scopeSwitch = marketFlows && members.length > 1 ? h("div", { class: "seg", role: "group", "aria-label": t("ecoScope") },
+          [["country", t("ecoScopeCountry")], ["market", t("ecoScopeMarket", { n: members.length })]].map(([id, label]) =>
+            h("button", { type: "button", class: scope === id ? "on" : null, "aria-pressed": String(scope === id), "data-key": "scope-" + id,
+              title: id === "market" ? members.map(cName).join(", ") : null, onclick: () => { scope = id; app.rerender(); } }, label))) : null;
+        const bal = eco.balance(flows, g => !!model.goods[g]);
         const plan = eco.balancingPlan(model, bal, profile.plan.pms);
         const res = plan.targets.length ? solve(model, plan, profile.research) : null;
         const notProducible = bal.deficits.filter(r => !(model.producers[r.good] || []).length);
 
         return h("div", { class: "economy-view" }, head, tabs,
-          h("p", { class: "muted small basis" }, t("ecoBasis")),
+          h("div", { class: "eco-scope" }, scopeSwitch,
+            h("p", { class: "muted small basis" }, scope === "market" ? t("ecoBasisMarket", { members: members.map(cName).join(", ") }) : t("ecoBasis"))),
           h("div", { class: "eco-grid" },
             h("section", { class: "card" },
               h("h2", {}, t("ecoDeficits"), " ", h("span", { class: "count" }, bal.deficits.length)),
-              bal.deficits.length ? balanceTable(bal.deficits, "deficit") : h("p", { class: "muted" }, t("ecoNoDeficits"))),
+              bal.deficits.length ? balanceTable(bal.deficits, "deficit", flows) : h("p", { class: "muted" }, t("ecoNoDeficits"))),
             h("section", { class: "card summary" },
               h("h2", {}, t("ecoBuildToBalance")),
               res && res.buildings.length ? [
@@ -4341,8 +5300,24 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         p.plan.countryBonus = Object.fromEntries(Object.entries(bonus).map(([b, v]) => [b, v.pct]));
         if (r.colors && Object.keys(r.colors).length) setTimeout(() => store.addCountryColors(r.colors), 0);
         p.laws = r.laws || null;
+        // Boerse: Kurs, Angebot und Nachfrage deines Markts je Save sammeln (gleiches Datum ersetzt, nach Datum sortiert)
+        const key = d => { const [y, m, dd] = String(d || "0.0.0").split(".").map(Number); return y * 10000 + (m || 0) * 100 + (dd || 0); };
+        // fremde Maerkte, die du dir in der Boerse ansiehst (hoechstens 5), bekommen ebenfalls einen Verlauf
+        const watch = (p.economy?.watch || []).slice(0, 5);
+        let history = (p.economy?.history || []).filter(s => s.date !== r.date);
+        if (r.world && r.date) {
+          const snap = { date: r.date, price: {}, supply: {}, demand: {} };
+          for (const [g, w] of Object.entries(r.world.goods || {})) {
+            if (Number.isFinite(w.price)) snap.price[g] = w.price;
+            snap.supply[g] = w.mp; snap.demand[g] = w.mc;
+          }
+          const others = Object.fromEntries((r.world.markets || []).filter(m => watch.includes(m.leader))
+            .map(m => [m.leader, { price: m.prices, supply: m.supply, demand: m.demand }]));
+          if (Object.keys(others).length) snap.markets = others;
+          history = [...history, snap].sort((a, b) => key(a.date) - key(b.date)).slice(-120);
+        }
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
-          population: r.population || null,
+          population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
             throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;

@@ -237,7 +237,10 @@
       const residual = b.throughput - 1 - scale(b.staffed) - tech;
       sitesByState[b.state] = { levels: b.levels, staffed: b.staffed, residual, stateName: b.stateName };
     }
+    // Lokaler Preis: Verhaeltnis Umsatz/Menge im Staat zu Umsatz/Menge im Markt (beides geschaetzt, Fehler heben sich auf),
+    // angewendet auf den gespeicherten Marktpreis
     const marketPrice = ctx.marketPrice?.[main] || null;
+    const marketEstimate = ctx.marketPriceEstimate?.[main] || marketPrice;
     // Landesbonus ohne Staatsmerkmale: aus den bestehenden Standorten gemessen (nach Stufen gewichtet), sonst der Durchschnitt
     const siteList = Object.values(sitesByState);
     const lv = siteList.reduce((a, s) => a + s.levels, 0);
@@ -262,10 +265,10 @@
       const need = x * jobs;
       const staffShare = Math.min(need > 0 ? Math.min(1, pop.available / need) : 1, free !== null && x > 0 ? Math.min(1, free / x) : 1);
       const lp = localPrice[state] ? localPrice[state].reduce((a, b) => a + b, 0) / localPrice[state].length : null;
-      const priceFactor = lp && marketPrice ? lp / marketPrice : 1;
+      const priceFactor = lp && marketEstimate ? lp / marketEstimate : 1;
       out.push({ state: Number(state), stateName: pop.stateName, existing: site ? site.levels : 0, staffed,
         residual: Math.round(residual * 1000) / 1000, throughput: Math.round(thr * 1000) / 1000,
-        localPrice: lp ? Math.round(lp * 100) / 100 : null, good: main,
+        localPrice: lp ? Math.round((marketPrice ? marketPrice * priceFactor : lp) * 100) / 100 : null, good: main,
         deposit: deposit ? { kind: deposit.kind, cap: deposit.cap, free, undiscovered: deposit.undiscovered || 0 } : null,
         traits: traits.map(t => ({ key: t.key, name: t.name, bonus: t.bonus })),
         jobsNeeded: Math.round(need), available: pop.available, staffShare, score: thr * priceFactor * staffShare + (site ? 1e-3 : 0) });

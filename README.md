@@ -16,7 +16,7 @@ Inoffizielle Planungshilfe für Victoria 3 (Datenstand 1.15.3, Grundspiel, aus d
 |---|---|
 | **Waren** | Woraus wird eine Ware hergestellt, wofür wird sie verwendet? Mit Flowchart über bis zu 3 Stufen. Jedes Symbol ist anklickbar. |
 | **Planer** | Zielmenge pro Woche eingeben, z. B. 650 Stahl. Du siehst, wie viele Stufen von jedem Gebäude du brauchst, bis hinunter zu den Minen. Quelle (Gebäude oder Zukauf) und Verfahren stellst du direkt in der Zeile der jeweiligen Ware ein. |
-| **Wirtschaft** | Nach dem Einlesen eines Spielstands: Engpässe (Gebäude verbrauchen mehr, als du herstellst), Überschüsse, schon erforschte bessere Verfahren mit Mehrausstoß und ein Ausgleichsplan („+11 Stahlwerke …“), der sich als eigener Plan im Planer öffnen lässt. Unter „Gebäude“ steht jedes deiner Gebäude einzeln: Staat, Stufen, besetzte Stufen, Durchsatz, Verfahren und Warenflüsse. Unter „Weltmarkt“ findest du die Gebäudebilanz aller Länder: Welt, dein Markt (mit Mitgliedern), dein Anteil sowie Bezugsquellen und Abnehmer je Ware. |
+| **Wirtschaft** | Nach dem Einlesen eines Spielstands: Engpässe (Gebäude verbrauchen mehr, als du herstellst), Überschüsse, schon erforschte bessere Verfahren mit Mehrausstoß und ein Ausgleichsplan („+11 Stahlwerke …“), der sich als eigener Plan im Planer öffnen lässt. Unter „Gebäude“ steht jedes deiner Gebäude einzeln: Staat, Stufen, besetzte Stufen, Durchsatz, Verfahren und Warenflüsse. Unter „Weltmarkt“ findest du die Gebäudebilanz aller Länder: Welt, dein Markt (mit Mitgliedern), dein Anteil sowie Bezugsquellen und Abnehmer je Ware. Unter „Börse“ gibt es Kerzencharts (grün steigend, rot fallend) mit Angebot und Nachfrage, die meistgefragten Waren (leuchten bei neuem Kurs grün/rot, neu in der Liste gelb) und einen Kurszettel, jeweils für drei Bereiche: **Dein Markt** (eine Kerze je eingelesenem Save), **Weltmarkt** (Kursverlauf der letzten 52 Wochen aus dem Save, Kerzen zu je 2 Wochen) und **Fremder Markt** per Auswahlfeld (Kurse im Vergleich zu deinem Markt; wo das Spiel keine Kurse speichert, geschätzt, typisch ± 25 %). Unter „Staatsfinanzen“ stehen für jedes Land Goldreserven oder Schulden, BIP, Einnahmen, Ausgaben und Saldo pro Woche, sortier- und durchsuchbar; für dein Land mit Reichweite der Reserven bzw. Schuldenentwicklung. |
 | **Forschung** | Erforschte Technologien anklicken; das Häkchen über einer Epoche markiert die ganze Spalte. Forschungsboni fließen automatisch in den Planer ein. |
 | **Spiele** | Neues Spiel mit Land und dessen Startforschung von 1836, gespeicherte Pläne, Backup als Datei, Spielstand einlesen (experimentell). Die Länderauswahl ist durchsuchbar (Name oder Kürzel) und enthält alle 735 Länder der Spieldateien, auch formbare und freilassbare Nationen wie Deutschland oder Italien. |
 
@@ -49,7 +49,10 @@ Sobald ein Save eingelesen ist, rechnet der Planer mit deinem echten Spielstand 
 
 ### Preise
 
-- Drei Ebenen aus dem Save, jeweils Umsatz ÷ Ausstoß der Gebäude: **Weltpreis** (Mittel über alle Märkte), **Marktpreis** deines Markts, **lokaler Preis** im Staat (bei „Wo bauen?“).
+- **Gespeicherte Kurse:** Das Spiel speichert Kurse je Ware für deinen Markt (und weitere Märkte) sowie den Weltmarkt-Kursverlauf der letzten 52 Wochen. Diese Werte nutzt der Atlas direkt.
+- **Geschätzte Kurse:** Für Märkte ohne gespeicherte Kurse (z. B. den britischen) rechnet er: Weltmarkt-Kurs × (Umsatz ÷ Menge der Gebäude im Markt) ÷ (Umsatz ÷ Menge weltweit). Gegen gespeicherte Kurse geprüft liegt das im Mittel 23 % daneben, deshalb steht dort „geschätzt“.
+
+- **Lokaler Preis** im Staat (bei „Wo bauen?“): Marktkurs × (Umsatz ÷ Menge der Gebäude im Staat) ÷ (Umsatz ÷ Menge im Markt).
 - **Preis nach dem Bau:** Preis = Grundpreis × (1 + 0,75 × (Nachfrage − Angebot) ÷ min(Nachfrage, Angebot)), höchstens ±75 %. Das Verhältnis Nachfrage/Angebot wird aus dem aktuellen Preis zurückgerechnet (der Verbrauch der Bevölkerung steht nicht im Save). Neue Stufen erhöhen das Angebot, ihr Verbrauch die Nachfrage der Vorstufen.
 - **Warenmarge je Stufe** = Ausstoß × Preis − Eingänge × Preis, zu den Preisen nach dem Bau, ohne Löhne.
 

@@ -439,6 +439,130 @@
     }
     const isCountry = id => Object.prototype.hasOwnProperty.call(countries, id);
 
+    // 2b) Staatsfinanzen. Im Laendereintrag steckt ein Block mit
+    //     - zwei Festkommafeldern, von denen je Land hoechstens eines > 0 ist: Goldreserven ODER Schulden,
+    //     - einem Verlaufsblock, dessen Festkommafeld den Vorwochenwert von (Schulden - Reserven) haelt,
+    //     - zwei Listen gleicher Laenge je Land: Einnahmen- und Ausgabenposten pro Woche.
+    //     Welche Liste die Einnahmen sind, zeigt die Gegenprobe: Einnahmen - Ausgaben = Veraenderung zur Vorwoche.
+    //     Das groesste weitere Festkommafeld des Blocks ist das BIP.
+    const finance = {};
+    const marketPrices = {}; // Land (Marktfuehrer) -> {Ware: Preis}
+    let FIN = null;
+    {
+      const ents = cdb.entries;
+      const blockTok = tally();
+      for (const e of sampleOf(cdb, 400)) for (const f of fieldsOf(e.v)) {
+        if (B.isOpen(f.v) && B.inner(f.v).filter(x => x.k !== null && B.U(x.v) === BT.FIX).length >= 3) bump(blockTok, B.U(f.k));
+      }
+      const readBlock = v => {
+        const sc = new Map(), lists = new Map(), series = new Map();
+        for (const x of B.inner(v)) {
+          if (x.k === null) continue;
+          const k = B.U(x.k);
+          if (B.U(x.v) === BT.FIX) sc.set(k, B.fix(x.v));
+          else if (B.isOpen(x.v)) {
+            const it = B.inner(x.v);
+            if (it.length && it.every(i => i.k === null && B.U(i.v) === BT.FIX)) lists.set(k, it.map(i => B.fix(i.v)));
+            else { const fx = it.filter(i => i.k !== null && B.U(i.v) === BT.FIX); if (fx.length === 1) series.set(k, B.fix(fx[0].v)); }
+          }
+        }
+        return { sc, lists, series };
+      };
+      // "ungefaehr gleich": kleine Laender haben kleine Betraege, daher relative Toleranz plus fester Sockel
+      const near = (a, b) => Math.abs(a - b) <= 0.25 * Math.max(Math.abs(a), Math.abs(b)) + 1000;
+      for (const [kb] of [...blockTok.entries()].sort((a, b) => b[1] - a[1]).filter(([, n]) => n >= 3)) {
+        const rows = [];
+        for (const e of sampleOf(cdb, 600)) {
+          const bf = fieldsOf(e.v).find(f => B.U(f.k) === kb && B.isOpen(f.v));
+          if (bf) rows.push(readBlock(bf.v));
+        }
+        if (rows.length < 3) continue;
+        const keys = [...new Set(rows.flatMap(r => [...r.sc.keys()]))];
+        const seriesKeys = [...new Set(rows.flatMap(r => [...r.series.keys()]))];
+        let found = null;
+        for (const a of keys) for (const b of keys) {
+          if (found || a === b) continue;
+          let both = 0, onlyA = 0, onlyB = 0;
+          for (const r of rows) {
+            const x = r.sc.get(a) || 0, y = r.sc.get(b) || 0;
+            if (x > 0 && y > 0) both++; else if (x > 0) onlyA++; else if (y > 0) onlyB++;
+          }
+          if (both || !onlyA || !onlyB || onlyA + onlyB < rows.length * 0.9) continue;
+          // a = Reserven, b = Schulden, wenn ein Verlauf den Vorwochenwert von (b - a) haelt
+          for (const ks of seriesKeys) {
+            const hits = rows.filter(r => r.series.has(ks) && near(r.series.get(ks), (r.sc.get(b) || 0) - (r.sc.get(a) || 0))).length;
+            if (hits >= rows.length * 0.7) { found = { reserves: a, debt: b, hist: ks }; break; }
+          }
+        }
+        if (!found) continue;
+        // Einnahmen/Ausgaben: zwei Listen; Gegenprobe gegen die Veraenderung zur Vorwoche
+        const lenOf = tally();
+        for (const r of rows) for (const [k, l] of r.lists) bump(lenOf, k + ":" + l.length);
+        const listKeys = [...new Set([...lenOf.keys()].filter(x => lenOf.get(x) >= rows.length * 0.9).map(x => Number(x.split(":")[0])))];
+        let inc = null, exp = null;
+        if (listKeys.length >= 2) {
+          let bestScore = 0;
+          const sum = l => (l || []).reduce((s, v) => s + v, 0);
+          for (const i of listKeys) for (const j of listKeys) {
+            if (i === j) continue;
+            const ok = rows.filter(r => {
+              const net = (r.sc.get(found.debt) || 0) - (r.sc.get(found.reserves) || 0);
+              const balance = r.series.get(found.hist) - net; // Ueberschuss senkt die Nettoschuld
+              return near(sum(r.lists.get(i)) - sum(r.lists.get(j)), balance);
+            }).length / rows.length;
+            if (ok > bestScore) { bestScore = ok; inc = i; exp = j; }
+          }
+          if (bestScore < 0.6) inc = exp = null;
+          found.listCheck = Math.round(bestScore * 1000) / 1000;
+        }
+        // BIP: weiteres Festkommafeld mit dem hoechsten Median, das fast ueberall steht
+        let gdp = null, gMed = -Infinity;
+        for (const k of keys) {
+          if (k === found.reserves || k === found.debt) continue;
+          const vals = rows.map(r => r.sc.get(k)).filter(v => v !== undefined);
+          if (vals.length < rows.length * 0.9) continue;
+          const med = vals.slice().sort((x, y) => x - y)[vals.length >> 1];
+          if (med > gMed) { gMed = med; gdp = k; }
+        }
+        FIN = { block: kb, ...found, income: inc, expenses: exp, gdp };
+        break;
+      }
+      // Marktpreise: Warenkarte im selben Block, deren Werte fast alle im Preisrahmen des Spiels liegen
+      // (Grundpreis -75 % ... +75 %); die Karte, die bei den meisten Laendern steht (Marktfuehrer), gewinnt.
+      if (FIN && known.goodsCost && known.goodsOrder) {
+        const cand = tally();
+        for (const e of sampleOf(cdb, 600)) {
+          const bf = fieldsOf(e.v).find(f => B.U(f.k) === FIN.block && B.isOpen(f.v));
+          if (!bf) continue;
+          for (const x of B.inner(bf.v)) {
+            if (x.k === null || !B.isOpen(x.v)) continue;
+            const m = flowOf(x.v);
+            if (!m) continue;
+            const vals = Object.entries(m).map(([i, p]) => [known.goodsCost[known.goodsOrder[i]] || 0, p]).filter(([base]) => base > 0);
+            if (vals.length >= 20 && vals.filter(([base, p]) => p >= base * 0.24 && p <= base * 1.76).length >= vals.length * 0.9) bump(cand, B.U(x.k));
+          }
+        }
+        FIN.prices = best(cand) ?? null;
+      }
+      if (FIN) {
+        const sum = l => (l || []).reduce((s, v) => s + v, 0);
+        for (const e of ents) {
+          const bf = fieldsOf(e.v).find(f => B.U(f.k) === FIN.block && B.isOpen(f.v));
+          if (!bf || !isCountry(e.id)) continue;
+          const r = readBlock(bf.v);
+          const income = FIN.income !== null ? sum(r.lists.get(FIN.income)) : null;
+          const expenses = FIN.expenses !== null ? sum(r.lists.get(FIN.expenses)) : null;
+          finance[e.id] = { reserves: r.sc.get(FIN.reserves) || 0, debt: r.sc.get(FIN.debt) || 0, gdp: FIN.gdp !== null ? r.sc.get(FIN.gdp) ?? null : null,
+            income, expenses, balance: income !== null && expenses !== null ? income - expenses : null };
+          if (FIN.prices !== null && FIN.prices !== undefined) {
+            const pm = B.inner(bf.v).find(x => x.k !== null && B.U(x.k) === FIN.prices);
+            const m = pm ? flowOf(pm.v) : null;
+            if (m) marketPrices[e.id] = Object.fromEntries(Object.entries(m).map(([i, p]) => [known.goodsOrder[i] || "good_" + i, Math.round(p * 100) / 100]));
+          }
+        }
+      }
+    }
+
     // 3) Forschung: Liste mit Technologienamen + Zahlenfeld, das auf ein Land zeigt (= Token "country").
     let tdb = null, tScore = 0;
     for (const db of dbs) {
@@ -637,11 +761,11 @@
 
     // 5d) Maerkte: Laender-Feld, das auf eine Markt-Datenbank zeigt, deren Eintraege ihrerseits auf ein Land
     //     ("Fuehrungsland") zeigen, das selbst in genau diesem Markt ist.
-    const marketOf = {};
+    const marketOf = {}, marketOwner = {};
     {
       const cFields = {};
       for (const e of cdb.entries) for (const f of fieldsOf(e.v)) if (B.isNum(f.v)) (cFields[B.U(f.k)] = cFields[B.U(f.k)] || {})[e.id] = B.num(f.v);
-      let bestRate = 0, best = null;
+      let bestRate = 0, best = null, bestDb = null;
       for (const [tok, vals] of Object.entries(cFields)) {
         const valSet = new Set(Object.values(vals));
         if (Object.keys(vals).length < cdb.entries.length * 0.9) continue;
@@ -655,10 +779,17 @@
             if (owner && vals[B.num(owner.v)] === e.id) hits++;
           }
           const rate = hits / db.entries.length;
-          if (rate > bestRate) { bestRate = rate; best = vals; }
+          if (rate > bestRate) { bestRate = rate; best = vals; bestDb = db; }
         }
       }
-      if (best && bestRate >= 0.8) Object.assign(marketOf, best);
+      if (best && bestRate >= 0.8) {
+        Object.assign(marketOf, best);
+        // Fuehrungsland je Markt (fuer die Beschriftung "Markt von ...")
+        for (const e of bestDb.entries) {
+          const owner = fieldsOf(e.v).find(f => B.isNum(f.v) && isCountry(B.num(f.v)));
+          if (owner) marketOwner[e.id] = B.num(owner.v);
+        }
+      }
       diag.found.marketCheck = Math.round(bestRate * 1000) / 1000;
     }
 
@@ -781,6 +912,52 @@
       }
     }
 
+    // 5g) Kursverlauf des Weltmarkts: Block mit >= 30 Unterbloecken je Warennummer, jeder mit Datum, Zaehler und einem
+    //     Ringspeicher aus Festkommawerten (Preise im Preisrahmen). Schreibposition = Zaehler mod Laenge.
+    let priceHistory = null;
+    if (known.goodsCost && known.goodsOrder) {
+      const START = 59883360; // 1836.1.1 in Stunden
+      const tryHistory = v => {
+        const kids = B.inner(v).filter(c => c.k !== null && B.isNum(c.k) && B.isOpen(c.v));
+        if (kids.length < 30) return null;
+        const goods = {};
+        let end = null, step = null, ok = 0;
+        for (const c of kids) {
+          const g = known.goodsOrder[B.num(c.k)];
+          const base = known.goodsCost[g];
+          if (!g || !base) continue;
+          const f = B.inner(c.v);
+          const list = f.find(x => x.k !== null && B.isOpen(x.v) && B.inner(x.v).length >= 12 && B.inner(x.v).every(i => i.k === null && B.U(i.v) === BT.FIX));
+          const ints = f.filter(x => x.k !== null && B.isNum(x.v)).map(x => B.num(x.v));
+          const date = ints.find(n => n >= START && n <= START + 8760 * 200);
+          const count = ints.find(n => n !== date && n >= 0 && n < 100000);
+          if (!list || date === undefined || count === undefined) continue;
+          const vals = B.inner(list.v).map(i => B.fix(i.v));
+          const n = vals.length;
+          const ordered = count < n ? vals.slice(0, count) : vals.slice(count % n).concat(vals.slice(0, count % n));
+          const med = ordered.slice().sort((a, b) => a - b)[ordered.length >> 1];
+          if (med >= base * 0.24 && med <= base * 1.76) ok++;
+          goods[g] = ordered.map(x => Math.round(x * 100) / 100);
+          end = date;
+          if (count > 0) step = Math.round((date - START) / 24 / count);
+        }
+        // Abstand der Werte in Tagen (im Spiel woechentlich); Unplausibles faellt auf 7 zurueck
+        return ok >= 30 ? { end: decodeDate(end), endHours: end, stepDays: step >= 1 && step <= 31 ? step : 7, goods } : null;
+      };
+      const visit = (v, depth) => {
+        if (priceHistory || depth > 3) return;
+        const h = tryHistory(v);
+        if (h) { priceHistory = h; return; }
+        for (const c of B.inner(v)) if (B.isOpen(c.v)) visit(c.v, depth + 1);
+      };
+      for (const sec of top.list) {
+        if (priceHistory) break;
+        // grosse Datenbanken (Gebaeude, Pops ...) ueberspringen: der Verlauf steckt in einem kleinen Abschnitt
+        if (sec.k !== null && B.isOpen(sec.v) && sec.e - sec.v < 2e6) visit(sec.v, 0);
+      }
+      if (priceHistory) diag.found.priceHistory = { goods: Object.keys(priceHistory.goods).length, end: priceHistory.end, stepDays: priceHistory.stepDays };
+    }
+
     // 6) Metadaten und Spieler.
     const meta = top.list[0] && B.isOpen(top.list[0].v) ? B.inner(top.list[0].v) : [];
     let version = null, date = null, playerTag = null, playthrough = null;
@@ -833,10 +1010,14 @@
         country: hex(K_OWNER), definition: hex(K_DEF), acquired_technologies: hex(K_ACQ),
         input_goods: hex(K_IN), output_goods: hex(K_OUT), staffed_levels: hex(K_STAFFED), throughput: hex(K_THRU), revenue: hex(K_REV) },
       revenueDispersion: K_REV === null ? null : Math.round(revScore * 1000) / 1000,
+      finance: FIN ? { block: hex(FIN.block), reserves: hex(FIN.reserves), debt: hex(FIN.debt), gdp: hex(FIN.gdp),
+        income: hex(FIN.income), expenses: hex(FIN.expenses), listCheck: FIN.listCheck ?? null, countries: Object.keys(finance).length,
+        prices: hex(FIN.prices), priceMaps: Object.keys(marketPrices).length } : null,
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, laws, statePop, diag };
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, finance, marketPrices, priceHistory,
+      goodsCost: known.goodsCost || null, diag };
   }
 
   // ---------- Klartext -> gemeinsames Format ----------
@@ -939,7 +1120,18 @@
       population[st] = { stateName: norm.stateNames?.[st] || null, workforce: Math.round(p.workforce),
         unemployed: Math.round(p.unemployed), peasants: Math.round(p.peasants), available: Math.round(p.unemployed + p.peasants) };
     }
-    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list,
+    let finance = null;
+    if (norm.finance && Object.keys(norm.finance).length) {
+      const r2 = x => (x === null || x === undefined ? null : Math.round(x));
+      finance = [];
+      for (const t of new Set(Object.values(norm.countries))) {
+        const cid = idOfTag(norm.countries, norm.states, t);
+        const f = norm.finance[cid];
+        if (f) finance.push({ tag: t, gdp: r2(f.gdp), reserves: r2(f.reserves), debt: r2(f.debt), income: r2(f.income), expenses: r2(f.expenses), balance: r2(f.balance) });
+      }
+    }
+    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list, finance,
+      priceHistory: norm.priceHistory || null,
       population: Object.keys(population).length ? population : null,
       laws: norm.laws?.[id] || null, world: worldFor(norm, id) };
   }
@@ -952,6 +1144,7 @@
     if (!norm.buildings.some(b => b.output && Object.keys(b.output).length)) return null;
     const per = {}; // Land -> {p:{}, c:{}}
     const priceSamples = {}; // Ware -> {m: [], w: []}
+    const marketSamples = {}; // Markt -> Ware -> [Umsatz/Menge]
     const market = norm.marketOf && norm.marketOf[playerId] !== undefined ? norm.marketOf[playerId] : null;
     for (const b of norm.buildings) {
       const c = norm.states[b.state];
@@ -965,6 +1158,8 @@
         const s = (priceSamples[g] = priceSamples[g] || { m: [], w: [] });
         s.w.push(b.revenue / v);
         if (market !== null && norm.marketOf[c] === market) s.m.push(b.revenue / v);
+        const mid = norm.marketOf?.[c];
+        if (mid !== undefined) { const ms = (marketSamples[mid] = marketSamples[mid] || {}); (ms[g] = ms[g] || []).push(b.revenue / v); }
       }
     }
     const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return Math.round(s[s.length >> 1] * 100) / 100; };
@@ -981,16 +1176,63 @@
         if (norm.countries[c] && Math.abs(p - q) >= 1) s.net.push([norm.countries[c], p - q, p]);
       }
     }
+    // Gespeicherter Marktpreis (Karte eines Marktmitglieds) geht vor. Fehlt er (z. B. grosse Maerkte wie der britische),
+    // wird geschaetzt: gespeicherter Weltmarkt-Kurs x (Umsatz/Menge im Markt) / (Umsatz/Menge weltweit). Die Verzerrung
+    // der Umsatz-Schaetzung kuerzt sich so heraus.
+    const pmOwner = [playerId, ...members].find(c => norm.marketPrices?.[c]);
+    const stored = pmOwner !== undefined ? norm.marketPrices[pmOwner] : null;
+    const allMarkets = Object.values(norm.marketPrices || {});
+    const worldLast = g => { const l = norm.priceHistory?.goods?.[g]; return l && l.length ? l[l.length - 1] : null; };
+    const estimate = (mid, g) => {
+      const mm = median(marketSamples[mid]?.[g] || []), ww = median(priceSamples[g]?.w || []), wl = worldLast(g);
+      if (!(mm && ww && wl)) return null;
+      // im Preisrahmen des Spiels halten (Grundpreis -75 % ... +75 %); typische Abweichung der Schaetzung ~25 %
+      const base = norm.goodsCost?.[g] || null;
+      const est = wl * mm / ww;
+      return Math.round((base ? Math.max(base * 0.25, Math.min(base * 1.75, est)) : est) * 100) / 100;
+    };
     const out = {};
     for (const [g, s] of Object.entries(goods)) {
       const byNet = s.net.slice().sort((a, b) => b[1] - a[1]);
       out[g] = { wp: r1(s.wp), wc: r1(s.wc), mp: r1(s.mp), mc: r1(s.mc),
-        price: median(priceSamples[g]?.m || []), worldPrice: median(priceSamples[g]?.w || []),
+        price: stored?.[g] ?? (market !== null ? estimate(market, g) : null) ?? median(priceSamples[g]?.m || []),
+        priceSource: stored?.[g] !== undefined ? "market" : "estimate",
+        // Schaetzung aus Umsatz/Menge (fuer Verhaeltnisse wie lokaler Preis / Marktpreis; absolut ungenau)
+        priceEstimate: median(priceSamples[g]?.m || []),
+        worldPrice: median(allMarkets.map(m => m[g]).filter(v => v !== undefined)) ?? median(priceSamples[g]?.w || []),
         surplus: byNet.filter(x => x[1] > 0).slice(0, 5).map(([tag, n]) => [tag, r1(n)]),
         shortage: byNet.filter(x => x[1] < 0).slice(-5).reverse().map(([tag, n]) => [tag, r1(n)]),
         producers: s.net.slice().sort((a, b) => b[2] - a[2]).slice(0, 5).map(([tag, , p]) => [tag, r1(p)]) };
     }
-    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length };
+    // Alle Maerkte (fuer "fremde Maerkte" in der Boerse): Mitglieder, gespeicherte Kurse, Angebot/Nachfrage der Gebaeude
+    const markets = [];
+    if (norm.marketOf) {
+      const byMarket = {};
+      for (const [c, m] of Object.entries(norm.marketOf)) (byMarket[m] = byMarket[m] || []).push(c);
+      const round = m => Object.fromEntries(Object.entries(m).filter(([, v]) => v >= 0.05).map(([g, v]) => [g, r1(v)]));
+      for (const [m, cs] of Object.entries(byMarket)) {
+        const leader = cs.find(c => norm.marketPrices?.[c]);
+        const sup = {}, dem = {};
+        for (const c of cs) {
+          const e = per[c];
+          if (!e) continue;
+          for (const [g, v] of Object.entries(e.p)) sup[g] = (sup[g] || 0) + v;
+          for (const [g, v] of Object.entries(e.c)) dem[g] = (dem[g] || 0) + v;
+        }
+        const tags = cs.map(c => norm.countries[c]).filter(Boolean);
+        if (!tags.length || (!leader && !Object.keys(sup).length)) continue;
+        // Marktfuehrer: Mitglied mit Kurskarte, sonst das Mitglied mit den meisten Gebaeudestufen
+        const lvl = c => norm.buildings.reduce((a, b) => a + (String(norm.states[b.state]) === String(c) ? b.levels : 0), 0);
+        const owner = norm.marketOwner?.[m];
+        const head = owner !== undefined && cs.includes(String(owner)) ? String(owner) : leader ?? (cs.length > 1 ? cs.slice().sort((a, b) => lvl(b) - lvl(a))[0] : cs[0]);
+        const prices = leader ? norm.marketPrices[leader]
+          : Object.fromEntries(Object.keys(sup).concat(Object.keys(dem)).map(g => [g, estimate(m, g)]).filter(([, p]) => p));
+        if (!Object.keys(prices).length) continue;
+        markets.push({ id: Number(m), leader: norm.countries[head], members: tags, own: String(m) === String(market),
+          prices, estimated: !leader, supply: round(sup), demand: round(dem) });
+      }
+    }
+    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length, markets };
   }
 
   /** Laender mit eigenen Gebaeuden, nach Gesamtstufen sortiert (fuer die Auswahl "Welches Land spielst du?"). */

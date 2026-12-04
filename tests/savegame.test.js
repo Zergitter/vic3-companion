@@ -130,9 +130,36 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.world.goods.steel.mp, 3600, "Stahl im Markt Preussen+Bayern");
     assert.ok(res.world.goods.steel.wp > 3600, "Welt enthaelt auch Oesterreich");
     assert.equal(res.world.goods.steel.surplus[0][0], "AUS");
+    // Staatsfinanzen aller Laender, ohne Token-Tabelle erkannt
+    assert.equal(res.diag.found.finance.reserves, hex(tokens.get("gold_reserves")));
+    assert.equal(res.diag.found.finance.debt, hex(tokens.get("principal")));
+    assert.equal(res.diag.found.finance.gdp, hex(tokens.get("gdp")));
+    assert.equal(res.diag.found.finance.income, hex(tokens.get("income_items")));
+    const fin = Object.fromEntries(res.finance.map(f => [f.tag, f]));
+    assert.deepEqual(fin.PRU, { tag: "PRU", gdp: 30000000, reserves: 500000, debt: 0, income: 200000, expenses: 220000, balance: -20000 });
+    assert.equal(fin.AUS.debt, 300000);
+    assert.equal(fin.AUS.reserves, 0);
+    assert.equal(fin.BAV.balance, 5000);
     // Marktpreise aus dem Umsatzfeld
     assert.equal(t.revenue, hex(tokens.get("revenue")));
-    assert.ok(Math.abs(res.world.goods.iron.price - 30) < 1, "Eisenpreis im Markt " + res.world.goods.iron.price);
+    // Kursverlauf: chronologisch ab der Schreibposition (2): aeltester Wert zuerst, neuester (Index 1 -> x1,5) zuletzt
+    assert.equal(res.diag.found.priceHistory.end, "1850.2.26");
+    assert.equal(res.diag.found.priceHistory.stepDays, 7, "woechentlich");
+    assert.equal(res.priceHistory.goods.steel.length, 12);
+    assert.equal(res.priceHistory.goods.steel[0], data.goods.steel.cost * 0.8, "aeltester Wert (Index 2)");
+    assert.equal(res.priceHistory.goods.steel[11], data.goods.steel.cost * 1.5, "neuester Wert (Index 1)");
+    // gespeicherter Marktpreis des Marktfuehrers (Preussen) geht vor der Schaetzung aus Umsatz/Menge (30)
+    assert.equal(res.diag.found.finance.prices, hex(tokens.get("market_prices")));
+    assert.equal(res.world.goods.iron.price, 30.5);
+    assert.equal(res.world.goods.iron.priceSource, "market");
+    assert.equal(res.forCountry("AUS").world.goods.iron.price, 36, "Oesterreichs Markt hat eigene Kurse");
+    // alle Maerkte fuer "fremde Maerkte": eigener Markt markiert, Oesterreich mit Kursen und Gebaeudebilanz
+    const mk = Object.fromEntries(res.world.markets.map(m => [m.leader, m]));
+    assert.equal(mk.PRU.own, true);
+    assert.deepEqual(mk.PRU.members.sort(), ["BAV", "PRU"]);
+    assert.equal(mk.AUS.own, false);
+    assert.equal(mk.AUS.prices.iron, 36);
+    assert.ok(mk.AUS.supply.steel > 0, "Angebot im fremden Markt");
   });
 }
 

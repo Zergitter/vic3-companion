@@ -21,6 +21,8 @@ async function step(name, fn) {
 function ensureFixture() {
   delete require.cache[require.resolve("./binary_fixture.js")];
   fs.writeFileSync(path.join(__dirname, "fixture_binary_autosave.v3"), require("./binary_fixture.js").binaryAutosave(42, 3).file);
+  // spaeterer Autosave derselben Partie (fuer den Verlauf in der Boerse)
+  fs.writeFileSync(path.join(__dirname, "fixture_binary_autosave_later.v3"), require("./binary_fixture.js").binaryAutosave(42, 3, { date: [1850, 4, 1], iron: 33.5 }).file);
   const gamestate = fs.readFileSync(path.join(__dirname, "fixture_gamestate.txt"), "utf8");
   const data = zlib.deflateRawSync(Buffer.from(gamestate));
   const name = Buffer.from("gamestate");
@@ -195,6 +197,11 @@ function ensureFixture() {
     assert.ok(await page.locator(".summary-item").count() > 0, "Ausgleich: zusaetzliche Gebaeude");
     await page.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove()));
     await shot("14_Wirtschaft", { fullPage: true });
+    // Umfang: dein Markt (Preussen + Bayern) wie im Markt-Fenster des Spiels
+    await page.locator('[data-key="scope-market"]').click();
+    assert.match(await page.locator(".eco-scope").innerText(), /Bayern/);
+    assert.ok(await page.locator(".eco-table").first().locator("[data-good=coal]").count() > 0);
+    await page.locator('[data-key="scope-country"]').click();
     // Weltmarkt
     await page.getByRole("button", { name: "Weltmarkt" }).click();
     assert.ok(await page.locator(".eco-table.world tbody tr").count() > 0, "Weltmarkt-Tabelle");
@@ -208,6 +215,45 @@ function ensureFixture() {
     assert.match(await row.innerText(), /40\s*\/\s*40/, "besetzte Stufen 40 / 40");
     assert.match(await row.innerText(), /Bessemer/);
     await shot("16_Gebaeude");
+    // Staatsfinanzen: eigenes Land als Kennzahlen, alle Laender in der Tabelle
+    await page.getByRole("button", { name: "Staatsfinanzen" }).click();
+    assert.match(await page.locator(".fin-tiles").innerText(), /Goldreserven\s*£500 Tsd/);
+    assert.match(await page.locator(".fin-tiles").innerText(), /−£20 Tsd/);
+    assert.match(await page.locator(".fin-tiles").innerText(), /reichen die Reserven noch etwa 25 Wochen/);
+    assert.equal(await page.locator(".eco-table.fin tbody tr").count(), 3);
+    assert.equal(await page.locator(".eco-table.fin tbody tr").first().getAttribute("data-tag"), "PRU", "nach BIP sortiert");
+    await page.locator('[data-key="fin-sort-debt"]').click();
+    assert.equal(await page.locator(".eco-table.fin tbody tr").first().getAttribute("data-tag"), "AUS", "nach Schulden sortiert");
+    await page.locator('[data-key="fin-search"]').fill("bay");
+    assert.equal(await page.locator(".eco-table.fin tbody tr").count(), 1);
+    await shot("32_Staatsfinanzen");
+    // Boerse: Bereich "Dein Markt" (Kerze je Save) und "Weltmarkt" (Kerzen aus dem Kursverlauf im Save)
+    await page.getByRole("button", { name: "Börse" }).click();
+    assert.ok(await page.locator(".ex-top .ex-card").count() >= 1, "meistgefragte Waren");
+    assert.ok(await page.locator(".ex-ticker tbody tr").count() >= 3, "Kurszettel");
+    await page.locator('[data-key="ex-scope-world"]').click();
+    assert.ok(await page.locator(".ex-chart .candle:not(.wick)").count() >= 5, "Kerzen je 2 Wochen");
+    assert.ok(await page.locator(".ex-chart .candle.up:not(.wick)").count() >= 1 && await page.locator(".ex-chart .candle.down:not(.wick)").count() >= 1, "gruen und rot");
+    await page.locator(".ex-chart .chart-svg").first().scrollIntoViewIfNeeded();
+    const box = await page.locator(".ex-chart .chart-svg").first().boundingBox();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.4);
+    assert.match(await page.locator(".ex-chart .chart-tip").first().innerText(), /O £[\d,]+[\s\S]*C £[\d,]+/);
+    assert.doesNotMatch(await page.locator(".ex-chart .chart-tip").first().innerText(), /null/);
+    await page.locator('[data-key="ex-pick-iron"]').click();
+    assert.match(await page.locator(".ex-chart h2").innerText(), /Eisen/);
+    await page.locator('[data-key="ex-range-13"]').click();
+    assert.equal(await page.locator('[data-key="ex-range-13"]').getAttribute("aria-pressed"), "true");
+    await page.locator('[data-key="ex-range-0"]').click();
+    await page.locator(".ex-table summary").click();
+    assert.ok(await page.locator(".ex-table tbody tr").count() >= 5, "Tabelle mit allen Kerzen");
+    // fremder Markt per Auswahl: Oesterreich, Kurse dort im Vergleich zu deinem Markt
+    await page.locator('[data-key="ex-scope-foreign"]').click();
+    assert.equal(await page.locator('[data-key="ex-foreign"]').inputValue(), "AUS");
+    await page.locator('[data-key="ex-search"]').fill("eisen");
+    assert.match(await page.locator('.ex-ticker tr[data-good="iron"]').innerText(), /£36[\s\S]*▲ \+18 %/);
+    await page.locator('[data-key="ex-search"]').fill("");
+    await page.locator('[data-key="ex-scope-market"]').click();
+    await shot("35_Boerse", { fullPage: true });
     await page.getByRole("button", { name: "Übersicht" }).click();
     // Defizit ausgleichen: Engpass (aufgerundet) als Ziel in den aktiven Plan
     const coalGap = Math.ceil(-Number((await deficits.locator("tr", { has: page.locator("[data-good=coal]") }).locator("td.neg").innerText()).replace(/\./g, "").replace(",", ".")) - 1e-9);
@@ -231,13 +277,15 @@ function ensureFixture() {
     const lp = await lctx.newPage();
     lp.on("pageerror", e => errors.push("live: " + e.message));
     const b64 = fs.readFileSync(path.join(ROOT, "tests", "fixture_binary_autosave.v3")).toString("base64");
-    await lp.addInitScript(fixture => {
-      const bytes = Uint8Array.from(atob(fixture), c => c.charCodeAt(0));
+    const b64later = fs.readFileSync(path.join(ROOT, "tests", "fixture_binary_autosave_later.v3")).toString("base64");
+    await lp.addInitScript(([fixture, later]) => {
+      const first = Uint8Array.from(atob(fixture), c => c.charCodeAt(0));
+      const second = Uint8Array.from(atob(later), c => c.charCodeAt(0));
       window.__files = [{ name: "preussen_1850_03_01.v3", lastModified: 1000 }];
       const dir = {
         kind: "directory", name: "save games",
         async *values() {
-          for (const f of window.__files) yield { kind: "file", name: f.name, getFile: async () => new File([bytes], f.name, { lastModified: f.lastModified }) };
+          for (const f of window.__files) yield { kind: "file", name: f.name, getFile: async () => new File([f.later ? second : first], f.name, { lastModified: f.lastModified }) };
           yield { kind: "file", name: "notizen.txt", getFile: async () => new File(["x"], "notizen.txt") };
         },
         queryPermission: async () => "granted", requestPermission: async () => "granted",
@@ -248,7 +296,7 @@ function ensureFixture() {
       const paradox = folder("Paradox Interactive", { "Victoria 3": folder("Victoria 3", { "save games": dir }) });
       window.__wrong = folder("Downloads", {});
       window.showDirectoryPicker = async opts => { window.__pickerOpts = opts; return window.__pick || paradox; };
-    }, b64);
+    }, [b64, b64later]);
     await lp.clock.install();
     await lp.goto(URL + "#/spiele");
     // falscher Ordner: Hinweis statt Verbindung
@@ -264,11 +312,11 @@ function ensureFixture() {
     await lp.getByText(/Zuletzt übernommen: preussen_1850_03_01\.v3/).waitFor();
     assert.match(await lp.locator(".plan-chip span").textContent(), /Preußen – 1850\.3\.1/);
     // Neuer Autosave erscheint im Ordner -> nach spaetestens 20 s automatisch uebernommen.
-    await lp.evaluate(() => window.__files.push({ name: "autosave.v3", lastModified: 2000 }));
+    await lp.evaluate(() => window.__files.push({ name: "autosave.v3", lastModified: 2000, later: true }));
     await lp.clock.fastForward(21000);
     await lp.getByText(/Zuletzt übernommen: autosave\.v3/).waitFor();
     // Auch bei verdecktem Tab (waehrend des Spielens) wird weiter geprueft.
-    await lp.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); window.__files.push({ name: "autosave_2.v3", lastModified: 3000 }); });
+    await lp.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); window.__files.push({ name: "autosave_2.v3", lastModified: 3000, later: true }); });
     await lp.clock.fastForward(21000);
     await lp.getByText(/Zuletzt übernommen: autosave_2\.v3/).waitFor();
     await lp.evaluate(() => Object.defineProperty(document, "hidden", { value: false, configurable: true }));
@@ -277,6 +325,14 @@ function ensureFixture() {
     if (SHOT) await lp.screenshot({ path: path.join(SHOTS, "12_Live_Verbindung.png") });
     const plans = await lp.locator(".plans li").count();
     assert.equal(plans, 2, "dieselbe Partie aktualisiert denselben Plan statt neue anzulegen");
+    // Boerse: zwei Saves (1850.3.1 und 1850.4.1) -> Verlauf deines Markts, Angebot/Nachfrage als Diagramm
+    await lp.goto(URL + "#/wirtschaft");
+    await lp.getByRole("button", { name: "Börse" }).click();
+    await lp.locator('[data-key="ex-pick-iron"]').click();
+    assert.equal(await lp.locator(".ex-chart .candle:not(.wick)").count(), 2, "eine Kerze je Save");
+    assert.equal(await lp.locator('.ex-chart svg rect[fill="var(--series-supply)"]').count(), 2, "Angebot je Save");
+    assert.match(await lp.locator(".ex-quote").innerText(), /£33,5[\s\S]*\+9,8 %[\s\S]*seit Save vom 1850\.3\.1/);
+    await lp.goto(URL + "#/spiele");
     await lp.getByRole("button", { name: "Verbindung trennen" }).click();
     await lp.getByRole("button", { name: "Live mit Save-Ordner verbinden" }).waitFor();
     await lctx.close();

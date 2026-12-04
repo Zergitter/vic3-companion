@@ -71,7 +71,10 @@ const hours = (y, m, d) => {
 };
 
 /** Baut den gamestate. Prussia (id 7) spielt; Staaten 0..199, Gebaeude verteilt auf 150 Staaten. */
-function gamestate(scale = 1) {
+// Faktoren des Kursverlaufs je Ringspeicher-Platz (Platz 2 = aeltester Wert, Platz 1 = neuester): auf und ab
+const HIST = [1.0, 1.5, 0.8, 1.1, 0.9, 1.2, 0.95, 1.05, 0.9, 1.1, 1.0, 0.85];
+function gamestate(scale = 1, opts = {}) {
+  const [Y, M, D] = opts.date || [1850, 3, 1];
   const STATES = 200;
   const owner = id => (id % 3 === 0 ? 8 : 7); // jeder dritte Staat gehoert Oesterreich
   const states = [];
@@ -102,13 +105,27 @@ function gamestate(scale = 1) {
   buildings.push([id++, tok("none")]); // geloeschter Eintrag
   const characters = [];
   for (let c = 0; c < 1000 * scale; c++) characters.push([c, obj(["first_name", str("Name" + c)], ["country", u32(c % 2 ? 7 : 8)], ["culture", tok("north_german")], ["birth", i32(hours(1800, 1, 1))])]);
+  // Staatsfinanzen wie im echten Spielstand: Reserven ODER Schulden, Vorwochenwert (Schulden - Reserven),
+  // Einnahmen- (16) und Ausgabenposten (22) je Woche, BIP; dazu Stoerfelder
+  const posts = (n, total) => list(...Array.from({ length: n }, (_, i) => fix(i === 0 ? total : 0)));
+  // Marktpreise des Marktfuehrers: Grundpreis x 1,1, Eisen 30,5
+  const goodsCost = JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "../data/gamedata.json"), "utf8")).goods;
+  const pricesWith = iron => Object.fromEntries(ORDER.filter(g => goodsCost[g]?.cost).map(g => [g, g === "iron" ? iron : goodsCost[g].cost * 1.1]));
+  const fin = ({ gdp, reserves, debt, prev, income, expenses, withPrices }) => obj(
+    ...(withPrices ? [["market_prices", flow(pricesWith(withPrices))]] : []),
+    ["avg_sol", fix(9.5)], ["gdp", fix(gdp)], ...(reserves ? [["gold_reserves", fix(reserves)]] : []), ...(debt !== undefined ? [["principal", fix(debt)]] : []),
+    ["credit", fix(gdp / 10)], ["net_history", obj(["samples", list(fix(1), fix(2))], ["value", fix(prev)])],
+    ["income_items", posts(16, income)], ["expense_items", posts(22, expenses)]);
   const countries = [
-    [7, obj(["definition", str("PRU"), ], ["money", fix(10000.5)], ["capital", u32(1)], ["market", u32(0)], ["budget", obj(["weekly_income", list(fix(1), fix(2))])], ["color", tok("rgb")], ["color_values", obj(["r", i32(1)])])],
-    [8, obj(["definition", str("AUS")], ["money", fix(500)], ["capital", u32(0)], ["market", u32(1)])],
-    [9, obj(["definition", str("BAV")], ["capital", u32(5)], ["market", u32(0)])],
+    [7, obj(["definition", str("PRU"), ], ["money", fix(10000.5)], ["capital", u32(1)], ["market", u32(0)], ["budget", obj(["weekly_income", list(fix(1), fix(2))])], ["color", tok("rgb")], ["color_values", obj(["r", i32(1)])],
+      ["finances", fin({ gdp: 30000000, reserves: 500000, debt: 0, prev: -520000, income: 200000, expenses: 220000, withPrices: opts.iron ?? 30.5 })])],
+    [8, obj(["definition", str("AUS")], ["money", fix(500)], ["capital", u32(0)], ["market", u32(1)],
+      ["finances", fin({ gdp: 25000000, debt: 300000, prev: 290000, income: 150000, expenses: 160000, withPrices: 36 })])],
+    [9, obj(["definition", str("BAV")], ["capital", u32(5)], ["market", u32(0)],
+      ["finances", fin({ gdp: 6000000, reserves: 80000, debt: 0, prev: -75000, income: 40000, expenses: 35000 })])],
   ];
   return [
-    ["meta_data", obj(["save_game_version", i32(3)], ["version", str("1.15.3")], ["game_date", i32(hours(1850, 3, 1))],
+    ["meta_data", obj(["save_game_version", i32(3)], ["version", str("1.15.3")], ["game_date", i32(hours(Y, M, D))],
       ["name", str("Königreich Preußen")], ["flag", str("PRU")], ["rules", obj(["rule", tok("on")])])],
     ["playthrough_id", str("1a2b3c4d-1111-2222-3333-444455556666")],
     ["speed", i32(2)],
@@ -129,7 +146,11 @@ function gamestate(scale = 1) {
       [3, obj(["country", u32(9)], ["acquired_technologies", list(str("enclosure"))])],
     )])],
     ["building_manager", obj(["database", { t: "obj", pairs: buildings }])],
-    ["market_manager", obj(["database", obj([0, obj(["owner", u32(7)], ["prices_dirty", bool(false)])], [1, obj(["owner", u32(8)])])])],
+    ["market_manager", obj(["database", obj([0, obj(["owner", u32(7)], ["prices_dirty", bool(false)])], [1, obj(["owner", u32(8)])])],
+      // Kursverlauf des Weltmarkts: 12 Wochenwerte je Ware im Ringspeicher; 734 Wochen seit 1836 -> Schreibposition 2
+      ["world_market", obj(["history", obj(["sample_days", i32(28)], ["size", i32(12)], ["goods", { t: "obj", pairs: ORDER.map((g, i) => [i, obj(
+        ["last_date", i32(hours(1850, 2, 26))], ["samples", i32(734)],
+        ["values", list(...Array.from({ length: 12 }, (_, k) => fix(Math.round((goodsCost[g]?.cost || 20) * HIST[k] * 100) / 100)))])]) }])])])],
     ["laws", obj(["database", obj(
       [0, obj(["law", str("law_slavery_banned")], ["country", u32(7)], ["active", bool(true)])],
       [1, obj(["law", str("law_serfdom")], ["country", u32(7)])],
@@ -154,10 +175,10 @@ function zipOne(name, content) {
 }
 
 /** Autosave-Aufbau: 24-Byte-Kopf (Flags 0103) + roher Meta-Block + ZIP mit "gamestate". */
-function binaryAutosave(seed = 42, scale = 1) {
+function binaryAutosave(seed = 42, scale = 1, opts = {}) {
   const enc = encoder(seed);
-  const gs = enc.encode(gamestate(scale));
-  const meta = enc.encode([gamestate()[0]]);
+  const gs = enc.encode(gamestate(scale, opts));
+  const meta = enc.encode([gamestate(1, opts)[0]]);
   const header = Buffer.from("SAV0103" + "1234abcd" + meta.length.toString(16).padStart(8, "0") + "\n", "latin1");
   return { file: Buffer.concat([header, meta, zipOne("gamestate", gs)]), gamestate: gs, tokens: enc.tokens };
 }
