@@ -102,8 +102,6 @@
     let worldAll = false;
     let finSort = { key: "gdp", dir: -1 }, finQuery = "";
     const exchange = root.V3.exchange(app);
-    const military = root.V3.military(app);
-    const population = root.V3.population(app);
     /** Geldbetraege kompakt: £7,73 Mio, £54,9 Tsd (EN: £7.73 M, £54.9 k). */
     function money(v) {
       if (v === null || v === undefined || !Number.isFinite(v)) return "–";
@@ -323,15 +321,13 @@
         const used = new Set((data.buildings || []).flatMap(b => b.pms));
         const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
         const tabs = h("div", { class: "seg tabs", role: "group", style: "margin-bottom:1rem" },
-          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")], ["pops", t("ecoTabPops")], ["army", t("ecoTabArmy")], ["fleet", t("ecoTabFleet")]].map(([id, label]) =>
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
             h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
               onclick: () => { tab = id; app.rerender(); } }, label)));
         if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
         if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
         if (tab === "finance") return h("div", { class: "economy-view" }, head, tabs, financeSection(data));
         if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
-        if (tab === "pops") return h("div", { class: "economy-view" }, head, tabs, population.render(data));
-        if (tab === "army" || tab === "fleet") return h("div", { class: "economy-view" }, head, tabs, military.render(data, tab));
         // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)
         const members = data.world?.marketMembers || [];
         const usePops = profile.plan.usePops !== false && !!data.popConsumed;

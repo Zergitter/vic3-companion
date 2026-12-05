@@ -1089,7 +1089,7 @@
     //     - Schiffe: Datenbank mit Verweis auf Verbaende und auf einen Entwurf; der Entwurf (auch verschachtelt
     //       gespeichert) traegt den Schiffstyp "ship_type_…",
     //     - Befehlshaber: Charakter mit demselben Verbands-Verweis wie die Bataillone (Vor- und Nachname).
-    let military = null;
+    let military = null, shipsFound = false;
     try {
       const strOf = (v, prefix) => { for (const f of fieldsOf(v)) if (B.isStr(f.v) && B.str(f.v).startsWith(prefix)) return f; return null; };
       const keySet = db => new Set(db.entries.map(e => e.id));
@@ -1133,9 +1133,11 @@
             const ty = B.str(tf.v), fm = formations[fid];
             fm.units[ty] = (fm.units[ty] || 0) + 1;
           }
-          // Schiffe und Entwuerfe
+          // Schiffe und Entwuerfe. Auf Flotten verweisen auch andere, kleine Datenbanken (z. B. Seeeinsaetze); deshalb
+          // alle Kandidaten sammeln und den nehmen, dessen Eintraege auf Schiffsentwuerfe zeigen (groesster zuerst).
           const fkeys = keySet(fdb);
           let shipDb = null, K_SFORM = null;
+          const shipCands = [];
           for (const db of dbs) {
             if (db === udb || db === fdb || db === bdb || db === cdb || db.entries.length < 2) continue;
             const smp = sampleOf(db, 200);
@@ -1143,12 +1145,14 @@
             const cnt = tally();
             for (const e of smp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && fkeys.has(B.num(f.v))) bump(cnt, B.U(f.k));
             const k = best(cnt);
-            if (k === undefined || cnt.get(k) < smp.length * 0.9 || smp.some(e => fieldsOf(e.v).some(f => B.U(f.k) === K_OWNER))) continue;
+            // Nicht jedes Schiff muss einer Flotte zugeteilt sein (z. B. frisch gebaut); 60 % reichen, die Gegenprobe folgt
+            if (k === undefined || cnt.get(k) < smp.length * 0.6) continue;
             // Schiffe gehoeren zu Verbaenden ohne Bataillone (Flotten)
             const refs = smp.map(e => numField(e.v, k)).filter(v => v !== null && formations[v]);
-            if (refs.filter(v => !Object.keys(formations[v].units).length).length >= refs.length * 0.95) { shipDb = db; K_SFORM = k; break; }
+            if (refs.filter(v => !Object.keys(formations[v].units).length).length >= refs.length * 0.95) shipCands.push({ db, k });
           }
-          if (shipDb) {
+          shipCands.sort((a, b) => b.db.entries.length - a.db.entries.length);
+          if (shipCands.length) {
             // Entwurfs-Datenbanken: Bloecke "<Zahl>={…}" (bis drei Ebenen tief), deren Eintraege einen Schiffstyp tragen
             const designDbs = [];
             const findType = (v, depth) => {
@@ -1175,25 +1179,28 @@
               for (const c of kids) if (c.k !== null && !B.isNum(c.k) && B.isOpen(c.v)) scan(c.v, depth - 1);
             };
             for (const sec of top.list) if (sec.k !== null && B.isOpen(sec.v) && sec.e - sec.v < 2e7) scan(sec.v, 3);
-            // Entwurfsfeld: Zahlenfeld der Schiffe, dessen Werte eine Entwurfs-Datenbank am besten abdeckt
-            const ssmp = sampleOf(shipDb, 300);
-            let bestCover = 0, K_DESIGN = null, types = null;
-            const cand = tally();
-            for (const e of ssmp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && B.U(f.k) !== K_SFORM) bump(cand, B.U(f.k));
-            for (const [k] of cand) {
-              const vals = ssmp.map(e => numField(e.v, k)).filter(v => v !== null);
-              for (const m of designDbs) {
-                const cover = vals.filter(v => m.has(v)).length / Math.max(1, ssmp.length);
-                if (cover > bestCover) { bestCover = cover; K_DESIGN = k; types = m; }
+            for (const cand of shipCands) {
+              // Entwurfsfeld: Zahlenfeld der Schiffe, dessen Werte eine Entwurfs-Datenbank am besten abdeckt
+              const ssmp = sampleOf(cand.db, 300);
+              let bestCover = 0, K_DESIGN = null, types = null;
+              const fieldsN = tally();
+              for (const e of ssmp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && B.U(f.k) !== cand.k) bump(fieldsN, B.U(f.k));
+              for (const [k] of fieldsN) {
+                const vals = ssmp.map(e => numField(e.v, k)).filter(v => v !== null);
+                for (const m of designDbs) {
+                  const cover = vals.filter(v => m.has(v)).length / Math.max(1, ssmp.length);
+                  if (cover > bestCover) { bestCover = cover; K_DESIGN = k; types = m; }
+                }
               }
-            }
-            if (types && bestCover >= 0.9) {
+              if (!types || bestCover < 0.9) continue;
+              shipDb = cand.db; K_SFORM = cand.k;
               for (const e of shipDb.entries) {
                 const fid = numField(e.v, K_SFORM), ty = types.get(numField(e.v, K_DESIGN));
                 if (fid === null || !ty || !formations[fid]) continue;
                 formations[fid].ships[ty] = (formations[fid].ships[ty] || 0) + 1;
               }
-              diag.found.ships = { db: shipDb.path, ships: shipDb.entries.length, designCover: Math.round(bestCover * 1000) / 1000 };
+              diag.found.ships = { db: shipDb.path, ships: shipDb.entries.length, designCover: Math.round(bestCover * 1000) / 1000, candidates: shipCands.length };
+              break;
             }
           }
           // Art des Verbands: Feld mit Token-Wert, das Armeen (mit Bataillonen) und Flotten (mit Schiffen) trennt
@@ -1207,6 +1214,14 @@
               const k = B.U(f.k), a = tokOf(withUnits[0].v, k), b = tokOf(withShips[0].v, k);
               if (a === null || b === null || a === b) continue;
               if (withUnits.every(e => tokOf(e.v, k) === a) && withShips.every(e => tokOf(e.v, k) === b)) { K_KIND = k; ARMY = a; FLEET = b; break; }
+            }
+          } else if (withUnits.length) {
+            // Ohne erkannte Schiffe: Feld, in dem alle Armeen denselben Token tragen und die uebrigen Verbaende einen anderen
+            for (const f of fieldsOf(withUnits[0].v)) {
+              const k = B.U(f.k), a = tokOf(withUnits[0].v, k);
+              if (a === null || !withUnits.every(e => tokOf(e.v, k) === a)) continue;
+              const other = fdb.entries.map(e => tokOf(e.v, k)).filter(x => x !== null && x !== a);
+              if (other.length && other.every(x => x === other[0])) { K_KIND = k; ARMY = a; FLEET = other[0]; break; }
             }
           }
           for (const e of fdb.entries) {
@@ -1229,6 +1244,7 @@
             if (n) { diag.found.commanders = n; break; }
           }
           military = formations;
+          shipsFound = !!shipDb;
           diag.found.military = { units: udb.path, formations: fdb.path, battalions: udb.entries.length,
             armies: Object.values(formations).filter(f => f.kind === "army").length, fleets: Object.values(formations).filter(f => f.kind === "fleet").length };
         }
@@ -1293,7 +1309,7 @@
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, finance, marketPrices, priceHistory, military,
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, finance, marketPrices, priceHistory, military, shipsFound,
       goodsCost: known.goodsCost || null, diag };
   }
 
@@ -1383,12 +1399,17 @@
         const add = (into, m) => { for (const [k, v] of Object.entries(m || {})) into[k] = (into[k] || 0) + v; };
         if (f.kind === "army") { c.armies++; c.battalions += sum(f.units); add(c.units, f.units); } else { c.fleets++; c.ships += sum(f.ships); add(c.shipTypes, f.ships); }
       }
-      if (String(f.owner) !== String(id)) continue;
+      // Verbaende jedes Landes (fuer die Ansicht per Klick auf ein Land in der Liste)
       const e = { id: Number(fid) & 0xffffff, commander: f.commander || null };
-      if (f.kind === "army") armies.push({ ...e, units: { ...f.units } }); else fleets.push({ ...e, ships: { ...f.ships } });
+      const entry = f.kind === "army" ? { ...e, units: { ...f.units } } : { ...e, ships: { ...f.ships } };
+      if (tag) (f.kind === "army" ? (byTag[tag].armyList = byTag[tag].armyList || []) : (byTag[tag].fleetList = byTag[tag].fleetList || [])).push(entry);
+      if (String(f.owner) !== String(id)) continue;
+      if (f.kind === "army") armies.push(entry); else fleets.push(entry);
     }
     const byId = (a, b) => a.id - b.id;
-    return { armies: armies.sort(byId), fleets: fleets.sort(byId), countries: Object.values(byTag).filter(c => c.battalions || c.ships) };
+    const countries = Object.values(byTag).filter(c => c.battalions || c.ships);
+    for (const c of countries) { c.armyList = (c.armyList || []).sort(byId); c.fleetList = (c.fleetList || []).sort(byId); }
+    return { armies: armies.sort(byId), fleets: fleets.sort(byId), countries, shipsFound: norm.shipsFound !== false };
   }
 
   function forCountry(norm, tag) {

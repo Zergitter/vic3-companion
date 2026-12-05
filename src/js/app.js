@@ -1,11 +1,12 @@
-/* Einstieg: Router (#/waren/<ware>, #/planer, #/forschung/<tech>, #/spiele), Kopfzeile, Sprache. */
+/* Einstieg: Router (#/waren/<ware>, #/planer, #/wirtschaft, #/bevoelkerung, #/militaer, #/forschung/<tech>, #/spiele), Kopfzeile, Sprache. */
 (function (root) {
   "use strict";
   const { h, icon, render } = root.V3.ui;
   const i18n = root.V3.i18n;
   const { t, n } = i18n;
 
-  const ROUTES = [["waren", "navGoods"], ["planer", "navPlan"], ["wirtschaft", "navEconomy"], ["forschung", "navResearch"], ["spiele", "navGames"]];
+  const ROUTES = [["waren", "navGoods"], ["planer", "navPlan"], ["wirtschaft", "navEconomy"], ["bevoelkerung", "navPopulation"], ["militaer", "navMilitary"],
+    ["forschung", "navResearch"], ["spiele", "navGames"]];
 
   function start() {
     const data = root.V3_DATA;
@@ -40,6 +41,8 @@
       waren: root.V3.views.goods(app),
       planer: root.V3.views.plan(app),
       wirtschaft: root.V3.views.economy(app),
+      bevoelkerung: root.V3.views.population(app),
+      militaer: root.V3.views.military(app),
       forschung: root.V3.views.research(app),
       spiele: root.V3.views.games(app),
     };

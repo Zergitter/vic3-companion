@@ -257,6 +257,11 @@ details summary { cursor: pointer; color: var(--gold2); margin-top: .4rem; }
 
 .mobile-only { display: none; }
 
+/* Sieben Hauptbereiche passen erst ab ca. 1320 px in eine Zeile; darunter rueckt die Navigation in eine zweite Zeile */
+@media (max-width: 1320px) {
+  .topbar { flex-wrap: wrap; row-gap: .3rem; }
+  .topbar nav { order: 3; width: 100%; overflow-x: auto; }
+}
 @media (max-width: 1100px) {
   .research-body { grid-template-columns: 1fr; }
   .tech-detail { position: static; }
@@ -670,6 +675,15 @@ html[data-theme="modern"] .down, html[data-theme="victorian"] .down { color: #ef
 .th-type .th-name { white-space: normal; }
 .pop-chart .box-title.long { font-size: 13px; }
 .pop-icon { width: 44px; height: 44px; }
+.mil-country { display: flex; align-items: baseline; flex-wrap: wrap; gap: .6rem; margin: .2rem 0 .8rem; scroll-margin-top: 7rem; }
+.mil-country h2 { margin: 0; }
+.mil-country .mil-hint { flex-basis: 100%; }
+.mil-world tr.pickable { cursor: pointer; }
+.mil-world tr.pickable:hover td { background: rgba(255,255,255,.04); }
+.mil-world tr.picked td { box-shadow: inset 0 1px 0 var(--gold), inset 0 -1px 0 var(--gold); }
+.mil-world tr.picked td:first-child { box-shadow: inset 2px 0 0 var(--gold), inset 0 1px 0 var(--gold), inset 0 -1px 0 var(--gold); }
+.mil-pick { color: var(--text); text-align: left; }
+@media (max-width: 820px) { .mil-types th:nth-child(2), .mil-types td:nth-child(2) { display: none; } .mil-track { width: 80px; } }
 
 </style>
 </head>
@@ -693,6 +707,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     navResearch: ["Forschung", "Research"],
     navGames: ["Spiele", "Games"],
     navEconomy: ["Wirtschaft", "Economy"],
+    navPopulation: ["Bevölkerung", "Population"],
+    navMilitary: ["Militär", "Military"],
     fromStock: ["aus Überschuss", "from surplus"],
     buildNew: ["Neu bauen", "Build new"],
     coveredByStock: ["Aus deinem Überschuss gedeckt, kein Neubau nötig:", "Covered by your surplus, no new building needed:"],
@@ -851,7 +867,9 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     mainNav: ["Hauptnavigation", "Main navigation"],
     ecoTabFinance: ["Staatsfinanzen", "State finances"],
     ecoTabExchange: ["Börse", "Exchange"],
-    ecoTabPops: ["Bevölkerung", "Population"],
+    popTitle: ["Bevölkerung", "Population"],
+    milTitle: ["Militär", "Military"],
+    saveEmpty: ["Hier erscheinen die Daten deines Landes, sobald du unter „Spiele“ einen Save eingelesen oder den Save-Ordner live verbunden hast.", "Your country's data appears here once you read a save or live-connect the save folder under “Games”."],
     ecoTabArmy: ["Armee", "Army"],
     strata_upper: ["Oberschicht", "Upper strata"],
     strata_middle: ["Mittelschicht", "Middle strata"],
@@ -899,10 +917,10 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     popAcceptedCulture: ["Kultur mit hoher Akzeptanz", "culture with high acceptance"],
     ecoTabFleet: ["Flotte", "Navy"],
     milReload: ["Für Armee und Flotte den Spielstand bitte neu einlesen.", "Please read the save again for army and navy."],
-    milIntroArmy: ["Aus dem Spielstand: jede Armee deines Landes mit Art und Anzahl ihrer Bataillone sowie Befehlshaber. Namen, Gattungen und Bilder der Einheitentypen stammen aus den Spieldateien.",
-      "From the save: every army of your country with the type and number of its battalions and its commander. Names, branches and pictures of the unit types come from the game files."],
-    milIntroFleet: ["Aus dem Spielstand: jede Flotte deines Landes mit Art und Anzahl ihrer Schiffe sowie Befehlshaber. Namen, Gruppen und Silhouetten der Schiffstypen stammen aus den Spieldateien.",
-      "From the save: every fleet of your country with the type and number of its ships and its commander. Names, groups and silhouettes of the ship types come from the game files."],
+    milIntroArmy: ["Aus dem Spielstand: jede Armee mit Art und Anzahl ihrer Bataillone sowie Befehlshaber. Namen, Gattungen und Bilder der Einheitentypen stammen aus den Spieldateien.",
+      "From the save: every army with the type and number of its battalions and its commander. Names, branches and pictures of the unit types come from the game files."],
+    milIntroFleet: ["Aus dem Spielstand: jede Flotte mit Art und Anzahl ihrer Schiffe sowie Befehlshaber. Namen, Gruppen und Silhouetten der Schiffstypen stammen aus den Spieldateien.",
+      "From the save: every fleet with the type and number of its ships and its commander. Names, groups and silhouettes of the ship types come from the game files."],
     milArmies: ["Armeen", "Armies"],
     milFleets: ["Flotten", "Fleets"],
     milArmy: ["Armee", "Army"],
@@ -917,8 +935,13 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     milCommander: ["Befehlshaber: {name}", "Commander: {name}"],
     milNoCommander: ["Ohne Befehlshaber", "No commander"],
     milEmpty: ["Keine Einheiten zugeteilt.", "No units assigned."],
-    milNoArmies: ["Dein Land hat im Spielstand keine Armee.", "Your country has no army in the save."],
-    milNoFleets: ["Dein Land hat im Spielstand keine Flotte.", "Your country has no navy in the save."],
+    milNoShipsDetected: ["In diesem Spielstand wurden keine Schiffe erkannt. Die Flottenansicht bleibt deshalb leer; das liegt am Einlesen, nicht an deinem Land.", "No ships were recognised in this save, so the navy view stays empty; that is a reading problem, not your country."],
+    milBack: ["Zurück zu {name}", "Back to {name}"],
+    milPickHint: ["Land in der Liste unten anklicken, um seine Verbände zu sehen.", "Click a country in the list below to see its formations."],
+    milShowArmy: ["Armee von {name} anzeigen", "Show the army of {name}"],
+    milShowFleet: ["Flotte von {name} anzeigen", "Show the navy of {name}"],
+    milNoArmiesOf: ["{name} hat im Spielstand keine Armee.", "{name} has no army in the save."],
+    milNoFleetsOf: ["{name} hat im Spielstand keine Flotte.", "{name} has no navy in the save."],
     milAllArmy: ["Armeen aller Länder nach Einheitentyp ({n} Länder)", "Armies of all countries by unit type ({n} countries)"],
     milAllFleet: ["Flotten aller Länder nach Schiffstyp ({n} Länder)", "Navies of all countries by ship type ({n} countries)"],
     milRankArmy: ["Nach Bataillonen Platz {rank} von {n}.", "Rank {rank} of {n} by battalions."],
@@ -3110,7 +3133,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     //     - Schiffe: Datenbank mit Verweis auf Verbaende und auf einen Entwurf; der Entwurf (auch verschachtelt
     //       gespeichert) traegt den Schiffstyp "ship_type_…",
     //     - Befehlshaber: Charakter mit demselben Verbands-Verweis wie die Bataillone (Vor- und Nachname).
-    let military = null;
+    let military = null, shipsFound = false;
     try {
       const strOf = (v, prefix) => { for (const f of fieldsOf(v)) if (B.isStr(f.v) && B.str(f.v).startsWith(prefix)) return f; return null; };
       const keySet = db => new Set(db.entries.map(e => e.id));
@@ -3154,9 +3177,11 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
             const ty = B.str(tf.v), fm = formations[fid];
             fm.units[ty] = (fm.units[ty] || 0) + 1;
           }
-          // Schiffe und Entwuerfe
+          // Schiffe und Entwuerfe. Auf Flotten verweisen auch andere, kleine Datenbanken (z. B. Seeeinsaetze); deshalb
+          // alle Kandidaten sammeln und den nehmen, dessen Eintraege auf Schiffsentwuerfe zeigen (groesster zuerst).
           const fkeys = keySet(fdb);
           let shipDb = null, K_SFORM = null;
+          const shipCands = [];
           for (const db of dbs) {
             if (db === udb || db === fdb || db === bdb || db === cdb || db.entries.length < 2) continue;
             const smp = sampleOf(db, 200);
@@ -3164,12 +3189,14 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
             const cnt = tally();
             for (const e of smp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && fkeys.has(B.num(f.v))) bump(cnt, B.U(f.k));
             const k = best(cnt);
-            if (k === undefined || cnt.get(k) < smp.length * 0.9 || smp.some(e => fieldsOf(e.v).some(f => B.U(f.k) === K_OWNER))) continue;
+            // Nicht jedes Schiff muss einer Flotte zugeteilt sein (z. B. frisch gebaut); 60 % reichen, die Gegenprobe folgt
+            if (k === undefined || cnt.get(k) < smp.length * 0.6) continue;
             // Schiffe gehoeren zu Verbaenden ohne Bataillone (Flotten)
             const refs = smp.map(e => numField(e.v, k)).filter(v => v !== null && formations[v]);
-            if (refs.filter(v => !Object.keys(formations[v].units).length).length >= refs.length * 0.95) { shipDb = db; K_SFORM = k; break; }
+            if (refs.filter(v => !Object.keys(formations[v].units).length).length >= refs.length * 0.95) shipCands.push({ db, k });
           }
-          if (shipDb) {
+          shipCands.sort((a, b) => b.db.entries.length - a.db.entries.length);
+          if (shipCands.length) {
             // Entwurfs-Datenbanken: Bloecke "<Zahl>={…}" (bis drei Ebenen tief), deren Eintraege einen Schiffstyp tragen
             const designDbs = [];
             const findType = (v, depth) => {
@@ -3196,25 +3223,28 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
               for (const c of kids) if (c.k !== null && !B.isNum(c.k) && B.isOpen(c.v)) scan(c.v, depth - 1);
             };
             for (const sec of top.list) if (sec.k !== null && B.isOpen(sec.v) && sec.e - sec.v < 2e7) scan(sec.v, 3);
-            // Entwurfsfeld: Zahlenfeld der Schiffe, dessen Werte eine Entwurfs-Datenbank am besten abdeckt
-            const ssmp = sampleOf(shipDb, 300);
-            let bestCover = 0, K_DESIGN = null, types = null;
-            const cand = tally();
-            for (const e of ssmp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && B.U(f.k) !== K_SFORM) bump(cand, B.U(f.k));
-            for (const [k] of cand) {
-              const vals = ssmp.map(e => numField(e.v, k)).filter(v => v !== null);
-              for (const m of designDbs) {
-                const cover = vals.filter(v => m.has(v)).length / Math.max(1, ssmp.length);
-                if (cover > bestCover) { bestCover = cover; K_DESIGN = k; types = m; }
+            for (const cand of shipCands) {
+              // Entwurfsfeld: Zahlenfeld der Schiffe, dessen Werte eine Entwurfs-Datenbank am besten abdeckt
+              const ssmp = sampleOf(cand.db, 300);
+              let bestCover = 0, K_DESIGN = null, types = null;
+              const fieldsN = tally();
+              for (const e of ssmp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && B.U(f.k) !== cand.k) bump(fieldsN, B.U(f.k));
+              for (const [k] of fieldsN) {
+                const vals = ssmp.map(e => numField(e.v, k)).filter(v => v !== null);
+                for (const m of designDbs) {
+                  const cover = vals.filter(v => m.has(v)).length / Math.max(1, ssmp.length);
+                  if (cover > bestCover) { bestCover = cover; K_DESIGN = k; types = m; }
+                }
               }
-            }
-            if (types && bestCover >= 0.9) {
+              if (!types || bestCover < 0.9) continue;
+              shipDb = cand.db; K_SFORM = cand.k;
               for (const e of shipDb.entries) {
                 const fid = numField(e.v, K_SFORM), ty = types.get(numField(e.v, K_DESIGN));
                 if (fid === null || !ty || !formations[fid]) continue;
                 formations[fid].ships[ty] = (formations[fid].ships[ty] || 0) + 1;
               }
-              diag.found.ships = { db: shipDb.path, ships: shipDb.entries.length, designCover: Math.round(bestCover * 1000) / 1000 };
+              diag.found.ships = { db: shipDb.path, ships: shipDb.entries.length, designCover: Math.round(bestCover * 1000) / 1000, candidates: shipCands.length };
+              break;
             }
           }
           // Art des Verbands: Feld mit Token-Wert, das Armeen (mit Bataillonen) und Flotten (mit Schiffen) trennt
@@ -3228,6 +3258,14 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
               const k = B.U(f.k), a = tokOf(withUnits[0].v, k), b = tokOf(withShips[0].v, k);
               if (a === null || b === null || a === b) continue;
               if (withUnits.every(e => tokOf(e.v, k) === a) && withShips.every(e => tokOf(e.v, k) === b)) { K_KIND = k; ARMY = a; FLEET = b; break; }
+            }
+          } else if (withUnits.length) {
+            // Ohne erkannte Schiffe: Feld, in dem alle Armeen denselben Token tragen und die uebrigen Verbaende einen anderen
+            for (const f of fieldsOf(withUnits[0].v)) {
+              const k = B.U(f.k), a = tokOf(withUnits[0].v, k);
+              if (a === null || !withUnits.every(e => tokOf(e.v, k) === a)) continue;
+              const other = fdb.entries.map(e => tokOf(e.v, k)).filter(x => x !== null && x !== a);
+              if (other.length && other.every(x => x === other[0])) { K_KIND = k; ARMY = a; FLEET = other[0]; break; }
             }
           }
           for (const e of fdb.entries) {
@@ -3250,6 +3288,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
             if (n) { diag.found.commanders = n; break; }
           }
           military = formations;
+          shipsFound = !!shipDb;
           diag.found.military = { units: udb.path, formations: fdb.path, battalions: udb.entries.length,
             armies: Object.values(formations).filter(f => f.kind === "army").length, fleets: Object.values(formations).filter(f => f.kind === "fleet").length };
         }
@@ -3314,7 +3353,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, finance, marketPrices, priceHistory, military,
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, finance, marketPrices, priceHistory, military, shipsFound,
       goodsCost: known.goodsCost || null, diag };
   }
 
@@ -3404,12 +3443,17 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         const add = (into, m) => { for (const [k, v] of Object.entries(m || {})) into[k] = (into[k] || 0) + v; };
         if (f.kind === "army") { c.armies++; c.battalions += sum(f.units); add(c.units, f.units); } else { c.fleets++; c.ships += sum(f.ships); add(c.shipTypes, f.ships); }
       }
-      if (String(f.owner) !== String(id)) continue;
+      // Verbaende jedes Landes (fuer die Ansicht per Klick auf ein Land in der Liste)
       const e = { id: Number(fid) & 0xffffff, commander: f.commander || null };
-      if (f.kind === "army") armies.push({ ...e, units: { ...f.units } }); else fleets.push({ ...e, ships: { ...f.ships } });
+      const entry = f.kind === "army" ? { ...e, units: { ...f.units } } : { ...e, ships: { ...f.ships } };
+      if (tag) (f.kind === "army" ? (byTag[tag].armyList = byTag[tag].armyList || []) : (byTag[tag].fleetList = byTag[tag].fleetList || [])).push(entry);
+      if (String(f.owner) !== String(id)) continue;
+      if (f.kind === "army") armies.push(entry); else fleets.push(entry);
     }
     const byId = (a, b) => a.id - b.id;
-    return { armies: armies.sort(byId), fleets: fleets.sort(byId), countries: Object.values(byTag).filter(c => c.battalions || c.ships) };
+    const countries = Object.values(byTag).filter(c => c.battalions || c.ships);
+    for (const c of countries) { c.armyList = (c.armyList || []).sort(byId); c.fleetList = (c.fleetList || []).sort(byId); }
+    return { armies: armies.sort(byId), fleets: fleets.sort(byId), countries, shipsFound: norm.shipsFound !== false };
   }
 
   function forCountry(norm, tag) {
@@ -5291,7 +5335,9 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
               others.map(m => h("option", { value: m.leader, selected: m.leader === state.foreign },
                 cName(m.leader) + (m.members.length > 1 ? " " + t("exMarketMembers", { n: m.members.length }) : "") + (m.estimated ? " · " + t("exEstimated") : ""))))) : null);
         if (!list.length) return h("div", { class: "exchange" }, scopes, h("p", { class: "muted" }, t("bldReload")));
-        const pick = list.filter(x => x.demand > 0).sort((a, b) => b.value - a.value)[0] || list[0];
+        // Vorauswahl: meistgefragte Ware mit Kursverlauf (im Weltmarkt fehlt er bei rein lokalen Waren wie Transport)
+        const ranked = list.filter(x => x.demand > 0).sort((a, b) => b.value - a.value);
+        const pick = ranked.find(x => x.series.length > 1) || ranked[0] || list[0];
         if (!state.selected[scope] || !list.some(x => x.g === state.selected[scope])) state.selected[scope] = pick.g;
         const x = list.find(y => y.g === state.selected[scope]);
         return h("div", { class: "exchange" },
@@ -5332,6 +5378,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     // Sortierung je Ansicht: Armee nach Bataillonen, Flotte nach Schiffen
     const sorts = { army: { key: "battalions", dir: -1 }, fleet: { key: "ships", dir: -1 } };
     let query = "";
+    let picked = null; // Land, dessen Verbaende oben stehen (null = dein Land); gilt fuer Armee und Flotte
     const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
     const sum = m => Object.values(m || {}).reduce((a, v) => a + v, 0);
 
@@ -5365,8 +5412,22 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       const m = data.military;
       if (!m) return h("p", { class: "muted" }, t("milReload"));
       const lang = getLang();
-      const list = kind === "army" ? m.armies : m.fleets;
       const field = kind === "army" ? "units" : "ships";
+      // Angezeigtes Land: per Klick in der Liste gewaehlt, sonst dein Land
+      const foreign = picked && picked !== data.country ? (m.countries || []).find(c => c.tag === picked) : null;
+      if (picked && !foreign) picked = null;
+      const shownTag = foreign ? foreign.tag : data.country;
+      const list = foreign ? (kind === "army" ? foreign.armyList : foreign.fleetList) || [] : kind === "army" ? m.armies : m.fleets;
+      const pick = tag => {
+        picked = tag === data.country ? null : tag;
+        app.rerender();
+        setTimeout(() => document.querySelector(".mil-country")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+      };
+      const countryBar = h("div", { class: "mil-country" },
+        h("h2", {}, cName(shownTag)), h("small", { class: "muted" }, shownTag),
+        foreign ? null : h("span", { class: "pill c-badge" }, t("finYou")),
+        foreign ? h("button", { type: "button", class: "ghost small", "data-key": "mil-back", onclick: () => pick(data.country) }, t("milBack", { name: cName(data.country) })) : null,
+        h("small", { class: "muted mil-hint" }, t("milPickHint")));
       const totals = {};
       for (const f of list) for (const [k, v] of Object.entries(f[field])) totals[k] = (totals[k] || 0) + v;
       const total = sum(totals), byGroup = groupsOf(totals, kind);
@@ -5385,15 +5446,16 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       const typeTable = h("section", { class: "card" },
         h("h2", {}, t("milByType")),
         total ? [stack(byGroup, kind, total), legend(kind, byGroup)] : null,
-        types.length ? h("table", { class: "eco-table mil-types" },
+        kind === "fleet" && m.shipsFound === false ? h("p", { class: "muted" }, t("milNoShipsDetected")) : null,
+        types.length ? h("div", { class: "scroll" }, h("table", { class: "eco-table mil-types" },
           h("thead", {}, h("tr", {}, h("th", {}, t("milType")), h("th", {}, t("milGroup")), h("th", { class: "num" }, t("milCount")), h("th", {}, t("milShare")))),
           h("tbody", {}, types.map(x => h("tr", { "data-type": x.key },
             h("td", {}, h("span", { class: "c-name" }, h("span", { class: "swatch", style: "background:" + x.color, "aria-hidden": "true" }), typeImg(x), x.name)),
             h("td", { class: "muted" }, U.groupName(kind, x.group, lang, model.data)),
             h("td", { class: "num" }, num(x.count, 0)),
             h("td", {}, h("span", { class: "mil-track" }, h("span", { class: "mil-bar", style: "width:" + Math.max(2, 100 * x.count / maxT) + "%;background:" + x.color })), " ",
-              h("small", { class: "muted" }, num(100 * x.count / total, 0) + " %"))))))
-          : h("p", { class: "muted" }, kind === "army" ? t("milNoArmies") : t("milNoFleets")));
+              h("small", { class: "muted" }, num(100 * x.count / total, 0) + " %")))))))
+          : h("p", { class: "muted" }, t(kind === "army" ? "milNoArmiesOf" : "milNoFleetsOf", { name: cName(shownTag) })));
 
       const cards = list.length ? h("div", { class: "mil-grid" }, list.map((f, i) => {
         const tps = Object.entries(f[field]).map(([k, v]) => ({ ...U.info(k, lang, model.data), count: v })).sort((a, b) => a.groupIndex - b.groupIndex || b.count - a.count);
@@ -5443,18 +5505,35 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
               groupsInCols.map(g => h("th", { colspan: g.n, class: "grp", scope: "colgroup" },
                 h("span", { class: "key sq", style: "background:" + U.COLORS[g.i] }), " ", U.groupName(kind, g.id, lang, model.data)))),
             h("tr", {}, typeCols.map(x => th("t:" + x.key, h("span", { class: "th-type" }, typeImg(x, "head"), h("span", { class: "th-name" }, x.name)), { "data-type": x.key })))),
-          h("tbody", {}, all.map(c => h("tr", { class: c.tag === data.country ? "own" : null, "data-tag": c.tag },
-            h("td", {}, h("span", { class: "c-name" }, cName(c.tag), h("small", { class: "muted" }, " " + c.tag),
+          h("tbody", {}, all.map(c => h("tr", { class: [c.tag === data.country ? "own" : "", c.tag === shownTag ? "picked" : "", "pickable"].join(" ").trim(), "data-tag": c.tag,
+              title: t(kind === "army" ? "milShowArmy" : "milShowFleet", { name: cName(c.tag) }), onclick: () => pick(c.tag) },
+            h("td", {}, h("span", { class: "c-name" }, h("button", { type: "button", class: "link mil-pick", "data-key": "mil-pick-" + c.tag,
+              onclick: ev => { ev.stopPropagation(); pick(c.tag); } }, cName(c.tag)), h("small", { class: "muted" }, " " + c.tag),
               c.tag === data.country ? h("span", { class: "pill c-badge" }, t("finYou")) : null)),
             h("td", { class: "num" }, num(c[countKey], 0)), h("td", { class: "num strong" }, num(c[totalKey], 0)),
             typeCols.map(x => { const v = c[mapKey]?.[x.key] || 0; return h("td", { class: "num" + (v ? "" : " muted") }, v ? num(v, 0) : "–"); })))))));
 
       return h("div", {},
         h("p", { class: "muted small basis" }, kind === "army" ? t("milIntroArmy") : t("milIntroFleet")),
-        tiles, typeTable, cards, world);
+        countryBar, tiles, typeTable, cards, world);
     }
 
     return { render };
+  };
+
+  /** Seite "Militaer" (eigener Hauptbereich): Armee und Flotte, umschaltbar. */
+  root.V3.views = root.V3.views || {};
+  root.V3.views.military = function (app) {
+    const mil = root.V3.military(app);
+    let kind = "army";
+    return {
+      render: () => root.V3.savePage(app, t("milTitle"), "military-view", data => [
+        h("div", { class: "seg tabs", role: "group", "aria-label": t("milTitle"), style: "margin-bottom:1rem" },
+          [["army", t("ecoTabArmy")], ["fleet", t("ecoTabFleet")]].map(([id, label]) =>
+            h("button", { type: "button", class: kind === id ? "on" : null, "aria-pressed": String(kind === id), "data-key": "mil-tab-" + id,
+              onclick: () => { kind = id; app.rerender(); } }, label))),
+        mil.render(data, kind)]),
+    };
   };
 })(window);
 
@@ -5658,6 +5737,25 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
 
     return { render };
   };
+
+  /** Seite "Bevoelkerung" (eigener Hauptbereich): Kopf mit Land und Save, darunter der Flowchart. */
+  root.V3.views = root.V3.views || {};
+  root.V3.views.population = function (app) {
+    const pop = root.V3.population(app);
+    return { render: () => root.V3.savePage(app, t("popTitle"), "population-view", data => pop.render(data)) };
+  };
+
+  /** Gemeinsamer Seitenrahmen fuer Ansichten aus dem Spielstand: Titel, Land und Datum, ohne Save ein Hinweis. */
+  root.V3.savePage = function (app, title, cls, body) {
+    const { model, store } = app;
+    const data = store.profile.economy;
+    const c = data && model.data.countries[data.country];
+    const head = h("div", { class: "page-head" }, h("h1", {}, title),
+      data ? h("p", {}, h("b", {}, c ? (getLang() === "en" ? c.en : c.de) : data.country || ""), " · " + t("ecoFromSave", { date: data.date || "?" })) : null);
+    if (!data) return h("div", { class: cls }, head, h("section", { class: "card empty-card" }, h("p", {}, t("saveEmpty")),
+      h("a", { class: "button primary", href: "#/spiele" }, t("ecoToGames"))));
+    return h("div", { class: cls }, head, body(data));
+  };
 })(window);
 
 </script>
@@ -5766,8 +5864,6 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     let worldAll = false;
     let finSort = { key: "gdp", dir: -1 }, finQuery = "";
     const exchange = root.V3.exchange(app);
-    const military = root.V3.military(app);
-    const population = root.V3.population(app);
     /** Geldbetraege kompakt: £7,73 Mio, £54,9 Tsd (EN: £7.73 M, £54.9 k). */
     function money(v) {
       if (v === null || v === undefined || !Number.isFinite(v)) return "–";
@@ -5987,15 +6083,13 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         const used = new Set((data.buildings || []).flatMap(b => b.pms));
         const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
         const tabs = h("div", { class: "seg tabs", role: "group", style: "margin-bottom:1rem" },
-          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")], ["pops", t("ecoTabPops")], ["army", t("ecoTabArmy")], ["fleet", t("ecoTabFleet")]].map(([id, label]) =>
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
             h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
               onclick: () => { tab = id; app.rerender(); } }, label)));
         if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
         if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
         if (tab === "finance") return h("div", { class: "economy-view" }, head, tabs, financeSection(data));
         if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
-        if (tab === "pops") return h("div", { class: "economy-view" }, head, tabs, population.render(data));
-        if (tab === "army" || tab === "fleet") return h("div", { class: "economy-view" }, head, tabs, military.render(data, tab));
         // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)
         const members = data.world?.marketMembers || [];
         const usePops = profile.plan.usePops !== false && !!data.popConsumed;
@@ -6704,14 +6798,15 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
 
 </script>
 <script>/* app.js */
-/* Einstieg: Router (#/waren/<ware>, #/planer, #/forschung/<tech>, #/spiele), Kopfzeile, Sprache. */
+/* Einstieg: Router (#/waren/<ware>, #/planer, #/wirtschaft, #/bevoelkerung, #/militaer, #/forschung/<tech>, #/spiele), Kopfzeile, Sprache. */
 (function (root) {
   "use strict";
   const { h, icon, render } = root.V3.ui;
   const i18n = root.V3.i18n;
   const { t, n } = i18n;
 
-  const ROUTES = [["waren", "navGoods"], ["planer", "navPlan"], ["wirtschaft", "navEconomy"], ["forschung", "navResearch"], ["spiele", "navGames"]];
+  const ROUTES = [["waren", "navGoods"], ["planer", "navPlan"], ["wirtschaft", "navEconomy"], ["bevoelkerung", "navPopulation"], ["militaer", "navMilitary"],
+    ["forschung", "navResearch"], ["spiele", "navGames"]];
 
   function start() {
     const data = root.V3_DATA;
@@ -6746,6 +6841,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       waren: root.V3.views.goods(app),
       planer: root.V3.views.plan(app),
       wirtschaft: root.V3.views.economy(app),
+      bevoelkerung: root.V3.views.population(app),
+      militaer: root.V3.views.military(app),
       forschung: root.V3.views.research(app),
       spiele: root.V3.views.games(app),
     };

@@ -272,7 +272,9 @@
               others.map(m => h("option", { value: m.leader, selected: m.leader === state.foreign },
                 cName(m.leader) + (m.members.length > 1 ? " " + t("exMarketMembers", { n: m.members.length }) : "") + (m.estimated ? " · " + t("exEstimated") : ""))))) : null);
         if (!list.length) return h("div", { class: "exchange" }, scopes, h("p", { class: "muted" }, t("bldReload")));
-        const pick = list.filter(x => x.demand > 0).sort((a, b) => b.value - a.value)[0] || list[0];
+        // Vorauswahl: meistgefragte Ware mit Kursverlauf (im Weltmarkt fehlt er bei rein lokalen Waren wie Transport)
+        const ranked = list.filter(x => x.demand > 0).sort((a, b) => b.value - a.value);
+        const pick = ranked.find(x => x.series.length > 1) || ranked[0] || list[0];
         if (!state.selected[scope] || !list.some(x => x.g === state.selected[scope])) state.selected[scope] = pick.g;
         const x = list.find(y => y.g === state.selected[scope]);
         return h("div", { class: "exchange" },

@@ -229,7 +229,8 @@ function ensureFixture() {
     assert.equal(await page.locator(".eco-table.fin tbody tr").count(), 1);
     await shot("32_Staatsfinanzen");
     // Bevoelkerung: Flowchart aller Berufe nach Schicht, Details mit Voraussetzung und Aufstiegswegen
-    await page.getByRole("button", { name: "Bevölkerung", exact: true }).click();
+    await page.locator('[data-key="nav-bevoelkerung"]').click();
+    assert.match(await page.locator(".population-view h1").innerText(), /Bevölkerung/);
     assert.equal(await page.locator(".pop-box").count(), 15, "alle Berufe");
     assert.ok(await page.locator(".pop-edges .edge").count() >= 15, "Aufstiegswege");
     await page.locator('.pop-box[data-pop="engineers"]').click();
@@ -241,7 +242,9 @@ function ensureFixture() {
     assert.match(await page.locator(".pop-detail h2").innerText(), /Maschinisten/);
     await shot("42_Bevoelkerung");
         // Armee und Flotte: Verbaende mit Art und Anzahl der Einheiten, Befehlshaber, alle Laender im Vergleich
-    await page.getByRole("button", { name: "Armee", exact: true }).click();
+    await page.locator('[data-key="nav-militaer"]').click();
+    assert.match(await page.locator(".military-view h1").innerText(), /Militär/);
+    assert.equal(await page.locator('[data-key="mil-tab-army"]').getAttribute("aria-pressed"), "true", "Armee vorgewählt");
     assert.match(await page.locator(".fin-tiles").innerText(), /Armeen\s*2/);
     assert.match(await page.locator(".fin-tiles").innerText(), /Bataillone\s*5/);
     const army1 = page.locator(".mil-card").first();
@@ -259,7 +262,15 @@ function ensureFixture() {
     await page.locator('[data-key="mil-sort-t:combat_unit_type_irregular_infantry"]').click();
     assert.equal(await page.locator(".mil-world tbody tr").first().getAttribute("data-tag"), "AUS", "nach irregulaerer Infanterie sortiert");
     await shot("38_Armee");
-    await page.getByRole("button", { name: "Flotte", exact: true }).click();
+    // Klick auf ein Land in der Liste zeigt dessen Armee oben; "Zurueck" fuehrt zum eigenen Land
+    await page.locator('.mil-world tr[data-tag="AUS"]').click();
+    assert.match(await page.locator(".mil-country").innerText(), /Österreich/);
+    assert.match(await page.locator(".mil-card").first().innerText(), /Uneinheitliche Infanterie\s*4/);
+    assert.equal(await page.locator(".mil-world tr.picked").getAttribute("data-tag"), "AUS");
+    await page.locator('[data-key="mil-back"]').click();
+    assert.match(await page.locator(".mil-country").innerText(), /Preußen/);
+    assert.equal(await page.locator('[data-key="mil-back"]').count(), 0);
+    await page.locator('[data-key="mil-tab-fleet"]').click();
     assert.match(await page.locator(".fin-tiles").innerText(), /Schiffe\s*3/);
     assert.match(await page.locator(".mil-card").first().innerText(), /Fregatte\s*2/);
     assert.match(await page.locator(".mil-card").first().innerText(), /Linienschiff\s*1/);
@@ -267,6 +278,10 @@ function ensureFixture() {
     assert.equal(await page.locator(".mil-world tbody tr").count(), 1, "nur Laender mit Flotte");
     assert.deepEqual((await page.locator(".mil-world thead th[data-type]").allInnerTexts()).map(x => x.trim()), ["Linienschiff", "Fregatte"]);
     await shot("39_Flotte");
+    // Wirtschaft hat nur noch ihre eigenen Reiter
+    await page.locator('[data-key="nav-wirtschaft"]').click();
+    assert.equal(await page.locator('[data-key="tab-army"]').count(), 0);
+    assert.equal(await page.locator('[data-key="tab-pops"]').count(), 0);
     // Boerse: Bereich "Dein Markt" (Kerze je Save) und "Weltmarkt" (Kerzen aus dem Kursverlauf im Save)
     await page.getByRole("button", { name: "Börse" }).click();
     assert.ok(await page.locator(".ex-top .ex-card").count() >= 1, "meistgefragte Waren");

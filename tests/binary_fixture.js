@@ -177,6 +177,9 @@ function gamestate(scale = 1, opts = {}) {
     ["building_manager", obj(["database", { t: "obj", pairs: buildings }])],
     ["combat_units", obj(["database", obj(...units)])],
     ["military_formations", obj(["database", obj(...formations)])],
+    // Kleine Datenbank, die ebenfalls auf die Flotte verweist (wie Seeeinsaetze im echten Save von 1877) und im Save
+    // VOR der Schiffsliste steht: darf nicht als Schiffsliste gelten
+    ["naval_missions", obj(["database", obj([0, obj(["fleet", u32(101)], ["mission", tok("patrol")])], [1, obj(["fleet", u32(101)], ["target", u32(5)])])])],
     ["ships", obj(["database", obj(...ships)])],
     ["ship_classes", obj(["database", obj([0, obj(["type", str("ship_type_frigate")], ["country", u32(7)], ["variants", list(str("default"))], ["year", i32(1836)])])],
       ["designs", obj(["database", obj([5, obj(["spec", obj(["type", str("ship_type_frigate")], ["mods", list(str("ship_mod_a"))])])],

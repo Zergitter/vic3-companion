@@ -10,6 +10,7 @@
     // Sortierung je Ansicht: Armee nach Bataillonen, Flotte nach Schiffen
     const sorts = { army: { key: "battalions", dir: -1 }, fleet: { key: "ships", dir: -1 } };
     let query = "";
+    let picked = null; // Land, dessen Verbaende oben stehen (null = dein Land); gilt fuer Armee und Flotte
     const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
     const sum = m => Object.values(m || {}).reduce((a, v) => a + v, 0);
 
@@ -43,8 +44,22 @@
       const m = data.military;
       if (!m) return h("p", { class: "muted" }, t("milReload"));
       const lang = getLang();
-      const list = kind === "army" ? m.armies : m.fleets;
       const field = kind === "army" ? "units" : "ships";
+      // Angezeigtes Land: per Klick in der Liste gewaehlt, sonst dein Land
+      const foreign = picked && picked !== data.country ? (m.countries || []).find(c => c.tag === picked) : null;
+      if (picked && !foreign) picked = null;
+      const shownTag = foreign ? foreign.tag : data.country;
+      const list = foreign ? (kind === "army" ? foreign.armyList : foreign.fleetList) || [] : kind === "army" ? m.armies : m.fleets;
+      const pick = tag => {
+        picked = tag === data.country ? null : tag;
+        app.rerender();
+        setTimeout(() => document.querySelector(".mil-country")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+      };
+      const countryBar = h("div", { class: "mil-country" },
+        h("h2", {}, cName(shownTag)), h("small", { class: "muted" }, shownTag),
+        foreign ? null : h("span", { class: "pill c-badge" }, t("finYou")),
+        foreign ? h("button", { type: "button", class: "ghost small", "data-key": "mil-back", onclick: () => pick(data.country) }, t("milBack", { name: cName(data.country) })) : null,
+        h("small", { class: "muted mil-hint" }, t("milPickHint")));
       const totals = {};
       for (const f of list) for (const [k, v] of Object.entries(f[field])) totals[k] = (totals[k] || 0) + v;
       const total = sum(totals), byGroup = groupsOf(totals, kind);
@@ -63,15 +78,16 @@
       const typeTable = h("section", { class: "card" },
         h("h2", {}, t("milByType")),
         total ? [stack(byGroup, kind, total), legend(kind, byGroup)] : null,
-        types.length ? h("table", { class: "eco-table mil-types" },
+        kind === "fleet" && m.shipsFound === false ? h("p", { class: "muted" }, t("milNoShipsDetected")) : null,
+        types.length ? h("div", { class: "scroll" }, h("table", { class: "eco-table mil-types" },
           h("thead", {}, h("tr", {}, h("th", {}, t("milType")), h("th", {}, t("milGroup")), h("th", { class: "num" }, t("milCount")), h("th", {}, t("milShare")))),
           h("tbody", {}, types.map(x => h("tr", { "data-type": x.key },
             h("td", {}, h("span", { class: "c-name" }, h("span", { class: "swatch", style: "background:" + x.color, "aria-hidden": "true" }), typeImg(x), x.name)),
             h("td", { class: "muted" }, U.groupName(kind, x.group, lang, model.data)),
             h("td", { class: "num" }, num(x.count, 0)),
             h("td", {}, h("span", { class: "mil-track" }, h("span", { class: "mil-bar", style: "width:" + Math.max(2, 100 * x.count / maxT) + "%;background:" + x.color })), " ",
-              h("small", { class: "muted" }, num(100 * x.count / total, 0) + " %"))))))
-          : h("p", { class: "muted" }, kind === "army" ? t("milNoArmies") : t("milNoFleets")));
+              h("small", { class: "muted" }, num(100 * x.count / total, 0) + " %")))))))
+          : h("p", { class: "muted" }, t(kind === "army" ? "milNoArmiesOf" : "milNoFleetsOf", { name: cName(shownTag) })));
 
       const cards = list.length ? h("div", { class: "mil-grid" }, list.map((f, i) => {
         const tps = Object.entries(f[field]).map(([k, v]) => ({ ...U.info(k, lang, model.data), count: v })).sort((a, b) => a.groupIndex - b.groupIndex || b.count - a.count);
@@ -121,17 +137,34 @@
               groupsInCols.map(g => h("th", { colspan: g.n, class: "grp", scope: "colgroup" },
                 h("span", { class: "key sq", style: "background:" + U.COLORS[g.i] }), " ", U.groupName(kind, g.id, lang, model.data)))),
             h("tr", {}, typeCols.map(x => th("t:" + x.key, h("span", { class: "th-type" }, typeImg(x, "head"), h("span", { class: "th-name" }, x.name)), { "data-type": x.key })))),
-          h("tbody", {}, all.map(c => h("tr", { class: c.tag === data.country ? "own" : null, "data-tag": c.tag },
-            h("td", {}, h("span", { class: "c-name" }, cName(c.tag), h("small", { class: "muted" }, " " + c.tag),
+          h("tbody", {}, all.map(c => h("tr", { class: [c.tag === data.country ? "own" : "", c.tag === shownTag ? "picked" : "", "pickable"].join(" ").trim(), "data-tag": c.tag,
+              title: t(kind === "army" ? "milShowArmy" : "milShowFleet", { name: cName(c.tag) }), onclick: () => pick(c.tag) },
+            h("td", {}, h("span", { class: "c-name" }, h("button", { type: "button", class: "link mil-pick", "data-key": "mil-pick-" + c.tag,
+              onclick: ev => { ev.stopPropagation(); pick(c.tag); } }, cName(c.tag)), h("small", { class: "muted" }, " " + c.tag),
               c.tag === data.country ? h("span", { class: "pill c-badge" }, t("finYou")) : null)),
             h("td", { class: "num" }, num(c[countKey], 0)), h("td", { class: "num strong" }, num(c[totalKey], 0)),
             typeCols.map(x => { const v = c[mapKey]?.[x.key] || 0; return h("td", { class: "num" + (v ? "" : " muted") }, v ? num(v, 0) : "–"); })))))));
 
       return h("div", {},
         h("p", { class: "muted small basis" }, kind === "army" ? t("milIntroArmy") : t("milIntroFleet")),
-        tiles, typeTable, cards, world);
+        countryBar, tiles, typeTable, cards, world);
     }
 
     return { render };
+  };
+
+  /** Seite "Militaer" (eigener Hauptbereich): Armee und Flotte, umschaltbar. */
+  root.V3.views = root.V3.views || {};
+  root.V3.views.military = function (app) {
+    const mil = root.V3.military(app);
+    let kind = "army";
+    return {
+      render: () => root.V3.savePage(app, t("milTitle"), "military-view", data => [
+        h("div", { class: "seg tabs", role: "group", "aria-label": t("milTitle"), style: "margin-bottom:1rem" },
+          [["army", t("ecoTabArmy")], ["fleet", t("ecoTabFleet")]].map(([id, label]) =>
+            h("button", { type: "button", class: kind === id ? "on" : null, "aria-pressed": String(kind === id), "data-key": "mil-tab-" + id,
+              onclick: () => { kind = id; app.rerender(); } }, label))),
+        mil.render(data, kind)]),
+    };
   };
 })(window);

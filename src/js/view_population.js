@@ -196,4 +196,23 @@
 
     return { render };
   };
+
+  /** Seite "Bevoelkerung" (eigener Hauptbereich): Kopf mit Land und Save, darunter der Flowchart. */
+  root.V3.views = root.V3.views || {};
+  root.V3.views.population = function (app) {
+    const pop = root.V3.population(app);
+    return { render: () => root.V3.savePage(app, t("popTitle"), "population-view", data => pop.render(data)) };
+  };
+
+  /** Gemeinsamer Seitenrahmen fuer Ansichten aus dem Spielstand: Titel, Land und Datum, ohne Save ein Hinweis. */
+  root.V3.savePage = function (app, title, cls, body) {
+    const { model, store } = app;
+    const data = store.profile.economy;
+    const c = data && model.data.countries[data.country];
+    const head = h("div", { class: "page-head" }, h("h1", {}, title),
+      data ? h("p", {}, h("b", {}, c ? (getLang() === "en" ? c.en : c.de) : data.country || ""), " · " + t("ecoFromSave", { date: data.date || "?" })) : null);
+    if (!data) return h("div", { class: cls }, head, h("section", { class: "card empty-card" }, h("p", {}, t("saveEmpty")),
+      h("a", { class: "button primary", href: "#/spiele" }, t("ecoToGames"))));
+    return h("div", { class: cls }, head, body(data));
+  };
 })(window);
