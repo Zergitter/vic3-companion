@@ -677,6 +677,7 @@
     // 4) Staaten: Datenbank, deren Eintraege ein Land-Feld haben und deren IDs die Staatsfelder der Gebaeude abdecken.
     const stateCandidates = [];
     for (const [k, s] of numStats) if (s.n >= 3) stateCandidates.push(k);
+    const NO_ID = 0xFFFFFFFF;
     let sdb = null, K_STATE = null, sCover = 0, sScore = 0, K_OWNER = K_COUNTRY;
     for (const db of dbs) {
       if (db === bdb || db === cdb || db === tdb) continue;
@@ -687,7 +688,9 @@
       if (ownerTok === undefined || (own.get(ownerTok) || 0) < sample.length * 0.6) continue;
       const ids = new Set(db.entries.map(e => e.id));
       for (const k of stateCandidates) {
-        const vals = numStats.get(k).values;
+        // 0xFFFFFFFF = "kein Staat": verwaiste Gebaeudeeintraege (in echten Saves 0-60 je Partie) zaehlen nicht mit.
+        const vals = numStats.get(k).values.filter(v => v !== NO_ID);
+        if (!vals.length) continue;
         const cover = vals.filter(v => ids.has(v)).length / vals.length;
         // Jedes Gebaeude liegt in einem Staat: Abdeckung ~100 %. Dazu viele verschiedene Staaten (distinct) und
         // ein hoher Anteil genutzter Eintraege (usage) – Charaktere/Pops (riesig) und Kleinst-Datenbanken fallen so heraus.
@@ -823,7 +826,7 @@
       for (const f of fieldsOf(e.v)) {
         const k = B.U(f.k);
         if (k === K_TYPE && B.isStr(f.v)) type = B.str(f.v);
-        else if (k === K_STATE && B.isNum(f.v)) state = B.num(f.v);
+        else if (k === K_STATE && B.isNum(f.v)) state = B.num(f.v) === NO_ID ? null : B.num(f.v);
         else if (k === K_LEVELS && B.isNum(f.v)) levels = B.num(f.v);
         else if (k === K_PMS) pms = B.strList(f.v) || [];
         else if (k === K_IN) input = flowOf(f.v);

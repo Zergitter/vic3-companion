@@ -109,6 +109,9 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(t.country, hex(tokens.get("country")));
     assert.equal(t.acquired_technologies, hex(tokens.get("acquired_technologies")));
     assert.equal(res.diag.walkEnd, gamestate.length, "Binaer-Durchlauf endet exakt am Dateiende");
+    // Verwaiste Gebaeude (Staat 0xFFFFFFFF) senken die Abdeckung nicht und tauchen nicht auf
+    assert.equal(res.diag.found.stateCoverage, 1);
+    assert.ok(res.buildings.every(b => b.state !== 0xFFFFFFFF && b.stateName), "keine Gebaeude ohne Staat");
     // Warenfluesse: Eingang/Ausgang erkannt und fuer Preussen summiert
     assert.equal(t.input_goods, hex(tokens.get("input_goods")));
     assert.equal(t.output_goods, hex(tokens.get("output_goods")));

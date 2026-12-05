@@ -10,6 +10,7 @@
     // Sortierung je Ansicht: Armee nach Bataillonen, Flotte nach Schiffen
     const sorts = { army: { key: "battalions", dir: -1 }, fleet: { key: "ships", dir: -1 } };
     let query = "";
+    let matrix = "groups"; // Laendervergleich: "groups" (je Gattung) oder "types" (je Einheiten-/Schiffstyp)
     let picked = null; // Land, dessen Verbaende oben stehen (null = dein Land); gilt fuer Armee und Flotte
     const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
     const sum = m => Object.values(m || {}).reduce((a, v) => a + v, 0);
@@ -111,39 +112,74 @@
       for (const c of withAny) for (const [k, v] of Object.entries(c[mapKey] || {})) worldTypes[k] = (worldTypes[k] || 0) + v;
       const typeCols = Object.entries(worldTypes).map(([k, v]) => ({ ...U.info(k, lang, model.data), total: v }))
         .sort((a, b) => a.groupIndex - b.groupIndex || b.total - a.total);
-      const valOf = (c, key) => key.startsWith("t:") ? (c[mapKey]?.[key.slice(2)] || 0) : (c[key] || 0);
+      const byGroupOf = new Map(withAny.map(c => [c.tag, groupsOf(c[mapKey] || {}, kind)]));
+      const valOf = (c, key) => key.startsWith("t:") ? (c[mapKey]?.[key.slice(2)] || 0)
+        : key.startsWith("g:") ? (byGroupOf.get(c.tag)?.[key.slice(2)] || 0) : (c[key] || 0);
       const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const q = fold(query.trim());
       const all = withAny.filter(c => !q || fold(c.tag).includes(q) || fold(cName(c.tag)).includes(q))
         .sort((a, b) => sort.key === "name" ? sort.dir * cName(a.tag).localeCompare(cName(b.tag)) : sort.dir * (valOf(a, sort.key) - valOf(b, sort.key)));
-      const th = (key, label, extra = {}) => h("th", { class: (key === "name" ? "" : "num ") + "sortable", "aria-sort": sort.key === key ? (sort.dir < 0 ? "descending" : "ascending") : null, ...extra },
+      const th = (key, label, extra = {}, cls = "") => h("th", { class: (key === "name" ? "" : "num ") + "sortable" + (cls ? " " + cls : ""),
+        "aria-sort": sort.key === key ? (sort.dir < 0 ? "descending" : "ascending") : null, ...extra },
         h("button", { type: "button", class: "link", "data-key": "mil-sort-" + key,
           onclick: () => { sorts[kind] = sort.key === key ? { key, dir: -sort.dir } : { key, dir: key === "name" ? 1 : -1 }; app.rerender(); } },
           label, sort.key === key ? (sort.dir < 0 ? " ▾" : " ▴") : ""));
-      const groupsInCols = U.GROUPS[kind].map((g, i) => ({ ...g, i, n: typeCols.filter(x => x.group === g.id).length })).filter(g => g.n);
       const ranked = withAny.slice().sort((a, b) => b[totalKey] - a[totalKey]);
       const own = ranked.findIndex(c => c.tag === data.country);
+      // Zwei Sichten: Gattungen (kompakt, mit Balken fuer Staerke und Mischung) oder jeder einzelne Typ
+      const byTypes = matrix === "types";
+      const groupCols = U.GROUPS[kind].map((g, i) => ({ ...g, i, color: U.COLORS[i] }))
+        .filter(g => withAny.some(c => byGroupOf.get(c.tag)[g.id]));
+      const cols = byTypes
+        ? typeCols.map((x, i) => ({ key: "t:" + x.key, color: x.color, start: i === 0 || typeCols[i - 1].group !== x.group, x }))
+        : groupCols.map(g => ({ key: "g:" + g.id, color: g.color, start: true, g }));
+      const colMax = Object.fromEntries(cols.map(col => [col.key, Math.max(1, ...withAny.map(c => valOf(c, col.key)))]));
+      const maxTotal = Math.max(1, ...withAny.map(c => c[totalKey] || 0));
+      // Zellen leicht in der Farbe der Gattung toenen, je mehr, desto kraeftiger (als Bild, damit die Zeilenfarbe darunter bleibt)
+      const tint = (v, col) => { const p = Math.round(5 + 20 * v / colMax[col.key]); const c = "color-mix(in srgb, " + col.color + " " + p + "%, transparent)";
+        return "background-image:linear-gradient(" + c + "," + c + ")"; };
+      const gStyle = col => (col.start ? "--g:" + col.color : null);
+      const setMatrix = mode => {
+        matrix = mode;
+        const k = sorts[kind].key;
+        if ((mode === "groups" && k.startsWith("t:")) || (mode === "types" && k.startsWith("g:"))) sorts[kind] = { key: totalKey, dir: -1 };
+        app.rerender();
+      };
+      const nameTh = th("name", t("finCountry"), { rowspan: byTypes ? 2 : null }, "c-col");
+      const headTail = [th(countKey, kind === "army" ? t("milArmies") : t("milFleets"), { rowspan: byTypes ? 2 : null }),
+        th(totalKey, kind === "army" ? t("milBattalions") : t("milShips"), { rowspan: byTypes ? 2 : null })];
+      const head = byTypes
+        ? [h("tr", { class: "mil-groups" }, nameTh, headTail,
+            U.GROUPS[kind].map((g, i) => ({ g, i, n: typeCols.filter(x => x.group === g.id).length })).filter(o => o.n).map(o =>
+              h("th", { colspan: o.n, class: "grp gstart", scope: "colgroup", style: "--g:" + U.COLORS[o.i] },
+                groupIcon(kind, o.g), " ", U.groupName(kind, o.g.id, lang, model.data)))),
+          h("tr", {}, cols.map(col => th(col.key, h("span", { class: "th-type" }, typeImg(col.x, "head") || h("span", { class: "th-img-ph" }),
+            h("span", { class: "th-name" }, col.x.name)), { "data-type": col.x.key, style: gStyle(col) }, col.start ? "gstart" : "")))]
+        : [h("tr", {}, nameTh, headTail, h("th", { class: "mil-mix-h" }, t("milMix")),
+            cols.map(col => th(col.key, h("span", { class: "mil-glabel" }, groupIcon(kind, col.g), " ", U.groupName(kind, col.g.id, lang, model.data)),
+              { "data-group": col.g.id, style: gStyle(col) }, "gstart")))];
       const world = h("section", { class: "card mil-world" },
         h("div", { class: "fin-tools" }, h("h2", {}, t(kind === "army" ? "milAllArmy" : "milAllFleet", { n: withAny.length })),
+          h("div", { class: "seg", role: "group", "aria-label": t(kind === "army" ? "milAllArmy" : "milAllFleet", { n: withAny.length }) },
+            [["groups", kind === "army" ? "milViewGroupsArmy" : "milViewGroupsFleet"], ["types", kind === "army" ? "milViewTypesArmy" : "milViewTypesFleet"]].map(([id, key]) =>
+              h("button", { type: "button", class: matrix === id ? "on" : null, "aria-pressed": String(matrix === id), "data-key": "mil-view-" + id,
+                onclick: () => setMatrix(id) }, t(key)))),
           h("input", { type: "search", placeholder: t("countrySearch"), value: query, "data-key": "mil-search", "aria-label": t("countrySearch"),
             oninput: e => { query = e.target.value; app.rerender(); } })),
         own >= 0 ? h("p", { class: "muted small" }, t(kind === "army" ? "milRankArmy" : "milRankFleet", { rank: own + 1, n: ranked.length })) : null,
-        h("div", { class: "scroll" }, h("table", { class: "eco-table fin mil-matrix" },
-          h("thead", {},
-            h("tr", { class: "mil-groups" },
-              th("name", t("finCountry"), { rowspan: 2 }),
-              th(countKey, kind === "army" ? t("milArmies") : t("milFleets"), { rowspan: 2 }),
-              th(totalKey, kind === "army" ? t("milBattalions") : t("milShips"), { rowspan: 2 }),
-              groupsInCols.map(g => h("th", { colspan: g.n, class: "grp", scope: "colgroup" },
-                h("span", { class: "key sq", style: "background:" + U.COLORS[g.i] }), " ", U.groupName(kind, g.id, lang, model.data)))),
-            h("tr", {}, typeCols.map(x => th("t:" + x.key, h("span", { class: "th-type" }, typeImg(x, "head"), h("span", { class: "th-name" }, x.name)), { "data-type": x.key })))),
+        h("div", { class: "scroll" }, h("table", { class: "eco-table fin mil-matrix" + (byTypes ? " by-types" : " by-groups") },
+          h("thead", {}, head),
           h("tbody", {}, all.map(c => h("tr", { class: [c.tag === data.country ? "own" : "", c.tag === shownTag ? "picked" : "", "pickable"].join(" ").trim(), "data-tag": c.tag,
               title: t(kind === "army" ? "milShowArmy" : "milShowFleet", { name: cName(c.tag) }), onclick: () => pick(c.tag) },
-            h("td", {}, h("span", { class: "c-name" }, h("button", { type: "button", class: "link mil-pick", "data-key": "mil-pick-" + c.tag,
+            h("td", { class: "c-col" }, h("span", { class: "c-name" }, h("button", { type: "button", class: "link mil-pick", "data-key": "mil-pick-" + c.tag,
               onclick: ev => { ev.stopPropagation(); pick(c.tag); } }, cName(c.tag)), h("small", { class: "muted" }, " " + c.tag),
               c.tag === data.country ? h("span", { class: "pill c-badge" }, t("finYou")) : null)),
             h("td", { class: "num" }, num(c[countKey], 0)), h("td", { class: "num strong" }, num(c[totalKey], 0)),
-            typeCols.map(x => { const v = c[mapKey]?.[x.key] || 0; return h("td", { class: "num" + (v ? "" : " muted") }, v ? num(v, 0) : "–"); })))))));
+            byTypes ? null : h("td", { class: "mil-mix" }, h("div", { style: "width:" + Math.max(2, 100 * (c[totalKey] || 0) / maxTotal) + "%" },
+              stack(byGroupOf.get(c.tag), kind, c[totalKey]))),
+            cols.map(col => { const v = valOf(c, col.key);
+              return h("td", { class: "num" + (v ? "" : " zero") + (col.start ? " gstart" : ""), style: [gStyle(col), v ? tint(v, col) : null].filter(Boolean).join(";") || null },
+                v ? num(v, 0) : "–"); })))))));
 
       return h("div", {},
         h("p", { class: "muted small basis" }, kind === "army" ? t("milIntroArmy") : t("milIntroFleet")),

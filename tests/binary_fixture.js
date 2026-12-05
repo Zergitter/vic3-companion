@@ -114,6 +114,8 @@ function gamestate(scale = 1, opts = {}) {
     ["production_methods", list(str("pm_bessemer_process"), str("pm_automation_disabled"))], ["employed_levels", fix(40)],
     ["input_goods", flow({ iron: 2400, coal: 1200 })], ["output_goods", flow({ steel: 3600 })])]);
   buildings.push([id++, tok("none")]); // geloeschter Eintrag
+  // Verwaiste Eintraege ohne Staat (0xFFFFFFFF), wie sie echte Saves zu Dutzenden enthalten
+  for (const type of ["building_iron_mine", "building_logging_camp"]) buildings.push([id++, obj(["building", str(type)], ["state", u32(0xFFFFFFFF)], ["levels", i32(1)], ["built_date", i32(hours(1836, 1, 1))])]);
   const characters = [];
   for (let c = 0; c < 1000 * scale; c++) characters.push([c, obj(["first_name", str("Name" + c)], ["last_name", str("Nachname" + c)], ["country", u32(c % 2 ? 7 : 8)], ["culture", tok("north_german")], ["birth", i32(hours(1800, 1, 1))],
     ...(c === 1 ? [["formation", u32(100)]] : []))]);

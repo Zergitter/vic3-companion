@@ -264,7 +264,15 @@ function ensureFixture() {
     assert.equal(await army1.locator(".mil-stack .seg-part").count(), 2, "Infanterie und Kavallerie");
     assert.match(await page.locator(".mil-card").nth(1).innerText(), /Keine Einheiten zugeteilt/);
     assert.equal(await page.locator(".mil-world tbody tr").first().getAttribute("data-tag"), "PRU", "nach Bataillonen sortiert");
-    // Laendervergleich nur mit Armeen, eine Spalte je Einheitentyp
+    // Laendervergleich nur mit Armeen: zuerst je Gattung (mit Balken), umschaltbar auf eine Spalte je Einheitentyp
+    assert.equal(await page.locator('[data-key="mil-view-groups"]').getAttribute("aria-pressed"), "true", "Gattungen vorgewaehlt");
+    assert.deepEqual((await page.locator(".mil-world thead th[data-group]").allInnerTexts()).map(x => x.trim()), ["Infanterie", "Kavallerie"]);
+    assert.match(await page.locator('.mil-world tbody tr[data-tag="PRU"]').innerText(), /2\s+5\s+3\s+2/);
+    assert.equal(await page.locator('.mil-world tbody tr[data-tag="PRU"] .mil-mix .seg-part').count(), 2, "Balken mit zwei Gattungen");
+    await page.locator('[data-key="mil-sort-g:cavalry"]').click();
+    assert.equal(await page.locator(".mil-world tbody tr").first().getAttribute("data-tag"), "PRU", "nach Kavallerie sortiert");
+    await shot("38a_Armee_Gattungen");
+    await page.locator('[data-key="mil-view-types"]').click();
     const typeCols = await page.locator(".mil-world thead th[data-type]").allInnerTexts();
     assert.deepEqual(typeCols.map(x => x.trim()), ["Uneinheitliche Infanterie", "Linieninfanterie", "Husaren"]);
     assert.match(await page.locator('.mil-world tbody tr[data-tag="PRU"]').innerText(), /2\s+5\s+–\s+3\s+2/);
