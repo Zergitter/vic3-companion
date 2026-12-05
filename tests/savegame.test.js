@@ -100,6 +100,8 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.detected, "PRU");
     assert.equal(res.version, "1.15.3");
     assert.equal(res.date, "1850.3.1");
+    // Inhalte, die die Spieldaten nicht kennen (Mods): Gebaeudetyp und Verfahren; Vanilla-Inhalte (auch Firmensitze) nicht
+    assert.deepEqual(res.unknown, { buildings: ["building_mod_cheese_factory"], methods: ["pm_mod_cheese"] });
     assert.equal(res.playthrough, "1a2b3c4d-1111-2222-3333-444455556666");
     assert.deepEqual(res.research, ["shaft_mining", "steelworking", "bessemer_process", "enclosure", "manufacturies"]);
     const exp = expectedPrussia();
@@ -142,6 +144,18 @@ for (const seed of [42, 7, 2024]) {
       { infra: 140.45, usage: 106.5, access: 1, tradeCap: 80, tradeUsed: 52 }, "Bedarf = 2 x 2 (Eisenmine) + 40 x 2,5 (Stahlwerk) + 5 x 0,5 (Handelszentrum)");
     assert.equal(res.access.list.length, 133);
     assert.equal(res.access.tradeCapacity, true);
+    // Gebaeudefinanzen und Mangelstrafe ohne Token-Tabelle erkannt (Lohnsatz, Gewinn nach Investitionen sind Taeuschfelder)
+    const bf = res.diag.found.buildingFinance;
+    assert.deepEqual(bf, { goodsCost: hex(tokens.get("goods_cost")), profit: hex(tokens.get("profit_after_reserves")),
+      cash: hex(tokens.get("cash_reserves")), shortage: hex(tokens.get("input_goods_shortage")) });
+    const camp2 = res.buildings.find(b => b.state === 2 && b.type === "building_logging_camp");
+    assert.equal(camp2.cash, 75000, "volle Kasse 25 000 x 3 Stufen");
+    assert.equal(camp2.profit, Math.round(0.6 * 0.9 * 90 * 18 * 1.02 * 1000) / 1000, "Gewinn nach Ruecklagen");
+    assert.equal(camp2.cost, 0, "ohne Eingaenge keine Warenkosten");
+    const gov = res.buildings.find(b => b.type === "building_government_administration");
+    assert.equal(gov.cash, null, "Regierungsgebaeude ohne Kasse");
+    assert.ok(gov.profit < 0, "Kosten fuer den Staatshaushalt");
+    assert.deepEqual(res.forCountry("AUS").buildings.filter(b => b.shortage > 0).map(b => [b.state, b.shortage]), [[0, 0.75], [30, 0.75], [60, 0.75]]);
     // Einzelne Gebaeude: besetzte Stufen per Gegenprobe erkannt, Staatsname gelesen
     assert.equal(t.staffed_levels, hex(tokens.get("employed_levels")));
     const mill = res.buildings.find(b => b.type === "building_steel_mill");
@@ -312,4 +326,7 @@ test("Echter Spielstand (nur mit V3_REAL_SAVE)", { skip: !process.env.V3_REAL_SA
   assert.ok(ac && ac.usageMatch >= 0.75 && ac.infrastructure, JSON.stringify(ac));
   assert.ok(res.access && res.access.states.every(s => s.access >= 0 && s.access < 1) && res.access.states.length < res.access.owned / 2, JSON.stringify(res.access.states));
   assert.equal(res.access.list.length, res.access.owned, "Infrastruktur und Bedarf fuer jeden eigenen Staat");
+  // Gebaeudefinanzen (ab 1.13 geprueft): Warenkosten, Gewinn und Kasse erkannt; Erloes nicht mit den Warenkosten verwechselt
+  const bf = res.diag.found.buildingFinance;
+  assert.ok(bf.goodsCost && bf.profit && bf.cash && bf.goodsCost !== res.diag.found.tokens.revenue, JSON.stringify(bf));
 });

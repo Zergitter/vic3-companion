@@ -290,9 +290,19 @@ def extract(game, version, previous):
         laws[key] = {**names(key), "group": get(body, "group", ""), "groupName": names(get(body, "group", "")),
                      "modifier": {k: v for k, v in mods.items() if re.search(r"throughput|goods_(input|output)|economy_of_scale", k)}}
 
+    companies = list(read_folder(common / "company_types")) if (common / "company_types").exists() else []
     return {**previous, "version": version, "countries": countries, "laws": laws, "source": f"Extrahiert aus den Spieldateien {version}",
             "goodsOrder": list(goods_raw),  # Dateireihenfolge = Warennummer in Spielstaenden
-            "goods": goods, "buildings": buildings, "methods": methods, "techs": techs, "infraUsage": infra_usage}
+            "goods": goods, "buildings": buildings, "methods": methods, "techs": techs, "infraUsage": infra_usage,
+            # alle Gebaeudetypen des Spiels (auch ohne Warenausstoss), dazu die Firmensitze, die das Spiel je Firmentyp
+            # erzeugt ("building_" bzw. "building_regional_" + Schluessel aus common/company_types); Save-Inhalte
+            # ausserhalb davon stammen aus Mods oder einer anderen Spielversion
+            "buildingTypes": sorted(set(buildings_raw) | {p + k for k in companies for p in ("building_", "building_regional_")}),
+            # Namen fuer die Anzeige: Gebaeude ohne Warenausstoss (Verwaltung, Universitaet, Herrenhaeuser ...) und Firmen
+            # (Platzhalter-Gebaeude tragen statt eines Namens einen Entwicklerhinweis: lange Texte fallen weg)
+            "buildingNames": {k: nm for k in buildings_raw if k not in buildings and (en.get(k) or de.get(k))
+                              for nm in [names(k)] if max(len(nm["en"]), len(nm["de"])) <= 60},
+            "companyNames": {k: names(k) for k in companies if en.get(k) or de.get(k)}}
 
 
 # ---------- Staaten, Staatsmerkmale, Konstanten ----------

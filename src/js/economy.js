@@ -572,7 +572,46 @@
     return { summary, states, tradeCenters, advice: list, builders, tradeCapacity: !!acc.tradeCapacity, tightAt: ACCESS_TIGHT };
   }
 
-  const api = { accessAdvice, priceParams, buySellRatio, ordersFromPrice, marketTrade, economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, intermediateOf, residualOf };
+  // ---------- Rentabilitaet und Mangelstrafe je Gebaeude ----------
+  /**
+   * Finanzen deiner Gebaeude aus dem Save, je Gebaeudetyp zusammengefasst, dazu Gebaeude mit Mangelstrafe.
+   * Gewinn = Gewinn nach Ruecklagen (pro Woche; bei Privatgebaeuden nie negativ, Verluste traegt die Kasse). Gebaeude ohne
+   * Kasse sind Regierungsgebaeude: ihr negativer Gewinn sind die Kosten fuer den Staatshaushalt (Waren und Loehne).
+   * Mangelstrafe x: Ausstoss = voller Ausstoss x (1 - x); verloren je Woche = Ausstoss x x / (1 - x), bewertet zum Marktpreis.
+   */
+  function profitability(model, economy) {
+    const bs = (economy?.buildings || []).filter(b => b.profit !== null && b.profit !== undefined);
+    if (!bs.length) return null;
+    const price = g => economy.world?.goods?.[g]?.price ?? model.goods[g]?.cost ?? 0;
+    const types = {}, shortages = [];
+    for (const b of bs) {
+      const pub = b.cash === null || b.cash === undefined;
+      const e = (types[b.type] = types[b.type] || { type: b.type, public: pub, sites: 0, levels: 0, revenue: 0, cost: 0, profit: 0, cash: 0, short: 0, lost: 0, worst: null });
+      e.sites++; e.levels += b.levels; e.revenue += b.revenue || 0; e.cost += b.cost || 0; e.profit += b.profit; e.cash += b.cash || 0;
+      const perLevel = b.profit / Math.max(1, b.levels);
+      if (!pub && (!e.worst || perLevel < e.worst.perLevel)) e.worst = { state: b.state, stateName: b.stateName, perLevel: Math.round(perLevel), cash: b.cash };
+      if (b.shortage > 0 && b.shortage < 1) {
+        const lost = Object.entries(b.output || {}).reduce((a, [g, v]) => a + v * b.shortage / (1 - b.shortage) * price(g), 0);
+        e.short++; e.lost += lost;
+        const inputs = Object.entries(b.input || {}).map(([g, v]) => ({ good: g, amount: v, priceRatio: model.goods[g]?.cost ? price(g) / model.goods[g].cost : null }))
+          .sort((x, y) => (y.priceRatio ?? 0) - (x.priceRatio ?? 0));
+        shortages.push({ type: b.type, state: b.state, stateName: b.stateName, levels: b.levels, shortage: b.shortage, lost: Math.round(lost), inputs });
+      }
+    }
+    const rows = Object.values(types).map(e => ({ ...e, revenue: Math.round(e.revenue), cost: Math.round(e.cost), profit: Math.round(e.profit), cash: Math.round(e.cash),
+      lost: Math.round(e.lost), perLevel: Math.round(e.profit / Math.max(1, e.levels)), margin: e.revenue > 0 ? e.profit / e.revenue : null,
+      cashPerLevel: e.public ? null : Math.round(e.cash / Math.max(1, e.levels)) }));
+    const priv = rows.filter(r => !r.public), pub = rows.filter(r => r.public);
+    // Marge nur ueber Gebaeude mit Warenverkauf (Herrenhaeuser, Firmensitze, Finanzviertel leben von Beteiligungen)
+    const summary = { profit: priv.reduce((a, r) => a + r.profit, 0), revenue: priv.reduce((a, r) => a + r.revenue, 0),
+      salesProfit: priv.filter(r => r.revenue > 0).reduce((a, r) => a + r.profit, 0),
+      publicCost: -pub.reduce((a, r) => a + Math.min(0, r.profit), 0), cash: priv.reduce((a, r) => a + r.cash, 0),
+      noProfit: bs.filter(b => b.cash !== null && b.cash !== undefined && b.profit <= 0).length,
+      shortages: shortages.length, lost: shortages.reduce((a, s) => a + s.lost, 0) };
+    return { summary, rows, shortages: shortages.sort((a, b) => b.lost - a.lost) };
+  }
+
+  const api = { profitability, accessAdvice, priceParams, buySellRatio, ordersFromPrice, marketTrade, economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, intermediateOf, residualOf };
   root.V3 = root.V3 || {};
   root.V3.economy = api;
   if (typeof module === "object" && module.exports) module.exports = api;

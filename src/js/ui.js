@@ -123,6 +123,23 @@
         label, on ? (sort.dir < 0 ? " ▾" : " ▴") : ""));
   }
 
-  const api = { h, icon, iconSrc, goodChip, techChip, render, debounce, toast, confirmButton, dayOf, dateOf, fold, countryName, sortTh };
+  /** Lesbarer Schluessel als Ersatzname: "building_iron_mine" -> "Iron Mine", "STATE_NEW_YORK" -> "New York". */
+  const prettyKey = key => String(key || "").replace(/^(STATE_|building_)/i, "").toLowerCase().split("_")
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  /**
+   * Name eines Gebaeudetyps: produzierende Gebaeude und solche ohne Warenausstoss aus den Spieldaten, Firmensitze als
+   * "Firmensitz <Firma>", sonst der lesbare Schluessel (Mods).
+   */
+  function buildingName(model, id) {
+    if (model.buildings[id]) return n(model.buildings[id]);
+    const named = model.data.buildingNames?.[id];
+    if (named) return n(named);
+    const m = /^building_(regional_)?(company_.+)$/.exec(id || "");
+    const company = m && model.data.companyNames?.[m[2]];
+    if (company) return root.V3.i18n.t(m[1] ? "regionalHq" : "companyHq", { name: n(company) });
+    return prettyKey(id);
+  }
+
+  const api = { h, icon, iconSrc, goodChip, techChip, render, debounce, toast, confirmButton, dayOf, dateOf, fold, countryName, sortTh, buildingName, prettyKey };
   root.V3.ui = api;
 })(window);

@@ -172,6 +172,9 @@ function ensureFixture() {
     assert.ok(await page.getByText("Binär", { exact: true }).isVisible());
     assert.match(await page.locator('[data-key="sc-PRU"]').getAttribute("class"), /\bon\b/, "erkanntes Land ausgewaehlt");
     assert.match(await page.locator('[data-key="sc-PRU"]').innerText(), /erkannt/);
+    // Gebaeude aus einer Mod im Test-Save: Hinweis beim Einlesen, kein Versionshinweis (gleiche Spielversion)
+    assert.match(await page.locator('[data-key="save-unknown"]').innerText(), /Mods.*Gebäudetypen: 1, Produktionsverfahren: 1/s);
+    assert.equal(await page.locator('[data-key="save-version"]').count(), 0);
     // Suche findet auch formbare Nationen, die es im Spielstand noch nicht gibt (nicht waehlbar)
     await page.locator('[data-key="save-country-search"]').fill("deutschl");
     assert.equal(await page.locator('[data-key="sc-GER"]').getAttribute("aria-disabled"), "true");
@@ -225,6 +228,14 @@ function ensureFixture() {
     assert.equal(await page.locator(".acc-table").first().locator("tbody tr").count(), 1, "nur mit Handlungsbedarf");
     assert.match(await page.locator(".acc-table").nth(1).innerText(), /52 \/ 80/, "Handelszentrum: genutzt / Kapazitaet");
     await shot("17_Marktzugang", { fullPage: true });
+    // Rentabilitaet: Privatgebaeude nach Gewinn je Stufe, Regierungsgebaeude als Kosten fuer den Staat
+    await page.getByRole("button", { name: "Rentabilität", exact: true }).click();
+    assert.match(await page.locator(".profit-view .fin-tiles").innerText(), /Gewinn je Woche[\s\S]*Regierungsgebäude/);
+    assert.ok(await page.locator(".prof-table").first().locator("tbody tr").count() >= 2, "Holzfaeller, Eisenminen");
+    assert.match(await page.locator(".profit-view").innerText(), /Vom Staat bezahlt[\s\S]*Regierungsverwaltung/);
+    await shot("18_Rentabilitaet", { fullPage: true });
+    await page.locator('[data-key="tab-buildings"]').click();
+    assert.match(await page.locator(".bld-group").first().innerText(), /Gewinn .*\/Woche/);
     // Staatsfinanzen: eigenes Land als Kennzahlen, alle Laender in der Tabelle
     await page.getByRole("button", { name: "Staatsfinanzen" }).click();
     assert.match(await page.locator(".fin-tiles").innerText(), /Goldreserven\s*£500 Tsd/);

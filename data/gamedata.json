@@ -6,6 +6,778 @@
   "marketAccessPriceImpact": 0.75,
   "maxWeeklyConstructionProgress": 10.0
  },
+ "buildingNames": {
+  "building_angkor_wat": {
+   "de": "Angkor Wat",
+   "en": "Angkor Wat"
+  },
+  "building_army_logistics_center": {
+   "de": "Armeelogistikzentrum",
+   "en": "Army Logistics Center"
+  },
+  "building_barrack": {
+   "de": "Kasernen",
+   "en": "Barracks"
+  },
+  "building_big_ben": {
+   "de": "Big Ben",
+   "en": "Big Ben"
+  },
+  "building_company_headquarter": {
+   "de": "Kompaniehauptquartier",
+   "en": "Company Headquarter"
+  },
+  "building_company_regional_headquarter": {
+   "de": "Kompanieregionalhauptquartier",
+   "en": "Regional Company Headquarter"
+  },
+  "building_conscription_center": {
+   "de": "Einberufungszentrum",
+   "en": "Conscription Center"
+  },
+  "building_cristo_redentor": {
+   "de": "Cristo Redentor",
+   "en": "Cristo Redentor"
+  },
+  "building_eiffel_tower": {
+   "de": "Der Eiffelturm",
+   "en": "The Eiffel Tower"
+  },
+  "building_estacion_de_madrid_atocha": {
+   "de": "Bahnhof Atocha",
+   "en": "Atocha Railway Station"
+  },
+  "building_financial_district": {
+   "de": "Bankenviertel",
+   "en": "Financial Districts"
+  },
+  "building_forbidden_city": {
+   "de": "Verbotene Stadt",
+   "en": "Forbidden City"
+  },
+  "building_government_administration": {
+   "de": "Regierungsverwaltung",
+   "en": "Government Administration"
+  },
+  "building_gran_teatro_de_la_habana": {
+   "de": "Großes Theater von Havanna",
+   "en": "Grand Theater of Havana"
+  },
+  "building_hagia_sophia": {
+   "de": "Hagia Sophia",
+   "en": "Hagia Sophia"
+  },
+  "building_halloween_castledracula": {
+   "de": "Draculaschloss",
+   "en": "Castle Dracula"
+  },
+  "building_kaiserforum_1": {
+   "de": "Kaiserforum",
+   "en": "Kaiserforum"
+  },
+  "building_kaiserforum_2": {
+   "de": "Kaiserforum",
+   "en": "Kaiserforum"
+  },
+  "building_kaiserforum_3": {
+   "de": "Kaiserforum",
+   "en": "Kaiserforum"
+  },
+  "building_kaiserforum_4": {
+   "de": "Kaiserforum",
+   "en": "Kaiserforum"
+  },
+  "building_kiel_canal": {
+   "de": "Nord-Ostsee-Kanal",
+   "en": "Kiel Canal"
+  },
+  "building_manila_cathedral_monument": {
+   "de": "Kathedrale von Manila",
+   "en": "Manila Cathedral"
+  },
+  "building_manila_cathedral_original": {
+   "de": "Kathedrale von Manila",
+   "en": "Manila Cathedral"
+  },
+  "building_manila_cathedral_ruins": {
+   "de": "Kathedralenruine von Manila",
+   "en": "Manila Cathedral Ruins"
+  },
+  "building_manor_house": {
+   "de": "Herrenhäuser",
+   "en": "Manor Houses"
+  },
+  "building_mosque_of_djenne": {
+   "de": "Moschee von Djenné",
+   "en": "Mosque of Djenne"
+  },
+  "building_naval_administration": {
+   "de": "Marineverwaltung",
+   "en": "Naval Administration"
+  },
+  "building_naval_fortification": {
+   "de": "Marinebefestigung",
+   "en": "Naval Fortification"
+  },
+  "building_naval_logistics_center": {
+   "de": "Seelogistikzentrum",
+   "en": "Naval Logistics Center"
+  },
+  "building_panama_canal": {
+   "de": "Panamakanal",
+   "en": "Panama Canal"
+  },
+  "building_pena_convent": {
+   "de": "Kloster Pena",
+   "en": "Pena Convent"
+  },
+  "building_pena_palace": {
+   "de": "Palast Pena",
+   "en": "Pena Palace"
+  },
+  "building_power_bloc_statue": {
+   "de": "Machtblock-Statue",
+   "en": "Power Bloc Statue"
+  },
+  "building_sagrada_familia_cathedral_1": {
+   "de": "Sagrada-Família-Kathedrale",
+   "en": "Sagrada Família Cathedral"
+  },
+  "building_sagrada_familia_cathedral_2": {
+   "de": "Sagrada-Família-Kathedrale",
+   "en": "Sagrada Família Cathedral"
+  },
+  "building_sagrada_familia_cathedral_3": {
+   "de": "Sagrada-Família-Kathedrale",
+   "en": "Sagrada Família Cathedral"
+  },
+  "building_saint_basils_cathedral": {
+   "de": "Basilius-Kathedrale",
+   "en": "Saint Basil’s Cathedral"
+  },
+  "building_skyscraper": {
+   "de": "Wolkenkratzer",
+   "en": "Skyscraper"
+  },
+  "building_statue_of_liberty": {
+   "de": "Freiheitsstatue",
+   "en": "Statue of Liberty"
+  },
+  "building_suez_canal": {
+   "de": "Sueskanal",
+   "en": "Suez Canal"
+  },
+  "building_taj_mahal": {
+   "de": "Tadsch Mahal",
+   "en": "Taj Mahal"
+  },
+  "building_trade_center": {
+   "de": "Handelszentren",
+   "en": "Trade Center"
+  },
+  "building_university": {
+   "de": "Universität",
+   "en": "University"
+  },
+  "building_vatican_city": {
+   "de": "Vatikanstadt",
+   "en": "Vatican City"
+  },
+  "building_victoria_terminus": {
+   "de": "Victoria-Kopfbahnhof",
+   "en": "Victoria Terminus"
+  },
+  "building_white_house": {
+   "de": "Weißes Haus",
+   "en": "White House"
+  }
+ },
+ "buildingTypes": [
+  "building_angkor_wat",
+  "building_argebam",
+  "building_arms_industry",
+  "building_army_logistics_center",
+  "building_art_academy",
+  "building_artillery_foundry",
+  "building_automotive_industry",
+  "building_banana_plantation",
+  "building_barrack",
+  "building_big_ben",
+  "building_capitol_hill",
+  "building_cathedral_of_christ_the_savior",
+  "building_central_park",
+  "building_chemical_plant",
+  "building_chichen_itza",
+  "building_coal_mine",
+  "building_coffee_plantation",
+  "building_company_a_markwald_and_company",
+  "building_company_aker_mek",
+  "building_company_allatini_mills",
+  "building_company_altos_hornos_de_vizcaya",
+  "building_company_anglo_persian_oil",
+  "building_company_anglo_sicilian_sulphur_company",
+  "building_company_ansaldo",
+  "building_company_ap_moller",
+  "building_company_argentinian_wine",
+  "building_company_armstrong_whitworth",
+  "building_company_assam_company",
+  "building_company_b_grimm",
+  "building_company_bacardi",
+  "building_company_basf",
+  "building_company_basic_agriculture_1",
+  "building_company_basic_agriculture_2",
+  "building_company_basic_chemicals",
+  "building_company_basic_colonial_plantations_1",
+  "building_company_basic_colonial_plantations_2",
+  "building_company_basic_electrics",
+  "building_company_basic_fabrics",
+  "building_company_basic_fishing",
+  "building_company_basic_food",
+  "building_company_basic_forestry",
+  "building_company_basic_gold_mining",
+  "building_company_basic_home_goods",
+  "building_company_basic_metal_mining",
+  "building_company_basic_metalworks",
+  "building_company_basic_mineral_mining",
+  "building_company_basic_motors",
+  "building_company_basic_munitions",
+  "building_company_basic_oil",
+  "building_company_basic_paper",
+  "building_company_basic_shipyards",
+  "building_company_basic_silk_and_dye",
+  "building_company_basic_steel",
+  "building_company_basic_textiles",
+  "building_company_basic_weapons",
+  "building_company_basic_wine_and_fruit",
+  "building_company_basileiades",
+  "building_company_bengal_coal_company",
+  "building_company_bolckow_vaughan",
+  "building_company_bombay_burmah_trading_corporation",
+  "building_company_bombay_dyeing_company",
+  "building_company_branobel",
+  "building_company_broken_hill_proprietary_company",
+  "building_company_bunge_born",
+  "building_company_calcutta_electric",
+  "building_company_caribbean_petroleum",
+  "building_company_ccci",
+  "building_company_cfr",
+  "building_company_cgv",
+  "building_company_chr_hansens",
+  "building_company_colt_firearms",
+  "building_company_compania_sansinena_de_carnes_congeladas",
+  "building_company_construction_power_bloc",
+  "building_company_cordoba_railway",
+  "building_company_csfa",
+  "building_company_da_afghan_nassaji_sherkat",
+  "building_company_david_sassoon",
+  "building_company_de_beers",
+  "building_company_dmc",
+  "building_company_dobrush_paper",
+  "building_company_douro_wine_company",
+  "building_company_duro_y_compania",
+  "building_company_east_india_company",
+  "building_company_eea",
+  "building_company_egyptian_rail",
+  "building_company_el_aguila",
+  "building_company_electricidad_de_caracas",
+  "building_company_elso_budapesti_gozmalom",
+  "building_company_ericsson",
+  "building_company_erste_brunner",
+  "building_company_espana_industrial",
+  "building_company_estaleiro_maua",
+  "building_company_estanifera_llallagua",
+  "building_company_famae",
+  "building_company_fcm",
+  "building_company_ferranti_ltd",
+  "building_company_fiat",
+  "building_company_fiskars",
+  "building_company_foochow_arsenal",
+  "building_company_ford_motor",
+  "building_company_franco_belge",
+  "building_company_fundicao_ipanema",
+  "building_company_fundidora_monterrey",
+  "building_company_galician_carpathian_oil",
+  "building_company_gebruder_thonet",
+  "building_company_general_electric",
+  "building_company_getzner_mutter",
+  "building_company_gotaverken",
+  "building_company_gran_azucarera",
+  "building_company_great_indian_railway",
+  "building_company_grodno_tobacco",
+  "building_company_guinness",
+  "building_company_guthrie",
+  "building_company_gwr",
+  "building_company_hanseong_jeongi_hoesa",
+  "building_company_hanyang_arsenal",
+  "building_company_hbc",
+  "building_company_headquarter",
+  "building_company_hispano_suiza",
+  "building_company_ilva",
+  "building_company_imperial_arsenal",
+  "building_company_imperial_ethiopian_railways",
+  "building_company_imperial_tobacco",
+  "building_company_ingolstadt_electrical_company",
+  "building_company_iranian_state_railway",
+  "building_company_izhevsk_arms_plant",
+  "building_company_j_p_coats",
+  "building_company_jakub_klein",
+  "building_company_jiangnan_weaving_bureaus",
+  "building_company_jingdezhen",
+  "building_company_john_brown",
+  "building_company_john_cockerill",
+  "building_company_john_holt",
+  "building_company_john_hughes",
+  "building_company_kablin",
+  "building_company_kaiping_mining",
+  "building_company_kharitonenko_and_son",
+  "building_company_kinkozan_sobei",
+  "building_company_kirgizian_mining_company",
+  "building_company_klanicko_drustvo",
+  "building_company_konigliche_porzellan_manufaktur_meissen",
+  "building_company_kouppas",
+  "building_company_kreenholmi_manufaktuur",
+  "building_company_krupp",
+  "building_company_la_rosada",
+  "building_company_lanfang_kongsi",
+  "building_company_lee_wilson",
+  "building_company_lilpop",
+  "building_company_lkab",
+  "building_company_ludwig_moser_and_sons",
+  "building_company_madura_mills",
+  "building_company_maison_worth",
+  "building_company_malaxa",
+  "building_company_manfred_weiss",
+  "building_company_mantero_seta",
+  "building_company_mantetsu",
+  "building_company_maple_and_co",
+  "building_company_maschinenfabrik_oerlikon",
+  "building_company_maslosoyuz",
+  "building_company_massey_harris",
+  "building_company_mate_gavrilovic",
+  "building_company_mav",
+  "building_company_mines_anzin",
+  "building_company_misr",
+  "building_company_mitsubishi",
+  "building_company_mitsui",
+  "building_company_moscow_irrigation_company",
+  "building_company_mozambique_company",
+  "building_company_nam_dinh",
+  "building_company_national_iranian_oil",
+  "building_company_nederlandse_petroleum",
+  "building_company_nhm",
+  "building_company_nicolas_portalis",
+  "building_company_noda_shoyu",
+  "building_company_nokia",
+  "building_company_norsk_hydro",
+  "building_company_oesterreichisch_alpine_montangesellschaft",
+  "building_company_oevg",
+  "building_company_office_cherifien_des_phosphates",
+  "building_company_ong_lung_sheng_tea_company",
+  "building_company_opium_export_monopoly",
+  "building_company_orient_express",
+  "building_company_oriental_consolidated_mining",
+  "building_company_oriental_development_company",
+  "building_company_ottoman_tobacco_regie",
+  "building_company_panama_company",
+  "building_company_paradox",
+  "building_company_pedro_domecq",
+  "building_company_pernambuco_textiles",
+  "building_company_perskhlopok",
+  "building_company_persshelk",
+  "building_company_peruvian_amazon",
+  "building_company_philips",
+  "building_company_poznanski_cotton_products",
+  "building_company_prussian_state_railways",
+  "building_company_putilov_company",
+  "building_company_ralli_brothers",
+  "building_company_ramirez",
+  "building_company_regional_headquarter",
+  "building_company_resita_works",
+  "building_company_rheinmetall",
+  "building_company_ricordi",
+  "building_company_rodriguez_arguelles_y_cia",
+  "building_company_romanian_star",
+  "building_company_rossi",
+  "building_company_russian_american_company",
+  "building_company_russo-baltic_wagon_factory",
+  "building_company_saint_etienne",
+  "building_company_san_miguel",
+  "building_company_sao_paulo_railway",
+  "building_company_savva_morozov",
+  "building_company_schichau",
+  "building_company_schneider_creusot",
+  "building_company_secn",
+  "building_company_sherkat_shemali",
+  "building_company_sherkate_eslamiya",
+  "building_company_siam_electrical_company_limited",
+  "building_company_siemens_and_halske",
+  "building_company_skoda",
+  "building_company_societe_francaise_charbonnages_du_tonkin",
+  "building_company_societe_mokta_el_hadid",
+  "building_company_stabilimento_tecnico_di_fiume",
+  "building_company_standard_oil",
+  "building_company_steel_brothers",
+  "building_company_stt",
+  "building_company_sudamericana_de_vapores",
+  "building_company_suez_company",
+  "building_company_sumitomo",
+  "building_company_sunhwaguk",
+  "building_company_tashkent_railroad",
+  "building_company_tata",
+  "building_company_tokyo_electric_light_company",
+  "building_company_trubia",
+  "building_company_turkish_petroleum",
+  "building_company_uniao_fabril",
+  "building_company_united_fruit",
+  "building_company_united_tobacco_factories",
+  "building_company_ursus",
+  "building_company_us_steel",
+  "building_company_van_vlissingen_en_dudok_van_heel",
+  "building_company_vodka_monopoly",
+  "building_company_wadia_shipbuilders",
+  "building_company_west_ural_petroleum",
+  "building_company_white_star_line",
+  "building_company_william_cramp",
+  "building_company_william_sandford",
+  "building_company_witkowitzer_bergbau_und_huttengewerkschaft",
+  "building_company_yasuda",
+  "building_company_ynchausti_y_compania",
+  "building_company_zastava",
+  "building_conscription_center",
+  "building_construction_sector",
+  "building_copper_mine",
+  "building_cossack_host",
+  "building_cotton_plantation",
+  "building_cristo_redentor",
+  "building_dye_plantation",
+  "building_easter_island_heads",
+  "building_eiffel_tower",
+  "building_electrics_industry",
+  "building_estacion_de_madrid_atocha",
+  "building_explosives_factory",
+  "building_eye_of_sahara",
+  "building_financial_district",
+  "building_fishing_wharf",
+  "building_food_industry",
+  "building_forbidden_city",
+  "building_furniture_manufactory",
+  "building_giza_necropolis",
+  "building_glassworks",
+  "building_gold_field",
+  "building_gold_mine",
+  "building_government_administration",
+  "building_gran_teatro_de_la_habana",
+  "building_grand_kremlin_palace",
+  "building_hagia_sophia",
+  "building_halloween_castledracula",
+  "building_iron_mine",
+  "building_kaiserforum_1",
+  "building_kaiserforum_2",
+  "building_kaiserforum_3",
+  "building_kaiserforum_4",
+  "building_khaju_bridge",
+  "building_kiel_canal",
+  "building_kizhi_pogost",
+  "building_lead_mine",
+  "building_livestock_ranch",
+  "building_logging_camp",
+  "building_machu_picchu",
+  "building_maize_farm",
+  "building_manila_cathedral_monument",
+  "building_manila_cathedral_original",
+  "building_manila_cathedral_ruins",
+  "building_manor_house",
+  "building_martandsuntemple",
+  "building_millet_farm",
+  "building_mosque_of_djenne",
+  "building_motor_industry",
+  "building_munition_plant",
+  "building_naval_administration",
+  "building_naval_fortification",
+  "building_naval_logistics_center",
+  "building_observatorygreenwich",
+  "building_oil_rig",
+  "building_opium_plantation",
+  "building_panama_canal",
+  "building_paper_mill",
+  "building_pena_convent",
+  "building_pena_palace",
+  "building_petra",
+  "building_port",
+  "building_power_bloc_statue",
+  "building_power_plant",
+  "building_railway",
+  "building_regional_company_a_markwald_and_company",
+  "building_regional_company_aker_mek",
+  "building_regional_company_allatini_mills",
+  "building_regional_company_altos_hornos_de_vizcaya",
+  "building_regional_company_anglo_persian_oil",
+  "building_regional_company_anglo_sicilian_sulphur_company",
+  "building_regional_company_ansaldo",
+  "building_regional_company_ap_moller",
+  "building_regional_company_argentinian_wine",
+  "building_regional_company_armstrong_whitworth",
+  "building_regional_company_assam_company",
+  "building_regional_company_b_grimm",
+  "building_regional_company_bacardi",
+  "building_regional_company_basf",
+  "building_regional_company_basic_agriculture_1",
+  "building_regional_company_basic_agriculture_2",
+  "building_regional_company_basic_chemicals",
+  "building_regional_company_basic_colonial_plantations_1",
+  "building_regional_company_basic_colonial_plantations_2",
+  "building_regional_company_basic_electrics",
+  "building_regional_company_basic_fabrics",
+  "building_regional_company_basic_fishing",
+  "building_regional_company_basic_food",
+  "building_regional_company_basic_forestry",
+  "building_regional_company_basic_gold_mining",
+  "building_regional_company_basic_home_goods",
+  "building_regional_company_basic_metal_mining",
+  "building_regional_company_basic_metalworks",
+  "building_regional_company_basic_mineral_mining",
+  "building_regional_company_basic_motors",
+  "building_regional_company_basic_munitions",
+  "building_regional_company_basic_oil",
+  "building_regional_company_basic_paper",
+  "building_regional_company_basic_shipyards",
+  "building_regional_company_basic_silk_and_dye",
+  "building_regional_company_basic_steel",
+  "building_regional_company_basic_textiles",
+  "building_regional_company_basic_weapons",
+  "building_regional_company_basic_wine_and_fruit",
+  "building_regional_company_basileiades",
+  "building_regional_company_bengal_coal_company",
+  "building_regional_company_bolckow_vaughan",
+  "building_regional_company_bombay_burmah_trading_corporation",
+  "building_regional_company_bombay_dyeing_company",
+  "building_regional_company_branobel",
+  "building_regional_company_broken_hill_proprietary_company",
+  "building_regional_company_bunge_born",
+  "building_regional_company_calcutta_electric",
+  "building_regional_company_caribbean_petroleum",
+  "building_regional_company_ccci",
+  "building_regional_company_cfr",
+  "building_regional_company_cgv",
+  "building_regional_company_chr_hansens",
+  "building_regional_company_colt_firearms",
+  "building_regional_company_compania_sansinena_de_carnes_congeladas",
+  "building_regional_company_construction_power_bloc",
+  "building_regional_company_cordoba_railway",
+  "building_regional_company_csfa",
+  "building_regional_company_da_afghan_nassaji_sherkat",
+  "building_regional_company_david_sassoon",
+  "building_regional_company_de_beers",
+  "building_regional_company_dmc",
+  "building_regional_company_dobrush_paper",
+  "building_regional_company_douro_wine_company",
+  "building_regional_company_duro_y_compania",
+  "building_regional_company_east_india_company",
+  "building_regional_company_eea",
+  "building_regional_company_egyptian_rail",
+  "building_regional_company_el_aguila",
+  "building_regional_company_electricidad_de_caracas",
+  "building_regional_company_elso_budapesti_gozmalom",
+  "building_regional_company_ericsson",
+  "building_regional_company_erste_brunner",
+  "building_regional_company_espana_industrial",
+  "building_regional_company_estaleiro_maua",
+  "building_regional_company_estanifera_llallagua",
+  "building_regional_company_famae",
+  "building_regional_company_fcm",
+  "building_regional_company_ferranti_ltd",
+  "building_regional_company_fiat",
+  "building_regional_company_fiskars",
+  "building_regional_company_foochow_arsenal",
+  "building_regional_company_ford_motor",
+  "building_regional_company_franco_belge",
+  "building_regional_company_fundicao_ipanema",
+  "building_regional_company_fundidora_monterrey",
+  "building_regional_company_galician_carpathian_oil",
+  "building_regional_company_gebruder_thonet",
+  "building_regional_company_general_electric",
+  "building_regional_company_getzner_mutter",
+  "building_regional_company_gotaverken",
+  "building_regional_company_gran_azucarera",
+  "building_regional_company_great_indian_railway",
+  "building_regional_company_grodno_tobacco",
+  "building_regional_company_guinness",
+  "building_regional_company_guthrie",
+  "building_regional_company_gwr",
+  "building_regional_company_hanseong_jeongi_hoesa",
+  "building_regional_company_hanyang_arsenal",
+  "building_regional_company_hbc",
+  "building_regional_company_hispano_suiza",
+  "building_regional_company_ilva",
+  "building_regional_company_imperial_arsenal",
+  "building_regional_company_imperial_ethiopian_railways",
+  "building_regional_company_imperial_tobacco",
+  "building_regional_company_ingolstadt_electrical_company",
+  "building_regional_company_iranian_state_railway",
+  "building_regional_company_izhevsk_arms_plant",
+  "building_regional_company_j_p_coats",
+  "building_regional_company_jakub_klein",
+  "building_regional_company_jiangnan_weaving_bureaus",
+  "building_regional_company_jingdezhen",
+  "building_regional_company_john_brown",
+  "building_regional_company_john_cockerill",
+  "building_regional_company_john_holt",
+  "building_regional_company_john_hughes",
+  "building_regional_company_kablin",
+  "building_regional_company_kaiping_mining",
+  "building_regional_company_kharitonenko_and_son",
+  "building_regional_company_kinkozan_sobei",
+  "building_regional_company_kirgizian_mining_company",
+  "building_regional_company_klanicko_drustvo",
+  "building_regional_company_konigliche_porzellan_manufaktur_meissen",
+  "building_regional_company_kouppas",
+  "building_regional_company_kreenholmi_manufaktuur",
+  "building_regional_company_krupp",
+  "building_regional_company_la_rosada",
+  "building_regional_company_lanfang_kongsi",
+  "building_regional_company_lee_wilson",
+  "building_regional_company_lilpop",
+  "building_regional_company_lkab",
+  "building_regional_company_ludwig_moser_and_sons",
+  "building_regional_company_madura_mills",
+  "building_regional_company_maison_worth",
+  "building_regional_company_malaxa",
+  "building_regional_company_manfred_weiss",
+  "building_regional_company_mantero_seta",
+  "building_regional_company_mantetsu",
+  "building_regional_company_maple_and_co",
+  "building_regional_company_maschinenfabrik_oerlikon",
+  "building_regional_company_maslosoyuz",
+  "building_regional_company_massey_harris",
+  "building_regional_company_mate_gavrilovic",
+  "building_regional_company_mav",
+  "building_regional_company_mines_anzin",
+  "building_regional_company_misr",
+  "building_regional_company_mitsubishi",
+  "building_regional_company_mitsui",
+  "building_regional_company_moscow_irrigation_company",
+  "building_regional_company_mozambique_company",
+  "building_regional_company_nam_dinh",
+  "building_regional_company_national_iranian_oil",
+  "building_regional_company_nederlandse_petroleum",
+  "building_regional_company_nhm",
+  "building_regional_company_nicolas_portalis",
+  "building_regional_company_noda_shoyu",
+  "building_regional_company_nokia",
+  "building_regional_company_norsk_hydro",
+  "building_regional_company_oesterreichisch_alpine_montangesellschaft",
+  "building_regional_company_oevg",
+  "building_regional_company_office_cherifien_des_phosphates",
+  "building_regional_company_ong_lung_sheng_tea_company",
+  "building_regional_company_opium_export_monopoly",
+  "building_regional_company_orient_express",
+  "building_regional_company_oriental_consolidated_mining",
+  "building_regional_company_oriental_development_company",
+  "building_regional_company_ottoman_tobacco_regie",
+  "building_regional_company_panama_company",
+  "building_regional_company_paradox",
+  "building_regional_company_pedro_domecq",
+  "building_regional_company_pernambuco_textiles",
+  "building_regional_company_perskhlopok",
+  "building_regional_company_persshelk",
+  "building_regional_company_peruvian_amazon",
+  "building_regional_company_philips",
+  "building_regional_company_poznanski_cotton_products",
+  "building_regional_company_prussian_state_railways",
+  "building_regional_company_putilov_company",
+  "building_regional_company_ralli_brothers",
+  "building_regional_company_ramirez",
+  "building_regional_company_resita_works",
+  "building_regional_company_rheinmetall",
+  "building_regional_company_ricordi",
+  "building_regional_company_rodriguez_arguelles_y_cia",
+  "building_regional_company_romanian_star",
+  "building_regional_company_rossi",
+  "building_regional_company_russian_american_company",
+  "building_regional_company_russo-baltic_wagon_factory",
+  "building_regional_company_saint_etienne",
+  "building_regional_company_san_miguel",
+  "building_regional_company_sao_paulo_railway",
+  "building_regional_company_savva_morozov",
+  "building_regional_company_schichau",
+  "building_regional_company_schneider_creusot",
+  "building_regional_company_secn",
+  "building_regional_company_sherkat_shemali",
+  "building_regional_company_sherkate_eslamiya",
+  "building_regional_company_siam_electrical_company_limited",
+  "building_regional_company_siemens_and_halske",
+  "building_regional_company_skoda",
+  "building_regional_company_societe_francaise_charbonnages_du_tonkin",
+  "building_regional_company_societe_mokta_el_hadid",
+  "building_regional_company_stabilimento_tecnico_di_fiume",
+  "building_regional_company_standard_oil",
+  "building_regional_company_steel_brothers",
+  "building_regional_company_stt",
+  "building_regional_company_sudamericana_de_vapores",
+  "building_regional_company_suez_company",
+  "building_regional_company_sumitomo",
+  "building_regional_company_sunhwaguk",
+  "building_regional_company_tashkent_railroad",
+  "building_regional_company_tata",
+  "building_regional_company_tokyo_electric_light_company",
+  "building_regional_company_trubia",
+  "building_regional_company_turkish_petroleum",
+  "building_regional_company_uniao_fabril",
+  "building_regional_company_united_fruit",
+  "building_regional_company_united_tobacco_factories",
+  "building_regional_company_ursus",
+  "building_regional_company_us_steel",
+  "building_regional_company_van_vlissingen_en_dudok_van_heel",
+  "building_regional_company_vodka_monopoly",
+  "building_regional_company_wadia_shipbuilders",
+  "building_regional_company_west_ural_petroleum",
+  "building_regional_company_white_star_line",
+  "building_regional_company_william_cramp",
+  "building_regional_company_william_sandford",
+  "building_regional_company_witkowitzer_bergbau_und_huttengewerkschaft",
+  "building_regional_company_yasuda",
+  "building_regional_company_ynchausti_y_compania",
+  "building_regional_company_zastava",
+  "building_rice_farm",
+  "building_rubber_plantation",
+  "building_rye_farm",
+  "building_sagrada_familia_cathedral_1",
+  "building_sagrada_familia_cathedral_2",
+  "building_sagrada_familia_cathedral_3",
+  "building_saint_basils_cathedral",
+  "building_saint_isaacs_cathedral",
+  "building_shipyard",
+  "building_silk_plantation",
+  "building_skyscraper",
+  "building_statue_of_liberty",
+  "building_steel_mill",
+  "building_subsistence_farm",
+  "building_subsistence_fishing_village",
+  "building_subsistence_orchard",
+  "building_subsistence_pasture",
+  "building_subsistence_rice_farm",
+  "building_suez_canal",
+  "building_sugar_plantation",
+  "building_sulfur_mine",
+  "building_synthetics_plant",
+  "building_taj_mahal",
+  "building_tea_plantation",
+  "building_temple_of_poseidon",
+  "building_textile_mill",
+  "building_tobacco_plantation",
+  "building_tooling_workshop",
+  "building_trade_center",
+  "building_university",
+  "building_urban_center",
+  "building_vatican_city",
+  "building_victoria_terminus",
+  "building_vineyard",
+  "building_wat_arun",
+  "building_whaling_station",
+  "building_wheat_farm",
+  "building_white_house",
+  "building_winter_palace"
+ ],
  "buildings": {
   "building_arms_industry": {
    "de": "Waffenfabriken",
@@ -3335,6 +4107,932 @@
    "popneed_luxury_food": 162677.0,
    "popneed_luxury_items": 406693.0,
    "popneed_services": 244016.0
+  }
+ },
+ "companyNames": {
+  "company_a_markwald_and_company": {
+   "de": "A. Markwald & Company, Ltd.",
+   "en": "A. Markwald & Company, Ltd."
+  },
+  "company_aker_mek": {
+   "de": "Agers Mechaniske Værksted",
+   "en": "Agers Mechaniske Værksted"
+  },
+  "company_allatini_mills": {
+   "de": "Allatini-Mühlen",
+   "en": "Allatini Mills"
+  },
+  "company_altos_hornos_de_vizcaya": {
+   "de": "Altos Hornos de Vizcaya",
+   "en": "Altos Hornos de Vizcaya"
+  },
+  "company_anglo_persian_oil": {
+   "de": "Anglo-Persian Oil Company",
+   "en": "Anglo-Persian Oil Company"
+  },
+  "company_anglo_sicilian_sulphur_company": {
+   "de": "Anglo-Sicilian Sulphur Company",
+   "en": "Anglo-Sicilian Sulphur Company"
+  },
+  "company_ansaldo": {
+   "de": "Gio. Ansaldo & C.",
+   "en": "Gio. Ansaldo & C."
+  },
+  "company_ap_moller": {
+   "de": "A.P. Møller",
+   "en": "A.P. Møller"
+  },
+  "company_argentinian_wine": {
+   "de": "Centro Vitivinícola Nacional",
+   "en": "Centro Vitivinícola Nacional"
+  },
+  "company_armstrong_whitworth": {
+   "de": "Sir W. G. Armstrong Whitworth & Co.",
+   "en": "Sir W. G. Armstrong Whitworth & Co."
+  },
+  "company_assam_company": {
+   "de": "Assam Company",
+   "en": "Assam Company"
+  },
+  "company_b_grimm": {
+   "de": "B. Grimm",
+   "en": "B.Grimm"
+  },
+  "company_bacardi": {
+   "de": "Bacardí y Compañía",
+   "en": "Bacardí y Compañía"
+  },
+  "company_basf": {
+   "de": "BASF",
+   "en": "BASF"
+  },
+  "company_basic_agriculture_1": {
+   "de": "Quality Grains Inc.",
+   "en": "Quality Grains Inc."
+  },
+  "company_basic_agriculture_2": {
+   "de": "Agrarentwicklungsgesellschaft",
+   "en": "Agricultural Development Society"
+  },
+  "company_basic_chemicals": {
+   "de": "Chemieindustrie-Gruppe",
+   "en": "Chemical Industries Group"
+  },
+  "company_basic_colonial_plantations_1": {
+   "de": "Grand East Plantations Ltd.",
+   "en": "Grand East Plantations Ltd."
+  },
+  "company_basic_colonial_plantations_2": {
+   "de": "Standard-Kolonialwaren",
+   "en": "Standard Colonial Products"
+  },
+  "company_basic_electrics": {
+   "de": "Hausgeräte-Gesellschaft",
+   "en": "Home Electrics Inc."
+  },
+  "company_basic_fabrics": {
+   "de": "Genossenschaft der Stoffproduzenten",
+   "en": "Fellowship of Fabric Producers"
+  },
+  "company_basic_fishing": {
+   "de": "Fischfang-Kombinat",
+   "en": "Combine of Fisheries"
+  },
+  "company_basic_food": {
+   "de": "Premium-Speisen",
+   "en": "Premium Foods"
+  },
+  "company_basic_forestry": {
+   "de": "Forstwirtschaftskonglomerat",
+   "en": "United Forestry Conglomerate"
+  },
+  "company_basic_gold_mining": {
+   "de": "Wertmetallsyndikat",
+   "en": "Precious Metals Syndicate"
+  },
+  "company_basic_home_goods": {
+   "de": "Premium-Haushaltswaren",
+   "en": "Premium Home Goods"
+  },
+  "company_basic_metal_mining": {
+   "de": "Metallschürfkonsortium",
+   "en": "Metal Mining Consortium"
+  },
+  "company_basic_metalworks": {
+   "de": "Metallwerke-Kombinat",
+   "en": "Combine of Metalworks"
+  },
+  "company_basic_mineral_mining": {
+   "de": "Standard-Minerale",
+   "en": "Standard Minerals"
+  },
+  "company_basic_motors": {
+   "de": "Standard-Motoren",
+   "en": "Standard Motors"
+  },
+  "company_basic_munitions": {
+   "de": "Munitionskonglomerat",
+   "en": "Advanced Munitions Conglomerate"
+  },
+  "company_basic_oil": {
+   "de": "Konsolidiertes Petroleum",
+   "en": "Consolidated Petroleum"
+  },
+  "company_basic_paper": {
+   "de": "Gesellschaft für Papier & Zellstoff",
+   "en": "Paper & Pulp Inc."
+  },
+  "company_basic_shipyards": {
+   "de": "Schiffbau-Kombinat",
+   "en": "Combined Shipbuilding Syndicate"
+  },
+  "company_basic_silk_and_dye": {
+   "de": "Gesellschaft für Seide & Farben",
+   "en": "Silk & Dye Inc."
+  },
+  "company_basic_steel": {
+   "de": "Konsolidierte Stahlwerke",
+   "en": "Consolidated Steelworks"
+  },
+  "company_basic_textiles": {
+   "de": "Gesellschaft für feine Kleidung",
+   "en": "Fine Attire Inc."
+  },
+  "company_basic_weapons": {
+   "de": "Waffenwerke",
+   "en": "Armament Works"
+  },
+  "company_basic_wine_and_fruit": {
+   "de": "Gesellschaft für Wein und Früchte",
+   "en": "Wine & Fruit Inc."
+  },
+  "company_basileiades": {
+   "de": "Basileiades",
+   "en": "Basileiades"
+  },
+  "company_bengal_coal_company": {
+   "de": "Bengal Coal Company",
+   "en": "Bengal Coal Company"
+  },
+  "company_bolckow_vaughan": {
+   "de": "Bolckow, Vaughan & Co.",
+   "en": "Bolckow, Vaughan & Co."
+  },
+  "company_bombay_burmah_trading_corporation": {
+   "de": "Bombay Burmah Trading Corporation",
+   "en": "Bombay Burmah Trading Corporation"
+  },
+  "company_bombay_dyeing_company": {
+   "de": "Bombay Dyeing and Manufacturing Company Limited",
+   "en": "Bombay Dyeing and Manufacturing Company Limited"
+  },
+  "company_branobel": {
+   "de": "Branobel",
+   "en": "Branobel"
+  },
+  "company_broken_hill_proprietary_company": {
+   "de": "Broken Hill Proprietary Company Ltd.",
+   "en": "Broken Hill Proprietary Company Ltd."
+  },
+  "company_bunge_born": {
+   "de": "Bunge & Born",
+   "en": "Bunge & Born"
+  },
+  "company_calcutta_electric": {
+   "de": "Calcutta Electric Supply Corporation Limited",
+   "en": "Calcutta Electric Supply Corporation Limited"
+  },
+  "company_caribbean_petroleum": {
+   "de": "Karibische Erdölgesellschaft",
+   "en": "Caribbean Petroleum Company"
+  },
+  "company_ccci": {
+   "de": "Compagnie du Congo",
+   "en": "Compagnie du Congo"
+  },
+  "company_cfr": {
+   "de": "Căile Ferate Române",
+   "en": "Căile Ferate Române"
+  },
+  "company_cgv": {
+   "de": "Confédération générale des vignerons",
+   "en": "Confédération générale des vignerons"
+  },
+  "company_chr_hansens": {
+   "de": "Chr. Hansen",
+   "en": "Chr. Hansen"
+  },
+  "company_colt_firearms": {
+   "de": "Colt’s Patent Firearms Manufacturing Company",
+   "en": "Colt's Patent Firearms Manufacturing Company"
+  },
+  "company_compania_sansinena_de_carnes_congeladas": {
+   "de": "Compañía Sansinena de Carnes Congeladas",
+   "en": "Compañía Sansinena de Carnes Congeladas"
+  },
+  "company_construction_power_bloc": {
+   "de": "Vereintes Bau-Konglomerat",
+   "en": "United Construction Conglomerate"
+  },
+  "company_cordoba_railway": {
+   "de": "Ferrocarril Central Córdoba",
+   "en": "Ferrocarril Central Córdoba"
+  },
+  "company_csfa": {
+   "de": "Compañía de Salitres y Ferrocarril de Antofagasta",
+   "en": "Compañía de Salitres y Ferrocarril de Antofagasta"
+  },
+  "company_da_afghan_nassaji_sherkat": {
+   "de": "Da Afghan Nassaji Sherkat",
+   "en": "Da Afghan Nassaji Sherkat"
+  },
+  "company_david_sassoon": {
+   "de": "David Sassoon & Co., Ltd",
+   "en": "David Sassoon & Co., Ltd"
+  },
+  "company_de_beers": {
+   "de": "De Beers Consolidated Mines Ltd.",
+   "en": "De Beers Consolidated Mines Ltd."
+  },
+  "company_dmc": {
+   "de": "Dollfus-Mieg et Cie",
+   "en": "Dollfus-Mieg et Cie"
+  },
+  "company_dobrush_paper": {
+   "de": "Dobruschskaja Pische-Bumaschnaja Fabrika",
+   "en": "Dobrushskaya Pische-Bumazhnaya Fabrika"
+  },
+  "company_douro_wine_company": {
+   "de": "Companhia Geral da Agricultura das Vinhas do Alto Douro",
+   "en": "Companhia Geral da Agricultura das Vinhas do Alto Douro"
+  },
+  "company_duro_y_compania": {
+   "de": "Duro y Compañía",
+   "en": "Duro y Compañía"
+  },
+  "company_east_india_company": {
+   "de": "Ostindien-Kompanie",
+   "en": "East India Company"
+  },
+  "company_eea": {
+   "de": "Empresas Eléctricas Asociadas",
+   "en": "Empresas Eléctricas Asociadas"
+  },
+  "company_egyptian_rail": {
+   "de": "Ägyptische Staatseisenbahnen",
+   "en": "Egyptian State Railways"
+  },
+  "company_el_aguila": {
+   "de": "El Águila",
+   "en": "El Águila"
+  },
+  "company_electricidad_de_caracas": {
+   "de": "C.A. La Electricidad de Caracas",
+   "en": "C.A. La Electricidad de Caracas"
+  },
+  "company_elso_budapesti_gozmalom": {
+   "de": "Első Budapesti Gőzmalom Rt.",
+   "en": "Első Budapesti Gőzmalom Rt."
+  },
+  "company_ericsson": {
+   "de": "Ericsson",
+   "en": "Ericsson"
+  },
+  "company_erste_brunner": {
+   "de": "Erste Brünner Maschinenfabriks-Gesellschaft",
+   "en": "Erste Brünner Maschinenfabriks-Gesellschaft"
+  },
+  "company_espana_industrial": {
+   "de": "La España Industrial",
+   "en": "La España Industrial"
+  },
+  "company_estaleiro_maua": {
+   "de": "Estaleiro Mauá",
+   "en": "Estaleiro Mauá"
+  },
+  "company_estanifera_llallagua": {
+   "de": "Compañía Estañífera de Llallagua",
+   "en": "Compañía Estañífera de Llallagua"
+  },
+  "company_famae": {
+   "de": "Fábrica de Armas de la Nación",
+   "en": "Fábrica de Armas de la Nación"
+  },
+  "company_fcm": {
+   "de": "Forges et Chantiers de la Méditerranée",
+   "en": "Forges et Chantiers de la Méditerranée"
+  },
+  "company_ferranti_ltd": {
+   "de": "Ferranti Ltd.",
+   "en": "Ferranti Ltd."
+  },
+  "company_fiat": {
+   "de": "FIAT",
+   "en": "FIAT"
+  },
+  "company_fiskars": {
+   "de": "Fiskars Aktiebolag",
+   "en": "Fiskars Aktiebolag"
+  },
+  "company_foochow_arsenal": {
+   "de": "Fuzhou-Werft",
+   "en": "Foochow Shipyard"
+  },
+  "company_ford_motor": {
+   "de": "Ford Motor Company",
+   "en": "Ford Motor Company"
+  },
+  "company_franco_belge": {
+   "de": "Société Franco-Belge",
+   "en": "Société Franco-Belge"
+  },
+  "company_fundicao_ipanema": {
+   "de": "Fundição Ipanema",
+   "en": "Fundição Ipanema"
+  },
+  "company_fundidora_monterrey": {
+   "de": "Fundidora de Fierro y Acero de Monterrey",
+   "en": "Fundidora de Fierro y Acero de Monterrey"
+  },
+  "company_galician_carpathian_oil": {
+   "de": "Galizisch-Karpatische Erdölgesellschaft",
+   "en": "Galician Carpathian Petroleum Company"
+  },
+  "company_gebruder_thonet": {
+   "de": "Gebrüder Thonet",
+   "en": "Gebrüder Thonet"
+  },
+  "company_general_electric": {
+   "de": "General Electric",
+   "en": "General Electric"
+  },
+  "company_getzner_mutter": {
+   "de": "Getzner, Mutter & Cie",
+   "en": "Getzner, Mutter & Cie"
+  },
+  "company_gotaverken": {
+   "de": "Götaverken",
+   "en": "Götaverken"
+  },
+  "company_gran_azucarera": {
+   "de": "La Gran Azucarera",
+   "en": "La Gran Azucarera"
+  },
+  "company_great_indian_railway": {
+   "de": "Great Indian Peninsula Railway",
+   "en": "Great Indian Peninsula Railway"
+  },
+  "company_grodno_tobacco": {
+   "de": "Tabatschnaja Manufaktura Leiba Schereschewskogo",
+   "en": "Tabachnaya Manufaktura Leyba Shereshevskogo"
+  },
+  "company_guinness": {
+   "de": "Arthur Guinness Son & Co. Ltd",
+   "en": "Arthur Guinness Son & Co. Ltd"
+  },
+  "company_guthrie": {
+   "de": "Guthrie & Co.",
+   "en": "Guthrie & Co."
+  },
+  "company_gwr": {
+   "de": "Great Western Railway",
+   "en": "Great Western Railway"
+  },
+  "company_hanseong_jeongi_hoesa": {
+   "de": "Hanseong Jeongi Hoesa",
+   "en": "Hanseong Jeongi Hoesa"
+  },
+  "company_hanyang_arsenal": {
+   "de": "Hanyang-Arsenal",
+   "en": "Hanyang Arsenal"
+  },
+  "company_hbc": {
+   "de": "Hudson’s Bay Company",
+   "en": "Hudson’s Bay Company"
+  },
+  "company_hispano_suiza": {
+   "de": "La Hispano-Suiza",
+   "en": "La Hispano-Suiza"
+  },
+  "company_ilva": {
+   "de": "Ilva",
+   "en": "Ilva"
+  },
+  "company_imperial_arsenal": {
+   "de": "Tersâne-i Âmire",
+   "en": "Tersâne-i Âmire"
+  },
+  "company_imperial_ethiopian_railways": {
+   "de": "Compagnie Impériale des Chemins de fer Éthiopiens",
+   "en": "Imperial Ethiopian Railway Company"
+  },
+  "company_imperial_tobacco": {
+   "de": "Kaiserliche Tabakgesellschaft Persiens",
+   "en": "Imperial Tobacco Corporation of Persia"
+  },
+  "company_ingolstadt_electrical_company": {
+   "de": "Frankenstein et Cie., Établ. Électriques d’Ingolstadt",
+   "en": "Frankenstein et Cie., Établ. Électriques d’Ingolstadt"
+  },
+  "company_iranian_state_railway": {
+   "de": "Iranische Staatseisenbahnen",
+   "en": "Iranian State Railway"
+  },
+  "company_izhevsk_arms_plant": {
+   "de": "Ischewsk-Waffenbau",
+   "en": "Izhevsk Arms Plant"
+  },
+  "company_j_p_coats": {
+   "de": "J. & P. Coats",
+   "en": "J. & P. Coats"
+  },
+  "company_jakub_klein": {
+   "de": "Jakub Klein a spol.",
+   "en": "Jakub Klein a spol."
+  },
+  "company_jiangnan_weaving_bureaus": {
+   "de": "Jiangnan-Webereiämter",
+   "en": "Jiangnan Weaving Bureaus"
+  },
+  "company_jingdezhen": {
+   "de": "Jingdezhen-Brennöfen",
+   "en": "Jingdezhen Kilns"
+  },
+  "company_john_brown": {
+   "de": "John Brown & Company",
+   "en": "John Brown & Company"
+  },
+  "company_john_cockerill": {
+   "de": "Société anonyme John Cockerill",
+   "en": "Société anonyme John Cockerill"
+  },
+  "company_john_holt": {
+   "de": "John Holt and Company",
+   "en": "John Holt and Company"
+  },
+  "company_john_hughes": {
+   "de": "New Russia Company Ltd.",
+   "en": "New Russia Company Ltd."
+  },
+  "company_kablin": {
+   "de": "Klabin Irmãos & Cia.",
+   "en": "Klabin Irmãos & Cia."
+  },
+  "company_kaiping_mining": {
+   "de": "Kaiping-Minen",
+   "en": "Kaiping Mining Company"
+  },
+  "company_kharitonenko_and_son": {
+   "de": "Kharitonenko i Sin",
+   "en": "Kharitonenko i Sin"
+  },
+  "company_kinkozan_sobei": {
+   "de": "Kinkozan Sobei",
+   "en": "Kinkozan Sobei"
+  },
+  "company_kirgizian_mining_company": {
+   "de": "Kirgisische Bergbau-Aktiengesellschaft",
+   "en": "Kirgizian Mining Joint Stock Company"
+  },
+  "company_klanicko_drustvo": {
+   "de": "Klaničko Društvo",
+   "en": "Klaničko Društvo"
+  },
+  "company_konigliche_porzellan_manufaktur_meissen": {
+   "de": "Königliche Porzellan-Manufaktur Meissen",
+   "en": "Königliche Porzellan-Manufaktur Meissen"
+  },
+  "company_kouppas": {
+   "de": "Kouppas",
+   "en": "Kouppas"
+  },
+  "company_kreenholmi_manufaktuur": {
+   "de": "Kreenholmi Manufaktuur",
+   "en": "Kreenholmi Manufaktuur"
+  },
+  "company_krupp": {
+   "de": "Friedrich Krupp",
+   "en": "Friedrich Krupp"
+  },
+  "company_la_rosada": {
+   "de": "La Rosada",
+   "en": "La Rosada"
+  },
+  "company_lanfang_kongsi": {
+   "de": "Lanfang Kongsi",
+   "en": "Lanfang Kongsi"
+  },
+  "company_lee_wilson": {
+   "de": "Lee Wilson & Company",
+   "en": "Lee Wilson & Company"
+  },
+  "company_lilpop": {
+   "de": "Lilpop, Rau i Loewenstein",
+   "en": "Lilpop, Rau i Loewenstein"
+  },
+  "company_lkab": {
+   "de": "LKAB",
+   "en": "LKAB"
+  },
+  "company_ludwig_moser_and_sons": {
+   "de": "Glasfabrik Ludwig Moser & Söhne",
+   "en": "Glasfabrik Ludwig Moser & Söhne"
+  },
+  "company_madura_mills": {
+   "de": "Madura Mills Co. Ltd",
+   "en": "Madura Mills Co. Ltd"
+  },
+  "company_maison_worth": {
+   "de": "Maison Worth",
+   "en": "Maison Worth"
+  },
+  "company_malaxa": {
+   "de": "MALAXA",
+   "en": "MALAXA"
+  },
+  "company_manfred_weiss": {
+   "de": "Weiss Manfréd Acélés Fémművek",
+   "en": "Manfréd Weiss Steel and Metal Works"
+  },
+  "company_mantero_seta": {
+   "de": "Mantero Seta",
+   "en": "Mantero Seta"
+  },
+  "company_mantetsu": {
+   "de": "Mantetsu",
+   "en": "Mantetsu"
+  },
+  "company_maple_and_co": {
+   "de": "Maple & Co.",
+   "en": "Maple & Co."
+  },
+  "company_maschinenfabrik_oerlikon": {
+   "de": "Maschinenfabrik Oerlikon",
+   "en": "Maschinenfabrik Oerlikon"
+  },
+  "company_maslosoyuz": {
+   "de": "Maslossojus",
+   "en": "Maslosoyuz"
+  },
+  "company_massey_harris": {
+   "de": "Massey-Harris Limited",
+   "en": "Massey-Harris Limited"
+  },
+  "company_mate_gavrilovic": {
+   "de": "Mate Gavrilović i drug",
+   "en": "Mate Gavrilović i drug"
+  },
+  "company_mav": {
+   "de": "MÁVAG",
+   "en": "MÁVAG"
+  },
+  "company_mines_anzin": {
+   "de": "Compagnie des mines d’Anzin",
+   "en": "Compagnie des mines d'Anzin"
+  },
+  "company_misr": {
+   "de": "Spinnerei und Weberei Misr",
+   "en": "Misr Spinning and Weaving Company"
+  },
+  "company_mitsubishi": {
+   "de": "Mitsubishi",
+   "en": "Mitsubishi"
+  },
+  "company_mitsui": {
+   "de": "Mitsui",
+   "en": "Mitsui"
+  },
+  "company_moscow_irrigation_company": {
+   "de": "Moskauer Bewässerungskompanie",
+   "en": "Moscow Irrigation Company"
+  },
+  "company_mozambique_company": {
+   "de": "Companhia de Moçambique",
+   "en": "Companhia de Moçambique"
+  },
+  "company_nam_dinh": {
+   "de": "Textilfabrik Nam Định",
+   "en": "Nam Định Textile Factory"
+  },
+  "company_national_iranian_oil": {
+   "de": "National Iranian Oil Company",
+   "en": "National Iranian Oil Company"
+  },
+  "company_nederlandse_petroleum": {
+   "de": "Nederlandse Petroleum Maatschappij",
+   "en": "Nederlandse Petroleum Maatschappij"
+  },
+  "company_nhm": {
+   "de": "Nederlandsche Handel-Maatschappij",
+   "en": "Nederlandsche Handel-Maatschappij"
+  },
+  "company_nicolas_portalis": {
+   "de": "MM. Nicolas Portalis et Cie.",
+   "en": "MM. Nicolas Portalis et Cie."
+  },
+  "company_noda_shoyu": {
+   "de": "Noda Shoyu Co. Ltd.",
+   "en": "Noda Shoyu Co. Ltd."
+  },
+  "company_nokia": {
+   "de": "Nokia",
+   "en": "Nokia"
+  },
+  "company_norsk_hydro": {
+   "de": "Norsk Hydroelektrisk Kvælstofaktieselskap",
+   "en": "Norsk Hydroelektrisk Kvælstofaktieselskap"
+  },
+  "company_oesterreichisch_alpine_montangesellschaft": {
+   "de": "Oesterreichisch-Alpine Montangesellschaft",
+   "en": "Oesterreichisch-Alpine Montangesellschaft"
+  },
+  "company_oevg": {
+   "de": "Österreichische Waffenfabriks-Gesellschaft",
+   "en": "Österreichische Waffenfabriks-Gesellschaft"
+  },
+  "company_office_cherifien_des_phosphates": {
+   "de": "Office Chérifien des Phosphates",
+   "en": "Office Chérifien des Phosphates"
+  },
+  "company_ong_lung_sheng_tea_company": {
+   "de": "Ong-Lung-Sheng-Teekompanie",
+   "en": "Ong Lung Sheng Tea Company"
+  },
+  "company_opium_export_monopoly": {
+   "de": "Bongah-e Enhesar-e Saderat-e Taryak",
+   "en": "Bongah-e Enhesar-e Saderat-e Taryak"
+  },
+  "company_orient_express": {
+   "de": "Chemins de fer Orientaux",
+   "en": "Chemins de fer Orientaux"
+  },
+  "company_oriental_consolidated_mining": {
+   "de": "Oriental Consolidated Mining Company",
+   "en": "Oriental Consolidated Mining Company"
+  },
+  "company_oriental_development_company": {
+   "de": "Oriental-Entwicklungsgesellschaft",
+   "en": "Oriental Development Company"
+  },
+  "company_ottoman_tobacco_regie": {
+   "de": "Régie Company",
+   "en": "Ottoman Tobacco Company"
+  },
+  "company_panama_company": {
+   "de": "Panamakanal-Gesellschaft",
+   "en": "Panama Canal Company"
+  },
+  "company_paradox": {
+   "de": "John Paradox & Company",
+   "en": "John Paradox & Company"
+  },
+  "company_pedro_domecq": {
+   "de": "Pedro Domecq",
+   "en": "Pedro Domecq"
+  },
+  "company_pernambuco_textiles": {
+   "de": "Companhia Fiação e Tecidos de Pernambuco",
+   "en": "Companhia Fiação e Tecidos de Pernambuco"
+  },
+  "company_perskhlopok": {
+   "de": "Perskhlopok",
+   "en": "Perskhlopok"
+  },
+  "company_persshelk": {
+   "de": "Persshelk",
+   "en": "Persshelk"
+  },
+  "company_peruvian_amazon": {
+   "de": "Peruvian Amazon Company",
+   "en": "Peruvian Amazon Company"
+  },
+  "company_philips": {
+   "de": "Philips",
+   "en": "Philips"
+  },
+  "company_poznanski_cotton_products": {
+   "de": "Baumwollwaren I.K. Poznański",
+   "en": "I. K. Poznański Cotton Products"
+  },
+  "company_prussian_state_railways": {
+   "de": "Preußische Staatseisenbahnen",
+   "en": "Preußische Staatseisenbahnen"
+  },
+  "company_putilov_company": {
+   "de": "Verband der Putilow-Fabriken",
+   "en": "Society of Putilov Factories"
+  },
+  "company_ralli_brothers": {
+   "de": "Ralli Brothers",
+   "en": "Ralli Brothers"
+  },
+  "company_ramirez": {
+   "de": "Ramirez & Cia. (Filhos) Lda.",
+   "en": "Ramirez & Cia. (Filhos) Lda."
+  },
+  "company_resita_works": {
+   "de": "Uzinele de Fier și Domeniile Reșița",
+   "en": "Uzinele de Fier și Domeniile Reșița"
+  },
+  "company_rheinmetall": {
+   "de": "Rheinmetall",
+   "en": "Rheinmetall"
+  },
+  "company_ricordi": {
+   "de": "G. Ricordi & C.",
+   "en": "G. Ricordi & C."
+  },
+  "company_rodriguez_arguelles_y_cia": {
+   "de": "Sociedad Rodriguez Argüelles y Cia.",
+   "en": "Sociedad Rodriguez Argüelles y Cia."
+  },
+  "company_romanian_star": {
+   "de": "Steaua Română",
+   "en": "Steaua Română"
+  },
+  "company_rossi": {
+   "de": "Amadeo Rossi & Cia.",
+   "en": "Amadeo Rossi & Cia."
+  },
+  "company_russian_american_company": {
+   "de": "Russländisch-Amerikanische Kompagnie",
+   "en": "Russian-American Company"
+  },
+  "company_russo-baltic_wagon_factory": {
+   "de": "Russisch-Baltische Waggon-Fabrik",
+   "en": "Russisch-Baltische Waggon-Fabrik"
+  },
+  "company_saint_etienne": {
+   "de": "Manufacture d’armes de Saint-Étienne",
+   "en": "Manufacture d'armes de Saint-Étienne"
+  },
+  "company_san_miguel": {
+   "de": "San Miguel",
+   "en": "San Miguel"
+  },
+  "company_sao_paulo_railway": {
+   "de": "São Paulo Railway Co. Ltd.",
+   "en": "São Paulo Railway Co. Ltd."
+  },
+  "company_savva_morozov": {
+   "de": "Sawwa Morosow & Söhne",
+   "en": "Savva Morozov & Sons"
+  },
+  "company_schichau": {
+   "de": "F. Schichau",
+   "en": "F. Schichau"
+  },
+  "company_schneider_creusot": {
+   "de": "Schneider et Cie",
+   "en": "Schneider et Cie"
+  },
+  "company_secn": {
+   "de": "Sociedad Española de Construcción Naval",
+   "en": "Sociedad Española de Construcción Naval"
+  },
+  "company_sherkat_shemali": {
+   "de": "Sherkat-e Ettehadiya-ye Welayat-e Shemali",
+   "en": "Sherkat-e Ettehadiya-ye Welayat-e Shemali"
+  },
+  "company_sherkate_eslamiya": {
+   "de": "Sherkat-e Eslamiya",
+   "en": "Sherkat-e Eslamiya"
+  },
+  "company_siam_electrical_company_limited": {
+   "de": "Siam Electricity Company Limited",
+   "en": "Siam Electricity Company Limited"
+  },
+  "company_siemens_and_halske": {
+   "de": "Siemens & Halske",
+   "en": "Siemens & Halske"
+  },
+  "company_skoda": {
+   "de": "Škoda-Werke",
+   "en": "Škoda Works"
+  },
+  "company_societe_francaise_charbonnages_du_tonkin": {
+   "de": "Société française des charbonnages du Tonkin",
+   "en": "Société française des charbonnages du Tonkin"
+  },
+  "company_societe_mokta_el_hadid": {
+   "de": "Société Mokta El Hadid",
+   "en": "Société Mokta El Hadid"
+  },
+  "company_stabilimento_tecnico_di_fiume": {
+   "de": "Stabilimento Tecnico di Fiume",
+   "en": "Stabilimento Tecnico di Fiume"
+  },
+  "company_standard_oil": {
+   "de": "Standard Oil",
+   "en": "Standard Oil"
+  },
+  "company_steel_brothers": {
+   "de": "Steel Brothers & Co. Ltd",
+   "en": "Steel Brothers & Co. Ltd"
+  },
+  "company_stt": {
+   "de": "Stabilimento Tecnico Triestino",
+   "en": "Stabilimento Tecnico Triestino"
+  },
+  "company_sudamericana_de_vapores": {
+   "de": "Compañía Sudamericana de Vapores",
+   "en": "Compañía Sudamericana de Vapores"
+  },
+  "company_suez_company": {
+   "de": "Sueskanal-Gesellschaft",
+   "en": "Suez Canal Company"
+  },
+  "company_sumitomo": {
+   "de": "Sumitomo",
+   "en": "Sumitomo"
+  },
+  "company_sunhwaguk": {
+   "de": "Sunhwaguk",
+   "en": "Sunhwaguk"
+  },
+  "company_tashkent_railroad": {
+   "de": "Taschkent-Eisenbahn",
+   "en": "Tashkent Railroad"
+  },
+  "company_tata": {
+   "de": "Tata",
+   "en": "Tata"
+  },
+  "company_tokyo_electric_light_company": {
+   "de": "Tokyo Electric Light Company, Ltd.",
+   "en": "Tokyo Electric Light Company, Ltd."
+  },
+  "company_trubia": {
+   "de": "Fábrica de Armas de Trubia",
+   "en": "Fábrica de Armas de Trubia"
+  },
+  "company_turkish_petroleum": {
+   "de": "Turkish Petroleum Company",
+   "en": "Turkish Petroleum Company"
+  },
+  "company_uniao_fabril": {
+   "de": "Companhia União Fabril",
+   "en": "Companhia União Fabril"
+  },
+  "company_united_fruit": {
+   "de": "United Fruit Company",
+   "en": "United Fruit Company"
+  },
+  "company_united_tobacco_factories": {
+   "de": "Săedineni Tyutyunevi Fabriki AD",
+   "en": "Săedineni Tyutyunevi Fabriki AD"
+  },
+  "company_ursus": {
+   "de": "Ursus",
+   "en": "Ursus"
+  },
+  "company_us_steel": {
+   "de": "Carnegie Steel Company",
+   "en": "Carnegie Steel Company"
+  },
+  "company_van_vlissingen_en_dudok_van_heel": {
+   "de": "Van Vlissingen en Dudok van Heel",
+   "en": "Van Vlissingen en Dudok van Heel"
+  },
+  "company_vodka_monopoly": {
+   "de": "Wodka-Monopol",
+   "en": "Vodka Monopoly"
+  },
+  "company_wadia_shipbuilders": {
+   "de": "Wadia Shipbuilders",
+   "en": "Wadia Shipbuilders"
+  },
+  "company_west_ural_petroleum": {
+   "de": "West Ural Petroleum Company, Limited",
+   "en": "West Ural Petroleum Company, Limited"
+  },
+  "company_white_star_line": {
+   "de": "White Star Line",
+   "en": "White Star Line"
+  },
+  "company_william_cramp": {
+   "de": "William Cramp & Sons",
+   "en": "William Cramp & Sons"
+  },
+  "company_william_sandford": {
+   "de": "William Sandford Limited",
+   "en": "William Sandford Limited"
+  },
+  "company_witkowitzer_bergbau_und_huttengewerkschaft": {
+   "de": "Witkowitzer Bergbau- und Hüttengewerkschaft",
+   "en": "Witkowitzer Bergbau- und Hüttengewerkschaft"
+  },
+  "company_yasuda": {
+   "de": "Yasuda",
+   "en": "Yasuda"
+  },
+  "company_ynchausti_y_compania": {
+   "de": "Ynchausti y Compañía",
+   "en": "Ynchausti y Compañía"
+  },
+  "company_zastava": {
+   "de": "Zastava oružje",
+   "en": "Zastava oružje"
   }
  },
  "countries": {

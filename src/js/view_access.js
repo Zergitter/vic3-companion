@@ -15,7 +15,7 @@
     const { money, pretty } = helpers;
     const state = { query: "", onlyIssues: false, sort: { key: "status", dir: 1 } };
     const pctTxt = x => num(x * 100, 0) + " %";
-    const bName = id => (model.buildings[id] ? n(model.buildings[id]) : pretty(id));
+    const bName = id => root.V3.ui.buildingName(model, id);
     const mName = pm => (model.methods[pm] ? n(model.methods[pm]) : pretty(pm));
     const levelsTxt = k => t(k === 1 ? "accLevel1" : "accLevels", { n: k });
     const sName = s => pretty(s.stateName) || "#" + s.state;

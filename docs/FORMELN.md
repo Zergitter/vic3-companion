@@ -169,6 +169,13 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
     - Der Rest wird Dividende.
   - Reinvestition = Dividende × Beitrag des Berufs (Kapitalisten 0,30 …) × (1 + Gesetzes-Effizienz).
   - Regierungsgebäude zahlen Normallohn × (1 + Regierungslohn-Stufe −0,3 … +0,3). Ihre Waren zahlt der Staatshaushalt.
+  - **Im Save** je Gebäude und Woche [TXT, SAVE]: `goods_sales` (Erlös), `goods_cost` (Warenkosten, nur mit Eingängen), `salary_rate` (£ je 10 000 Beschäftigte, × Lohngewicht des Berufs), `profit_after_reserves`, `profit_after_investments`, `cash_reserves` (Kasse), `input_goods_shortage` (Mangelstrafe).
+    - Gewinn nach Rücklagen ist bei Privatgebäuden nie negativ (6074 von 6074); Verluste trägt die Kasse. Regierungsgebäude haben keine Kasse; ihr negativer Gewinn ≈ −(Warenkosten + Löhne), also die Kosten für den Staatshaushalt.
+    - Herrenhäuser, Firmensitze und Finanzviertel verkaufen keine Waren; ihr Gewinn kommt aus Beteiligungen.
+    - Erlös − Warenkosten − Löhne (Lohnsatz × Σ Arbeitskräfte × Lohngewicht ÷ 10 000) trifft den Gewinn vor Rücklagen nur bei rund drei Vierteln der Gebäude. Der Atlas rechnet Löhne deshalb nicht nach, sondern zeigt den gespeicherten Gewinn.
+    - **Mangelstrafe** x: Ausstoß = Grundwert × besetzte Stufen × Durchsatz × (1 − x), bei 164 von 164 Gebäuden genau. Fehlt eine Ware ganz, ist x = 0,75.
+    - Erkennung im Binär-Save am Inhalt: Warenkosten ≈ Σ Eingang × Grundpreis und nur bei Gebäuden mit Eingängen; Gewinn in fast allen Gebäuden, auch negativ, höchstens Erlös − Warenkosten (90 %), von zwei Kandidaten der größere; Kasse mit vielen runden Tausendern (volle Kasse); Mangelstrafe über die Ausstoß-Probe. Den Erlös unterscheidet der Atlas von den Warenkosten über die Abdeckung (Erlös hat jedes Gebäude mit Ausstoß) und die Größe (Erlös meist über den Kosten); vorher wurden sie in einzelnen Saves verwechselt.
+  - **Reiter „Rentabilität“:** Privatgebäude je Typ mit Erlös, Warenkosten, Gewinn, Gewinn je Stufe, Marge (Gewinn ÷ Erlös) und Kasse je Stufe, schwächste zuerst; Gebäude ohne Warenverkauf getrennt; Kosten der Regierungsgebäude; Gebäude mit Mangelstrafe und verlorener Ausstoß (Ausstoß × x ÷ (1 − x) × Marktpreis).
 
 ## 3. Produktion
 
@@ -589,7 +596,7 @@ Der Atlas liest binäre Saves ohne Token-Tabelle und erkennt die Felder am Inhal
 | Bereich | Felder |
 |---|---|
 | Pop (`pops/database`) | `type`, `location` (Staat), `workforce` und `dependents` (Festkomma ÷ 100 000), `workplace` (Gebäude-ID, fehlt bei Arbeitslosen), `qualifications` (s. Abschnitt 4), `wealth`, `num_literate`, `weekly_budget` (13 Plätze), `job_satisfaction`, `political_movement_support` |
-| Gebäude (`building_manager/database`) | `building`, `state` (0xFFFFFFFF = verwaist, ohne Staat), `levels`, `staffing`, `production_methods`, `input_goods`, `output_goods`, `goods_sales`, `throughput` |
+| Gebäude (`building_manager/database`) | `building`, `state` (0xFFFFFFFF = verwaist, ohne Staat), `levels`, `staffing`, `production_methods`, `input_goods`, `output_goods`, `goods_sales`, `goods_cost`, `salary_rate`, `profit_after_reserves`, `cash_reserves`, `input_goods_shortage`, `throughput` |
 | Staat (`states/database`) | `country`, `region`, `infrastructure`, `infrastructure_usage`, `trade` (Handel je Ware), `traded_goods`, `trade_capacity`, `pop_needs`, `pop_statistics`, `state_building_budget` |
 | Land (`country_manager/database`) | `definition`, `budget` (s. Abschnitt 7), `gdp` (BIP-Verlauf), `literacy` (Verlauf), `pop_statistics` (u. a. Beschäftigung, Berufe, Qualifikationen je Land), `taxed_goods`, `import_tariffs`, `export_tariffs` |
 | Markt (`market_manager`) | `database/*/owner`, `world_market/price_trend` (52 Wochen), `world_market/active_world_market_hubs` |

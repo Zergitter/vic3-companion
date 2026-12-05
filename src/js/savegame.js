@@ -19,7 +19,8 @@
     country_manager: ["definition"],
     states: ["country", "owner", "infrastructure", "infrastructure_usage", "trade_capacity", "trade_capacity_usage"],
     technology: ["country", "acquired_technologies", "researched_technologies"],
-    building_manager: ["building", "state", "levels", "level", "production_methods", "input_goods", "output_goods"],
+    building_manager: ["building", "state", "levels", "level", "production_methods", "input_goods", "output_goods", "staffing", "throughput",
+      "goods_sales", "goods_cost", "profit_after_reserves", "cash_reserves", "input_goods_shortage"],
   };
 
   // ---------- Container (Kopfzeile + ZIP) ----------
@@ -786,9 +787,15 @@
     // 5c') Umsatz je Gebaeude: Festkommafeld, das geteilt durch die Ausstossmenge (Gebaeude mit einer Ware) je Land
     //      einen einheitlichen Preis ergibt, der grob im Preisrahmen liegt (Median 20 % ... 180 % des Grundpreises; das Spiel erlaubt
     //      -75 % ... +75 %, lokale Preise und Rundung brauchen etwas Spielraum).
+    //      Die Warenkosten ergeben je Menge aehnlich einheitliche Werte; sie fehlen aber bei Gebaeuden ohne Eingaenge (Hoefe,
+    //      Holzfaeller), der Umsatz steht bei (fast) jedem Gebaeude mit Ausstoss: Abdeckung >= 80 % (in Saves von 1.13 und 1.15
+    //      sonst teils verwechselt). Im Spaetspiel haben fast alle Gebaeude Eingaenge; dann entscheidet die Groesse: Der Umsatz
+    //      liegt bei den meisten Gebaeuden ueber den Warenkosten.
     let K_REV = null, revScore = Infinity;
     if (known.goodsCost && K_OUT !== null) {
       const groups = new Map(); // token -> Map(country|good -> [preise])
+      const cover = tally(); let considered = 0; // token -> Gebaeude mit Wert > 0; betrachtete Gebaeude
+      const perBuilding = []; // je betrachtetem Gebaeude: token -> Wert (fuer den Groessenvergleich)
       for (const e of sampleOf(bdb, 3000)) {
         const fields = fieldsOf(e.v);
         const outF = fields.find(f => B.U(f.k) === K_OUT);
@@ -801,16 +808,21 @@
         const good = known.goodsOrder[gi];
         const owner = states[B.num(stF.v)];
         if (!known.goodsCost[good] || owner === undefined) continue;
+        considered++;
+        const vals = new Map();
+        perBuilding.push(vals);
         for (const f of fields) {
           if (B.U(f.v) !== BT.FIX) continue;
           const val = B.fix(f.v);
           if (!(val > 0)) continue;
+          bump(cover, B.U(f.k)); vals.set(B.U(f.k), val);
           const m = groups.get(B.U(f.k)) || new Map();
           const key = owner + "|" + good;
           (m.get(key) || m.set(key, []).get(key)).push(val / amount);
           groups.set(B.U(f.k), m);
         }
       }
+      const passing = [];
       for (const [tok, m] of groups) {
         let n = 0, disp = 0, inRange = 0;
         for (const [key, prices] of m) {
@@ -820,13 +832,112 @@
           n++; disp += (sorted[sorted.length - 1] - sorted[0]) / med;
           if (med >= base * 0.2 && med <= base * 1.8) inRange++;
         }
-        if (n >= 3 && inRange / n >= 0.9 && disp / n < revScore) { revScore = disp / n; K_REV = tok; }
+        if (n >= 3 && inRange / n >= 0.9 && (cover.get(tok) || 0) >= considered * 0.8) passing.push({ tok, disp: disp / n });
       }
+      passing.sort((a, b) => a.disp - b.disp);
+      if (passing.length) { K_REV = passing[0].tok; revScore = passing[0].disp; }
+      // Groessenvergleich: liegt ein anderer Kandidat bei den meisten Gebaeuden darueber, ist er der Umsatz
+      for (const c of passing.slice(1)) {
+        let both = 0, above = 0;
+        for (const vals of perBuilding) if (vals.has(c.tok) && vals.has(K_REV)) { both++; if (vals.get(c.tok) > vals.get(K_REV)) above++; }
+        if (both >= 10 && above >= both * 0.7) { K_REV = c.tok; revScore = c.disp; }
+      }
+    }
+
+    // 5c'') Gebaeudefinanzen und Mangelstrafe (am Klartext-Save 1.15.3 geprueft), je am Inhalt erkannt:
+    //   - Warenkosten: Festkommafeld (fast) nur bei Gebaeuden mit Eingaengen, ~ Summe Eingang x Grundpreis (Preise schwanken)
+    //   - Gewinn nach Ruecklagen: Festkommafeld in fast allen Gebaeuden, auch negativ (Regierungsgebaeude zahlt der Haushalt),
+    //     hoechstens Erloes - Warenkosten; von den Kandidaten (nach Ruecklagen, nach Investitionen) der groessere
+    //   - Kasse (Ruecklagen): Festkommafeld >= 0, viele Werte runde Tausender (volle Kasse = Obergrenze je Stufe)
+    //   - Mangelstrafe: Festkommafeld 0 < x <= 0,75 bei wenigen Gebaeuden mit Eingaengen; ihr Ausstoss = Grundwert x besetzte
+    //     Stufen x Durchsatz x (1 - x) (164 von 164 Gebaeuden)
+    let K_COST = null, K_PROFIT = null, K_CASH = null, K_SHORT = null;
+    {
+      const sample = sampleOf(bdb, 4000).map(e => {
+        const fx = new Map(); let inp = null, out = null, pms = [];
+        for (const f of fieldsOf(e.v)) {
+          const k = B.U(f.k);
+          if (B.U(f.v) === BT.FIX) fx.set(k, B.fix(f.v));
+          else if (k === K_IN) inp = flowOf(f.v);
+          else if (k === K_OUT) out = flowOf(f.v);
+          else if (k === K_PMS) pms = B.strList(f.v) || [];
+        }
+        return { fx, inp, out, pms };
+      });
+      const toks = new Set(sample.flatMap(r => [...r.fx.keys()]));
+      [K_STAFFED, K_THRU, K_REV].forEach(k => toks.delete(k));
+      const inValue = r => (r.inp ? Object.entries(r.inp).reduce((a, [gi, v]) => a + v * (known.goodsCost?.[known.goodsOrder?.[gi]] || 0), 0) : 0);
+      if (known.goodsCost && known.goodsOrder && K_IN !== null) {
+        let best = 0;
+        for (const k of toks) {
+          let withIn = 0, has = 0, noIn = 0, noInHas = 0;
+          const ratios = [];
+          for (const r of sample) {
+            const iv = inValue(r), v = r.fx.get(k);
+            if (iv > 0) { withIn++; if (v !== undefined) { has++; if (v > 0) ratios.push(v / iv); } }
+            else { noIn++; if (v > 0) noInHas++; }
+          }
+          if (ratios.length < 10) continue;
+          ratios.sort((a, b) => a - b);
+          const med = ratios[ratios.length >> 1], fit = ratios.filter(x => x >= 0.2 && x <= 3).length / ratios.length;
+          const score = (has / withIn) * fit * (1 - noInHas / Math.max(1, noIn));
+          if (med >= 0.3 && med <= 2 && fit >= 0.8 && score > best) { best = score; K_COST = k; }
+        }
+        if (best < 0.6) K_COST = null;
+      }
+      let bestSum = -Infinity;
+      for (const k of toks) {
+        if (k === K_COST) continue;
+        let has = 0, neg = 0, checked = 0, ok = 0, sum = 0;
+        for (const r of sample) {
+          const v = r.fx.get(k);
+          if (v === undefined) continue;
+          has++; sum += v; if (v < 0) neg++;
+          const sales = K_REV !== null ? r.fx.get(K_REV) || 0 : 0;
+          if (sales > 0) { checked++; if (v <= sales - (K_COST !== null ? r.fx.get(K_COST) || 0 : 0) + Math.max(1, sales * 0.01)) ok++; }
+        }
+        // (einige Gebaeude haben weitere Einnahmen, z. B. Handel oder Beteiligungen: 94-97 % in Saves von 1.13 und 1.15)
+        if (has < sample.length * 0.85 || neg < has * 0.02 || checked < 10 || ok < checked * 0.9) continue;
+        if (sum > bestSum) { bestSum = sum; K_PROFIT = k; }
+      }
+      let bestRound = 0;
+      for (const k of toks) {
+        if (k === K_COST || k === K_PROFIT) continue;
+        let has = 0, neg = 0, round = 0;
+        for (const r of sample) {
+          const v = r.fx.get(k);
+          if (v === undefined) continue;
+          has++; if (v < 0) neg++; if (v >= 1000 && Math.abs(v / 1000 - Math.round(v / 1000)) < 1e-6) round++;
+        }
+        if (has < sample.length * 0.2 || neg) continue;
+        if (round / has >= 0.25 && round / has > bestRound) { bestRound = round / has; K_CASH = k; }
+      }
+      if (known.baseOutput && K_OUT !== null && K_STAFFED !== null) {
+        let bestRate = 0;
+        for (const k of toks) {
+          if (k === K_COST || k === K_PROFIT || k === K_CASH) continue;
+          let has = 0, inRange = 0, checked = 0, match = 0;
+          for (const r of sample) {
+            const v = r.fx.get(k);
+            if (v === undefined) continue;
+            has++;
+            if (v > 0 && v <= 0.76 && r.inp && Object.keys(r.inp).length) inRange++;
+            const base = known.baseOutput(r.pms), main = Object.keys(base).sort((a, b) => base[b] - base[a])[0];
+            const idx = main ? known.goodsOrder.indexOf(main) : -1, sf = r.fx.get(K_STAFFED), th = K_THRU !== null ? r.fx.get(K_THRU) ?? 1 : 1;
+            if (idx >= 0 && r.out?.[idx] > 0 && sf > 0 && v < 1) { checked++; if (Math.abs(r.out[idx] / (base[main] * sf * th) / (1 - v) - 1) < 0.03) match++; }
+          }
+          if (!has || has > sample.length * 0.25 || inRange < has * 0.95 || checked < 3) continue;
+          if (match / checked >= 0.8 && match / checked > bestRate) { bestRate = match / checked; K_SHORT = k; }
+        }
+      }
+      const hx = k => (k === null ? null : "0x" + k.toString(16).padStart(4, "0"));
+      diag.found.buildingFinance = { goodsCost: hx(K_COST), profit: hx(K_PROFIT), cash: hx(K_CASH), shortage: hx(K_SHORT) };
     }
 
     const buildings = [];
     for (const e of bdb.entries) {
       let type = null, state = null, levels = 0, pms = [], input = null, output = null, staffed = null, thru = null, revenue = null;
+      let cost = null, profit = null, cash = null, shortage = null;
       for (const f of fieldsOf(e.v)) {
         const k = B.U(f.k);
         if (k === K_TYPE && B.isStr(f.v)) type = B.str(f.v);
@@ -838,10 +949,16 @@
         else if (k === K_STAFFED) staffed = B.fix(f.v);
         else if (k === K_THRU) thru = B.fix(f.v);
         else if (k === K_REV) revenue = B.fix(f.v);
+        else if (k === K_COST) cost = B.fix(f.v);
+        else if (k === K_PROFIT) profit = B.fix(f.v);
+        else if (k === K_CASH) cash = B.fix(f.v);
+        else if (k === K_SHORT) shortage = B.fix(f.v);
       }
       const named = map => (map ? Object.fromEntries(Object.entries(map).map(([i, v]) => [known.goodsOrder[i] || "good_" + i, v])) : {});
       if (type && state !== null && levels > 0) buildings.push({ type, state, levels, pms, input: named(input), output: named(output),
-        staffed: K_STAFFED !== null ? (staffed ?? 0) : null, throughput: K_THRU !== null ? (thru ?? 1) : null, revenue });
+        staffed: K_STAFFED !== null ? (staffed ?? 0) : null, throughput: K_THRU !== null ? (thru ?? 1) : null, revenue,
+        // Finanzen je Woche (null = nicht erkannt bzw. Feld fehlt; Kasse fehlt bei Regierungsgebaeuden) und Mangelstrafe
+        cost: K_COST !== null ? cost ?? 0 : null, profit, cash, shortage: K_SHORT !== null ? shortage ?? 0 : null });
     }
 
     // 5d) Maerkte: Laender-Feld, das auf eine Markt-Datenbank zeigt, deren Eintraege ihrerseits auf ein Land
@@ -1673,8 +1790,11 @@
     for (const [, b] of entriesOf(tree.building_manager)) {
       const type = first(b.building);
       const levels = Number(first(b.levels) ?? first(b.level)) || 0;
+      const opt = k => (b[k] === undefined ? null : Number(first(b[k])));
       if (type && levels > 0) buildings.push({ type, state: first(b.state), levels, pms: asList(b.production_methods),
-        input: textFlow(b.input_goods, goodsOrder), output: textFlow(b.output_goods, goodsOrder) });
+        input: textFlow(b.input_goods, goodsOrder), output: textFlow(b.output_goods, goodsOrder),
+        staffed: opt("staffing") ?? 0, throughput: opt("throughput") ?? 1, revenue: opt("goods_sales"), cost: opt("goods_cost") ?? 0,
+        profit: opt("profit_after_reserves"), cash: opt("cash_reserves"), shortage: opt("input_goods_shortage") ?? 0 });
     }
     const player = entriesOf(tree.player_manager).map(([, e]) => first(e.country)).filter(Boolean)[0] ?? null;
     if (!Object.keys(countries).length || !buildings.length) return { ok: false, error: "noPlayer", diag };
@@ -1728,7 +1848,8 @@
     for (const b of norm.buildings) {
       if (!owned.has(String(b.state))) continue;
       list.push({ type: b.type, state: b.state, stateName: norm.stateNames?.[b.state] || null, levels: b.levels,
-        staffed: b.staffed ?? null, throughput: b.throughput ?? null, pms: b.pms, input: b.input || {}, output: b.output || {} });
+        staffed: b.staffed ?? null, throughput: b.throughput ?? null, pms: b.pms, input: b.input || {}, output: b.output || {},
+        revenue: b.revenue ?? null, cost: b.cost ?? null, profit: b.profit ?? null, cash: b.cash ?? null, shortage: b.shortage ?? null });
       existing[b.type] = (existing[b.type] || 0) + b.levels;
       // Marktauftraege: Herstellung und Verbrauch x Marktzugang des Staats (die Gebaeudeliste behaelt die echten Mengen)
       const a = acc(b.state);
@@ -1977,6 +2098,8 @@
       popNeeds: data.popNeeds ? Object.fromEntries(Object.entries(data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])) : null,
       buyPackages: data.buyPackages || null,
       popSizePackage: data.defines?.popSizePackage,
+      // alle Gebaeudetypen des Spiels (auch ohne Warenausstoss): Unbekanntes im Save stammt aus Mods oder einer anderen Version
+      buildingTypes: new Set(data.buildingTypes || []),
       // Infrastrukturbedarf je Stufe und Gebaeudetyp (alle Typen, ohne Subsistenz): Erkennen des Bedarfsfelds je Staat
       infraUsage: data.infraUsage && Object.keys(data.infraUsage).length ? data.infraUsage : null,
     };
@@ -2024,6 +2147,36 @@
     }
   }
 
+  /**
+   * Inhalte des Saves, die die Spieldaten des Atlas nicht kennen (Mods oder eine andere Spielversion):
+   * Gebaeudetypen, Produktionsverfahren, Technologien. {} = alles bekannt, null = ohne Spieldaten nicht pruefbar.
+   */
+  function unknownContent(norm, known) {
+    if (!known) return null;
+    const out = {};
+    const check = (key, set, values) => {
+      if (!set?.size) return;
+      const list = [...new Set(values)].filter(v => v && !set.has(v)).sort();
+      if (list.length) out[key] = list;
+    };
+    check("buildings", known.buildingTypes, norm.buildings.map(b => b.type));
+    check("methods", known.methods, norm.buildings.flatMap(b => b.pms || []));
+    check("techs", known.techs, Object.values(norm.techs || {}).flat());
+    return out;
+  }
+
+  /**
+   * Spielversion eines Saves gegen den Datenstand des Atlas, nach Haupt- und Nebenversion ("1.16.0" gegen "1.15.3"):
+   * "newer" | "older" | null (gleich oder unbekannt). Patch-Staende aendern die Spieldaten kaum und zaehlen nicht.
+   */
+  function versionGap(saveVersion, dataVersion) {
+    const parts = v => String(v || "").split(".").slice(0, 2).map(Number);
+    const [a, b] = [parts(saveVersion), parts(dataVersion)];
+    if (a.length < 2 || b.length < 2 || [...a, ...b].some(x => !Number.isFinite(x))) return null;
+    const d = a[0] - b[0] || a[1] - b[1];
+    return d > 0 ? "newer" : d < 0 ? "older" : null;
+  }
+
   async function readUnchecked(bytes, opts = {}) {
     const { kind, body, header } = await extractBody(bytes, opts.inflate);
     const norm = kind === "binary" ? analyzeBinary(body, knownSets(opts.known))
@@ -2034,13 +2187,15 @@
     const detected = norm.player !== null && norm.player !== undefined ? norm.countries[norm.player] : null;
     const tag = (opts.preferTag && list.some(c => c.tag === opts.preferTag) ? opts.preferTag : null) || detected || list[0]?.tag || null;
     const summary = tag ? forCountry(norm, tag) : null;
+    const unknown = unknownContent(norm, opts.known);
+    if (unknown) norm.diag.unknown = Object.fromEntries(Object.entries(unknown).map(([k, l]) => [k, { n: l.length, first: l.slice(0, 10) }]));
     return {
-      ok: true, kind: norm.kind, version: norm.version, date: norm.date, playthrough: norm.playthrough,
+      ok: true, kind: norm.kind, version: norm.version, date: norm.date, playthrough: norm.playthrough, unknown,
       detected, countries: list, ...summary, forCountry: t => forCountry(norm, t), diag: norm.diag, colors: norm.colors || {},
     };
   }
 
-  const api = { read, knownFromData, extractBody, parse, analyzeText, analyzeBinary, createBinaryReader, decodeDate, looksBinary, zipEntries, findZipStart, readHeader };
+  const api = { read, versionGap, knownFromData, extractBody, parse, analyzeText, analyzeBinary, createBinaryReader, decodeDate, looksBinary, zipEntries, findZipStart, readHeader };
   root.V3 = root.V3 || {};
   root.V3.savegame = api;
   if (typeof module === "object" && module.exports) module.exports = api;

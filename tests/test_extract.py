@@ -43,6 +43,7 @@ building_barracks = { building_group = bg_military }
 building_port = { building_group = bg_military port = yes potential = { is_coastal = yes } production_method_groups = { pmg_mining } }
 """,
     # Skaleneffekt und Infrastrukturbedarf kommen aus den Gebaeudegruppen (vererbt); Subsistenz bekommt beides nie
+    "common/company_types/00_c.txt": "company_basic_metalworks = { building_types = { building_steel_mill } }\n",
     "common/building_groups/00_bg.txt": """
 bg_manufacturing = { economy_of_scale = yes infrastructure_usage_per_level = 1.5 }
 bg_heavy_industry = { parent_group = bg_manufacturing infrastructure_usage_per_level = 2.5 }
@@ -59,8 +60,10 @@ bessemer_process = { era = era_2 category = production unlocking_technologies = 
 """,
     "common/country_definitions/00_c.txt": 'PRU = { color = { 40 60 110 } country_type = recognized }\nAUS = { color = hsv { 0 1 1 } }\n'
                                            'GER = { color = { 10 10 10 } }\nD00 = { dynamic_country_definition = yes }\n',
-    "localization/english/x_l_english.yml": 'l_english:\n pm_blister_steel_process:0 "Blister Steel Process"\n iron:0 "Iron"\n GER: "Germany"\n',
-    "localization/german/x_l_german.yml": 'l_german:\n pm_blister_steel_process:0 "Zementstahl-Verfahren"\n iron:0 "Eisen"\n GER: "Deutschland"\n',
+    "localization/english/x_l_english.yml": 'l_english:\n pm_blister_steel_process:0 "Blister Steel Process"\n iron:0 "Iron"\n GER: "Germany"\n'
+                                           ' building_barracks: "Barracks"\n company_basic_metalworks: "Metalworks Conglomerate"\n',
+    "localization/german/x_l_german.yml": 'l_german:\n pm_blister_steel_process:0 "Zementstahl-Verfahren"\n iron:0 "Eisen"\n GER: "Deutschland"\n'
+                                          ' building_barracks: "Kaserne"\n company_basic_metalworks: "Metallkonglomerat"\n',
 }
 
 
@@ -97,6 +100,11 @@ class ExtractTest(unittest.TestCase):
     def test_buildings(self):
         b = self.data["buildings"]
         self.assertNotIn("building_barracks", b)
+        self.assertIn("building_barracks", self.data["buildingTypes"], "alle Gebaeudetypen, auch ohne Warenausstoss")
+        self.assertIn("building_company_basic_metalworks", self.data["buildingTypes"], "Firmensitz je Firmentyp")
+        self.assertIn("building_regional_company_basic_metalworks", self.data["buildingTypes"], "regionaler Firmensitz")
+        self.assertEqual(self.data["buildingNames"]["building_barracks"], {"en": "Barracks", "de": "Kaserne"}, "Namen auch ohne Warenausstoss")
+        self.assertEqual(self.data["companyNames"]["company_basic_metalworks"]["de"], "Metallkonglomerat")
         self.assertEqual([g["methods"] for g in b["building_steel_mill"]["groups"]],
                          [["pm_blister_steel_process", "pm_bessemer_process"], ["pm_automation_disabled"]])
         self.assertTrue(b["building_steel_mill"]["scale"], "geerbt von bg_manufacturing")

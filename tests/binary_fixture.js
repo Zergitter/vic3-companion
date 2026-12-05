@@ -58,7 +58,9 @@ function encoder(seed) {
 
 const ORDER = require("../data/gamedata.json").goodsOrder;
 const INFRA_USAGE = require("../data/gamedata.json").infraUsage; // Gebaeudetyp -> Infrastrukturbedarf je Stufe
-const ACCESS = { 2: 0.8, 3: 0.5 }; // Marktzugang < 1: Staat 2 (Preussen, fuehrt Stahl ein), Staat 3 (Oesterreich, fuehrt Stahl aus)
+const ACCESS = { 2: 0.8, 3: 0.5 };
+const SHORTAGE = { 0: 0.75, 30: 0.75, 60: 0.75 }; // Mangelstrafe: Stahlwerke Oesterreichs, Ausstoss x (1 - Strafe)
+const GOODS_COST = Object.fromEntries(Object.entries(require("../data/gamedata.json").goods).map(([g, x]) => [g, x.cost])); // Marktzugang < 1: Staat 2 (Preussen, fuehrt Stahl ein), Staat 3 (Oesterreich, fuehrt Stahl aus)
 /** Warenfluss-Block wie im Spielstand: { type=<tok> goods={ <nr>={ value=<fix> shares={ 0 0 0 } } } } */
 const flow = map => obj(["type", tok("flow_type")], ["goods", { t: "obj", pairs: Object.entries(map).map(([g, v]) => [ORDER.indexOf(g), obj(["value", fix(v)], ["shares", list(fix(0), fix(0), fix(0))])]) }]);
 const FLOWS = {
@@ -121,16 +123,31 @@ function gamestate(scale = 1, opts = {}) {
   for (let rep = 0; rep < scale; rep++) for (let s = 0; s < 150; s++) {
     const [type, pms] = types[s % 3];
     const pairs = [["building", str(type)], ["state", u32(s)], ["levels", i32(1 + (s % 7))],
-      ["workforce", fix(4999.5)], ["employed_levels", fix(1 + (s % 7))], ["cash_reserves", fix(1200)], ["built_date", i32(hours(1830 + (s % 5), 1, 1))],
+      ["workforce", fix(4999.5)], ["employed_levels", fix(1 + (s % 7))], ["built_date", i32(hours(1830 + (s % 5), 1, 1))],
+      // Kasse: volle Kasse = runde Obergrenze je Stufe (jedes zweite Gebaeude), sonst krumm; Lohnsatz als Taeuschfeld
+      ["cash_reserves", fix(s % 2 === 0 ? 25000 * (1 + (s % 7)) : 1234.5 + s)], ["salary_rate", fix(400 + (s % 50))],
       ["production_methods", list(...pms.map(str))], ["status", tok("producing")]];
-    const [fin, fout] = FLOWS[type](1 + (s % 7));
+    const [fin, full] = FLOWS[type](1 + (s % 7));
+    const short = SHORTAGE[s] || 0;
+    const fout = Object.fromEntries(Object.entries(full).map(([g, v]) => [g, v * (1 - short)]));
+    if (short) pairs.push(["input_goods_shortage", fix(short)]);
     if (Object.keys(fin).length) pairs.push(["input_goods", flow(fin)]);
     pairs.push(["output_goods", flow(fout)]);
     const PRICE = { steel: 70, iron: 30, wood: 18 }; // je Markt gleicher Preis, leicht lokal gestreut
     const [og, ov] = Object.entries(fout)[0];
-    pairs.push(["revenue", fix(ov * PRICE[og] * (1 + (s % 3) * 0.01))], ["expenses", fix(ov * 7 + s)]);
+    // Finanzen je Woche: Erloes, Warenkosten (Eingaenge x Preis), Gewinn nach Ruecklagen (60 % von Erloes - Kosten - Loehne),
+    // nach Investitionen (kleiner)
+    const rev = ov * PRICE[og] * (1 + (s % 3) * 0.01);
+    const cost = Object.entries(fin).reduce((a, [g, v]) => a + v * GOODS_COST[g], 0) * (1 + (s % 5) * 0.05);
+    const profit = Math.round(0.6 * (rev - cost - 0.1 * rev) * 1000) / 1000;
+    pairs.push(["revenue", fix(rev)], ["profit_after_reserves", fix(profit)], ["profit_after_investments", fix(Math.round(profit * 900) / 1000)]);
+    if (cost) pairs.push(["goods_cost", fix(Math.round(cost * 1000) / 1000)]);
     if (s % 4 === 0) pairs.push(["subsidized", bool(false)], ["owner_slot", i32(2)]);
     buildings.push([id++, obj(...pairs)]);
+    // Regierungsgebaeude (jeder zehnte Staat): kein Erloes, keine Kasse, negativer Gewinn = Kosten fuer den Staatshaushalt
+    // (eigener Nummernbereich, damit die Arbeitsplaetze der Pops = Gebaeude 1000 + Staat bleiben)
+    if (s % 10 === 4) buildings.push([900000 + rep * 1000 + s, obj(["building", str("building_government_administration")], ["state", u32(s)], ["levels", i32(2)],
+      ["employed_levels", fix(2)], ["salary_rate", fix(450)], ["profit_after_reserves", fix(-(300 + s))], ["profit_after_investments", fix(-(300 + s))])]);
   }
   // Ein Bessemer-Stahlwerk mit mehr Stufen in Staat 1 (Preussen) -> Mehrheitsverfahren muss Bessemer sein
   buildings.push([id++, obj(["building", str("building_steel_mill")], ["state", u32(1)], ["levels", i32(40)],
@@ -142,6 +159,8 @@ function gamestate(scale = 1, opts = {}) {
     ["production_methods", list(str("pm_trade_center"), str("pm_trade_center_trade_quantity_high"))], ["employed_levels", fix(5)])]);
   // Verwaiste Eintraege ohne Staat (0xFFFFFFFF), wie sie echte Saves zu Dutzenden enthalten
   for (const type of ["building_iron_mine", "building_logging_camp"]) buildings.push([id++, obj(["building", str(type)], ["state", u32(0xFFFFFFFF)], ["levels", i32(1)], ["built_date", i32(hours(1836, 1, 1))])]);
+  // Gebaeude aus einer Mod (Typ und Verfahren kennen die Spieldaten nicht) in einem Staat Oesterreichs
+  buildings.push([id++, obj(["building", str("building_mod_cheese_factory")], ["state", u32(0)], ["levels", i32(2)], ["production_methods", list(str("pm_mod_cheese"))])]);
   // Staaten nach den Gebaeuden: Infrastrukturbedarf = Summe Stufen x Bedarf je Stufe (Spieldaten), wie im echten Save.
   // Infrastruktur steht direkt davor und deckt den Bedarf, ausser in den Staaten von ACCESS (Marktzugang < 1). Staat 5 mit
   // 10 % mehr Bedarf (Ernte-Modifikator). Taeuschfeld wie die Buerokratiekosten: in jedem Staat, > 0, deckt den Bedarf nur

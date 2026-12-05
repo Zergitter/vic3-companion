@@ -2,6 +2,7 @@
 (function (root) {
   "use strict";
   const { h, toast, confirmButton, fold } = root.V3.ui;
+  const { versionGap } = root.V3.savegame;
   const { t, n, num } = root.V3.i18n;
   const { newProfile } = root.V3.store;
 
@@ -150,6 +151,8 @@
     }
 
     const round = m => Object.fromEntries(Object.entries(m || {}).map(([g, v]) => [g, Math.round(v * 10) / 10]));
+    // Erloes, Warenkosten, Gewinn und Kasse je Gebaeude (Pfund pro Woche, ganze Pfund; null = nicht im Save)
+    const money4 = b => Object.fromEntries(["revenue", "cost", "profit", "cash"].map(k => [k, b[k] === null || b[k] === undefined ? null : Math.round(b[k])]));
 
     /** Spielstand in den Plan der Partie uebernehmen. Automatisch (Live-Ordner): Plan nicht in den Vordergrund holen,
         eigene Umbenennung und im Planer geaenderte Verfahren behalten. */
@@ -325,10 +328,11 @@
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
           population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch, worldHist,
           popConsumed, popMarket, popWorld, popFactor, military: r.military || null, popTypes: r.popTypes || null, savedTrade: r.savedTrade || null,
-          access: r.access || null,
+          access: r.access || null, version: r.version || null,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
-            throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;
+            throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000,
+            ...money4(b), shortage: b.shortage === null || b.shortage === undefined ? null : Math.round(b.shortage * 1000) / 1000 })) } : null;
       }, "research");
       if (!opts?.quiet) toast(t("applied", { name: store.state.profiles[profile.id]?.name || "" }));
     }
@@ -470,6 +474,25 @@
         h("p", { class: "muted small" }, t("braveNote")));
     }
 
+    /**
+     * Hinweise, wenn der Save nicht zum Datenstand des Atlas passt: andere Spielversion oder Inhalte, die die Spieldaten
+     * nicht kennen (Mods). Die Rechnungen nutzen weiter die Spieldaten des Atlas; Unbekanntes faellt aus Planer und Bilanz.
+     */
+    function contentNotes(r) {
+      const gap = versionGap(r.version, model.data.version);
+      const unk = r.unknown || {};
+      const kinds = ["buildings", "methods", "techs"].filter(k => unk[k]?.length);
+      const notes = [];
+      if (gap) notes.push(h("p", { class: "notice" + (gap === "newer" ? " warn" : ""), "data-key": "save-version" },
+        t(gap === "newer" ? "saveNewer" : "saveOlder", { save: r.version, data: model.data.version })));
+      if (kinds.length) notes.push(h("div", { class: "notice warn", "data-key": "save-unknown" },
+        h("p", {}, t(gap ? "saveUnknownVersion" : "saveUnknownMods", { list: kinds.map(k => t("saveUnknown_" + k, { n: unk[k].length })).join(", ") })),
+        h("details", {}, h("summary", {}, t("saveUnknownShow")),
+          kinds.map(k => h("p", { class: "small muted" }, h("b", {}, t("saveUnknown_" + k, { n: unk[k].length })), ": ",
+            unk[k].slice(0, 30).join(", ") + (unk[k].length > 30 ? " …" : ""))))));
+      return notes.length ? h("div", { class: "notices" }, notes) : null;
+    }
+
     function saveCard() {
       const fileInput = h("input", { type: "file", accept: ".v3,.txt", class: "hidden",
         onchange: e => e.target.files[0] && readFile(e.target.files[0]) });
@@ -484,6 +507,7 @@
           h("p", {}, h("span", { class: "pill" }, r.kind === "binary" ? t("kindBinary") : t("kindText")), " ",
             t("saveRead", { country: countryName(r.country), date: r.date || "?",
               techs: r.research.length, buildings: Object.keys(r.existing).length })),
+          contentNotes(r),
           r.countries.length > 1 ? h("div", { class: "field" }, h("span", {}, r.detected ? t("yourCountry") : t("pickCountry")),
             saveCountryPicker(r)) : null,
           h("button", { type: "button", class: "primary", onclick: applySave }, t("applySave")));

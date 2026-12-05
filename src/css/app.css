@@ -517,6 +517,12 @@ button.small { min-height: 30px; padding: .2rem .6rem; font-size: .82rem; }
 .fin-tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .fin-tools h2 { margin: 0; }
 .fin-tools input[type=search] { min-width: 16rem; }
+/* Hinweise beim Einlesen (andere Spielversion, Mods) */
+.notices { display: grid; gap: .5rem; margin: .6rem 0; }
+.notice { margin: 0; padding: .55rem .8rem; border: 1px solid var(--line); border-left: 3px solid var(--muted); border-radius: 8px; background: var(--card2); font-size: .9rem; }
+.notice.warn { border-left-color: var(--gold); }
+.notice p { margin: 0; }
+.notice details summary { margin-top: .3rem; font-size: .85rem; }
 /* Marktzugang: Auslastungsbalken, Empfehlungen, Staatenzeilen nach Zustand (rot unter 100 %, gold knapp, gruen ok) */
 .acc-bar { display: inline-block; width: 80px; height: 8px; border-radius: 4px; background: var(--line); vertical-align: middle; overflow: hidden; margin-right: .4rem; }
 .acc-bar span { display: block; height: 100%; background: var(--green); }

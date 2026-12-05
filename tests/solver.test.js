@@ -475,6 +475,16 @@ test("Einheitentypen: Namen und Gattungen aus den Spieldaten, Unbekanntes aus de
   assert.equal(U.info("combat_unit_type_mystery").group, "other");
 });
 
+test("Spielversion des Saves gegen den Datenstand: nur Haupt- und Nebenversion zaehlen", () => {
+  const { versionGap } = require("../src/js/savegame.js");
+  assert.equal(versionGap("1.16.0", "1.15.3"), "newer");
+  assert.equal(versionGap("2.0", "1.15.3"), "newer");
+  assert.equal(versionGap("1.13.6", "1.15.3"), "older");
+  assert.equal(versionGap("1.15.4", "1.15.3"), null, "Patch-Stand zaehlt nicht");
+  assert.equal(versionGap(null, "1.15.3"), null);
+  assert.equal(versionGap("unbekannt", "1.15.3"), null);
+});
+
 test("Marktzugang: je Staat eine Empfehlung (Neubau, Besetzung, Puffer) und volle Handelszentren", () => {
   const eco = require("../src/js/economy.js");
   const coastal = Object.keys(data.states).find(k => data.states[k].coastal); // Kuestenstaat: Hafen moeglich
@@ -515,4 +525,28 @@ test("Marktzugang: je Staat eine Empfehlung (Neubau, Besetzung, Puffer) und voll
   // Nichts erforscht, das Infrastruktur bringt: Forschung empfehlen (Eisenbahn vor Hafen: gleich viele fehlende Technologien, mehr je Stufe)
   const none = eco.accessAdvice(model, { ...economy, buildings: economy.buildings.filter(b => b.type !== "building_railway") }, []);
   assert.deepEqual(none.states.find(s => s.state === 1).advice.map(a => [a.kind, a.building, a.missing]), [["research", "building_railway", ["railways"]]]);
+});
+
+test("Rentabilitaet: Gewinn je Gebaeudetyp, Staatsgebaeude als Kosten, verlorener Ausstoss durch Mangelstrafe", () => {
+  const eco = require("../src/js/economy.js");
+  const economy = {
+    buildings: [
+      { type: "building_steel_mill", state: 1, stateName: "STATE_A", levels: 4, revenue: 9000, cost: 6000, profit: 2000, cash: 100000, shortage: 0, input: { iron: 100 }, output: { steel: 100 } },
+      { type: "building_steel_mill", state: 2, stateName: "STATE_B", levels: 2, revenue: 1500, cost: 1400, profit: 50, cash: 3000, shortage: 0.75, input: { iron: 50, coal: 20 }, output: { steel: 20 } },
+      { type: "building_government_administration", state: 1, stateName: "STATE_A", levels: 3, revenue: 0, cost: 400, profit: -600, cash: null, shortage: 0, input: { paper: 10 }, output: {} },
+      { type: "building_iron_mine", state: 1, levels: 1, profit: null }, // ohne Finanzdaten: zaehlt nicht
+    ],
+    world: { goods: { steel: { price: 50 }, iron: { price: 60 }, coal: { price: 30 } } },
+  };
+  const res = eco.profitability(model, economy);
+  const mill = res.rows.find(r => r.type === "building_steel_mill");
+  assert.deepEqual({ sites: mill.sites, levels: mill.levels, profit: mill.profit, perLevel: mill.perLevel, cashPerLevel: mill.cashPerLevel, short: mill.short },
+    { sites: 2, levels: 6, profit: 2050, perLevel: 342, cashPerLevel: 17167, short: 1 });
+  assert.equal(Math.round(mill.margin * 1000), 195, "2050 / 10500");
+  assert.deepEqual(mill.worst, { state: 2, stateName: "STATE_B", perLevel: 25, cash: 3000 }, "schwaechster Standort nach Gewinn je Stufe");
+  assert.equal(res.rows.find(r => r.type === "building_government_administration").public, true);
+  // Mangelstrafe 0,75: voller Ausstoss waere 80, verloren 60 Stahl x 50
+  assert.deepEqual(res.shortages.map(s => [s.state, s.lost, s.inputs[0].good]), [[2, 3000, "iron"]], "teuerste Vorprodukt zuerst (Eisen 60 / Grundpreis)");
+  assert.deepEqual(res.summary, { profit: 2050, revenue: 10500, salesProfit: 2050, publicCost: 600, cash: 103000, noProfit: 0, shortages: 1, lost: 3000 });
+  assert.equal(eco.profitability(model, { buildings: [{ type: "x", profit: null }] }), null, "ohne Finanzdaten keine Ansicht");
 });

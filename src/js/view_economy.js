@@ -14,9 +14,8 @@
     let scope = "country"; // Engpaesse fuer dein Land oder deinen ganzen Markt
     let query = "";
     let onlyProduction = true;
-    const pretty = key => String(key || "").replace(/^(STATE_|building_)/i, "").toLowerCase().split("_")
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    const bName = type => (model.buildings[type] ? n(model.buildings[type]) : pretty(type));
+    const pretty = root.V3.ui.prettyKey;
+    const bName = type => root.V3.ui.buildingName(model, type);
     const mName = pm => (model.methods[pm] ? n(model.methods[pm]) : pretty(pm));
     // Verfahren in der Reihenfolge der Gruppen anzeigen (wie im Spiel), unbekannte am Ende.
     const ordered = (type, pms) => {
@@ -47,6 +46,10 @@
       const accessOf = Object.fromEntries((data.access?.states || []).map(s => [s.state, s.access]));
       const accessPill = st => accessOf[st] === undefined ? null : h("span", { class: "pill warn", title: t("bldAccessTitle", { p: num(accessOf[st] * 100, 0) }) },
         t("bldAccess", { p: num(accessOf[st] * 100, 0) }));
+      // Mangel an Eingangswaren: Ausstoss um diesen Anteil gesenkt
+      const shortPill = b => (b.shortage > 0 ? h("span", { class: "pill warn", title: t("bldShortTitle", { p: num(b.shortage * 100, 0) + " %" }) },
+        t("bldShort", { p: num(b.shortage * 100, 0) + " %" })) : null);
+      const hasProfit = all.some(b => b.profit !== null && b.profit !== undefined);
       const sorted = [...groups].map(([type, items]) => {
         const levels = items.reduce((s, b) => s + b.levels, 0);
         const staffedKnown = items.every(b => b.staffed !== null);
@@ -56,7 +59,8 @@
         const votes = {};
         for (const b of items) { const k = b.pms.slice().sort().join("|"); votes[k] = (votes[k] || 0) + b.levels; }
         const typical = Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
-        return { type, items: items.sort((a, b) => b.levels - a.levels), levels, staffed, staffedKnown, out, typical };
+        const profit = items.reduce((s, b) => s + (b.profit || 0), 0);
+        return { type, items: items.sort((a, b) => b.levels - a.levels), levels, staffed, staffedKnown, out, typical, profit };
       }).sort((a, b) => b.levels - a.levels);
 
       const staffCell = b => {
@@ -81,20 +85,24 @@
               data.bonus?.[g.type] && Math.abs(data.bonus[g.type].pct) >= 0.5 ? h("span", { class: "pill", title: t("bldBonusTitle") },
                 t("bldBonus", { p: pct(data.bonus[g.type].pct / 100) })
                 + (data.bonus[g.type].max - data.bonus[g.type].min >= 1 ? " (" + num(data.bonus[g.type].min + 0, 0) + "…" + num(data.bonus[g.type].max + 0, 0) + " %)" : "")) : null,
-              upgradable.has(g.type) ? h("span", { class: "pill warn" }, t("bldUpgrade")) : null),
+              upgradable.has(g.type) ? h("span", { class: "pill warn" }, t("bldUpgrade")) : null,
+              hasProfit ? h("small", { class: g.profit < 0 ? "neg" : "muted", title: t("bldProfitTitle") }, t("bldGroupProfit", { v: money(g.profit) })) : null,
+              g.items.some(b => b.shortage > 0) ? h("span", { class: "pill warn" }, t("bldShortGroup", { n: g.items.filter(b => b.shortage > 0).length })) : null),
             h("span", { class: "bld-out" }, Object.entries(g.out).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([good, v]) =>
               model.goods[good] ? goodChip(model, good, v) : null))),
           h("p", { class: "muted small" }, t("bldTypical"), " ", ordered(g.type, g.typical.split("|").filter(Boolean)).map(mName).join(" · ")),
           h("div", { class: "scroll" }, h("table", { class: "eco-table" },
             h("thead", {}, h("tr", {}, h("th", {}, t("bldState")), h("th", { class: "num" }, t("levels")), h("th", {}, t("bldStaffed")),
-              h("th", { class: "num" }, t("throughput")), h("th", {}, t("methods")), h("th", {}, t("bldIO")))),
+              h("th", { class: "num" }, t("throughput")), hasProfit ? h("th", { class: "num", title: t("bldProfitTitle") }, t("bldProfit")) : null,
+              h("th", {}, t("methods")), h("th", {}, t("bldIO")))),
             h("tbody", {}, g.items.map(b => {
               const diff = b.pms.slice().sort().join("|") !== g.typical;
               return h("tr", { class: diff ? "diff" : null },
-                h("td", {}, pretty(b.stateName) || "#" + b.state, accessPill(b.state)),
+                h("td", {}, pretty(b.stateName) || "#" + b.state, accessPill(b.state), shortPill(b)),
                 h("td", { class: "num" }, num(b.levels, 0)),
                 h("td", { class: "nowrap" }, staffCell(b)),
                 h("td", { class: "num" }, b.throughput === null ? "–" : pct(b.throughput - 1)),
+                hasProfit ? h("td", { class: "num" + (b.profit < 0 ? " neg" : "") }, b.profit === null || b.profit === undefined ? "–" : money(b.profit)) : null,
                 h("td", { class: "small" }, ordered(b.type, b.pms).map(mName).join(" · "), diff ? h("span", { class: "pill warn", title: t("bldDiffTitle") }, t("bldDiff")) : null),
                 h("td", {}, h("div", { class: "flow" },
                   Object.entries(b.input || {}).filter(([gd]) => model.goods[gd]).map(([gd, v]) => goodChip(model, gd, v)),
@@ -107,6 +115,7 @@
     let finSort = { key: "gdp", dir: -1 }, finQuery = "";
     const exchange = root.V3.exchange(app);
     const access = root.V3.accessView(app, { money: v => money(v), pretty });
+    const profit = root.V3.profitView(app, { money: v => money(v), pretty });
     /** Geldbetraege kompakt: £7,73 Mio, £54,9 Tsd (EN: £7.73 M, £54.9 k). */
     function money(v) {
       if (v === null || v === undefined || !Number.isFinite(v)) return "–";
@@ -344,7 +353,10 @@
         const data = profile.economy;
         const head = h("div", { class: "page-head" }, h("h1", {}, t("ecoTitle")),
           data ? h("p", {}, h("b", {}, (model.data.countries[data.country] ? n(model.data.countries[data.country]) : data.country || "")),
-            " · " + t("ecoFromSave", { date: data.date || "?" })) : null);
+            " · " + t("ecoFromSave", { date: data.date || "?" }),
+            // Save aus einer anderen Spielversion als die Daten des Atlas
+            root.V3.savegame.versionGap(data.version, model.data.version) ? [" ", h("span", { class: "pill warn", title: t("ecoVersionTitle") },
+              t("ecoVersion", { save: data.version, data: model.data.version }))] : null) : null);
         if (!data) {
           return h("div", { class: "economy-view" }, head,
             h("section", { class: "card empty-card" }, h("p", {}, t("ecoEmpty")),
@@ -353,12 +365,13 @@
         const used = new Set((data.buildings || []).flatMap(b => b.pms));
         const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
         const tabs = h("div", { class: "seg tabs", role: "group", style: "margin-bottom:1rem" },
-          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["access", t("ecoTabAccess")], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["profit", t("ecoTabProfit")], ["access", t("ecoTabAccess")], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
             h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
               onclick: () => { tab = id; app.rerender(); } }, label)));
         if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
         if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
         if (tab === "access") return h("div", { class: "economy-view" }, head, tabs, access.render(data));
+        if (tab === "profit") return h("div", { class: "economy-view" }, head, tabs, profit.render(data));
         if (tab === "finance") return h("div", { class: "economy-view" }, head, tabs, financeSection(data));
         if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
         // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)

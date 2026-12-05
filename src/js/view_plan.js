@@ -61,7 +61,7 @@
       siteCache = { key, map };
       return map;
     }
-    const prettyState = k => String(k || "").replace(/^STATE_/, "").toLowerCase().split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const prettyState = root.V3.ui.prettyKey;
 
     function effectivePlan(plan) {
       if (!saveMode()) return plan;
