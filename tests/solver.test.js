@@ -474,3 +474,45 @@ test("Einheitentypen: Namen und Gattungen aus den Spieldaten, Unbekanntes aus de
   assert.equal(U.info("ship_type_battlecruiser").group, "capital");
   assert.equal(U.info("combat_unit_type_mystery").group, "other");
 });
+
+test("Marktzugang: je Staat eine Empfehlung (Neubau, Besetzung, Puffer) und volle Handelszentren", () => {
+  const eco = require("../src/js/economy.js");
+  const coastal = Object.keys(data.states).find(k => data.states[k].coastal); // Kuestenstaat: Hafen moeglich
+  const inland = Object.keys(data.states).find(k => !data.states[k].coastal);
+  const economy = {
+    access: { tradeCapacity: true, list: [
+      { state: 1, stateName: coastal, infra: 10, usage: 20, access: 0.5 },   // fehlt 10, keine Infrastruktur-Gebaeude
+      { state: 2, stateName: inland, infra: 20, usage: 30, access: 0.667 },  // Eisenbahn unterbesetzt: Besetzung reicht
+      { state: 3, stateName: inland, infra: 50, usage: 47, access: 1 },      // knapp (94 %)
+      { state: 4, stateName: inland, infra: 50, usage: 10, access: 1, tradeCap: 20, tradeUsed: 20, trade: { steel: -40, tools: 12 } }] },
+    buildings: [
+      { type: "building_steel_mill", state: 1, levels: 4, staffed: 4, pms: ["pm_blister_steel_process"], input: { iron: 100 }, output: { steel: 100 } },
+      { type: "building_railway", state: 2, levels: 2, staffed: 0.5, pms: ["pm_early_trains", "pm_no_passenger_trains"], input: {}, output: {} },
+      { type: "building_trade_center", state: 4, levels: 2, staffed: 2, pms: ["pm_trade_center"], input: {}, output: {} }],
+    world: { goods: { steel: { price: 50 }, iron: { price: 40 } } },
+  };
+  const res = eco.accessAdvice(model, economy, ["railways", "navigation"]);
+  // verfuegbar: fruehe Zuege (+20) und einfacher Hafen (+3); bessere Verfahren brauchen weitere Forschung
+  assert.deepEqual(res.builders.map(b => [b.building, b.pm, b.perLevel]).sort(), [["building_port", "pm_basic_port", 3], ["building_railway", "pm_early_trains", 20]]);
+  const s1 = res.states.find(s => s.state === 1);
+  assert.equal(s1.status, "short");
+  assert.equal(s1.offMarket, 4500, "(1 - 0,5) x (100 x 50 + 100 x 40)");
+  assert.deepEqual(s1.advice.map(a => [a.kind, a.building, a.levels, a.alt]), [["build", "building_railway", 1, null]], "Hafen +4 Stufen ist keine echte Alternative (hoechstens 3 bzw. doppelt so viele Stufen)");
+  assert.equal(s1.advice[0].accessAfter, 1);
+  const s2 = res.states.find(s => s.state === 2);
+  assert.deepEqual(s2.advice.map(a => [a.kind, a.adds, a.accessAfter, a.alt?.building]), [["staff", 30, 1, "building_railway"]], "1,5 unbesetzte Stufen x 20");
+  const s3 = res.states.find(s => s.state === 3);
+  assert.equal(s3.status, "tight");
+  assert.deepEqual(s3.advice.map(a => [a.kind, a.headroom, a.option?.building]), [["buffer", 3, "building_railway"]], "im Binnenland kein Hafen");
+  assert.deepEqual(res.tradeCenters.map(t => [t.state, t.levels, t.cap, t.used, t.advice]), [[4, 2, 20, 20, "full"]]);
+  assert.deepEqual(res.tradeCenters[0].imports.map(x => x.good), ["steel"]);
+  // Reihenfolge nach Wirkung: fehlender Zugang (Warenwert abseits des Markts), volle Handelszentren, knappe Staaten
+  assert.deepEqual(res.advice.map(a => [a.kind, a.state]), [["build", 1], ["staff", 2], ["tcFull", 4], ["buffer", 3]]);
+  assert.equal(res.advice[0].regain, 4500);
+  assert.deepEqual({ ...res.summary, access: Math.round(res.summary.access * 1000) / 1000 },
+    { access: 0.813, owned: 4, short: 2, tight: 1, missing: 20, offMarket: 4500, tradeCenters: 1 });
+  assert.equal(eco.accessAdvice(model, { access: null }, []), null, "ohne Daten keine Uebersicht");
+  // Nichts erforscht, das Infrastruktur bringt: Forschung empfehlen (Eisenbahn vor Hafen: gleich viele fehlende Technologien, mehr je Stufe)
+  const none = eco.accessAdvice(model, { ...economy, buildings: economy.buildings.filter(b => b.type !== "building_railway") }, []);
+  assert.deepEqual(none.states.find(s => s.state === 1).advice.map(a => [a.kind, a.building, a.missing]), [["research", "building_railway", ["railways"]]]);
+});

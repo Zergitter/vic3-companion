@@ -57,6 +57,8 @@ function encoder(seed) {
 }
 
 const ORDER = require("../data/gamedata.json").goodsOrder;
+const INFRA_USAGE = require("../data/gamedata.json").infraUsage; // Gebaeudetyp -> Infrastrukturbedarf je Stufe
+const ACCESS = { 2: 0.8, 3: 0.5 }; // Marktzugang < 1: Staat 2 (Preussen, fuehrt Stahl ein), Staat 3 (Oesterreich, fuehrt Stahl aus)
 /** Warenfluss-Block wie im Spielstand: { type=<tok> goods={ <nr>={ value=<fix> shares={ 0 0 0 } } } } */
 const flow = map => obj(["type", tok("flow_type")], ["goods", { t: "obj", pairs: Object.entries(map).map(([g, v]) => [ORDER.indexOf(g), obj(["value", fix(v)], ["shares", list(fix(0), fix(0), fix(0))])]) }]);
 const FLOWS = {
@@ -111,10 +113,6 @@ function gamestate(scale = 1, opts = {}) {
   const NEEDS = require("../data/gamedata.json").popNeeds;
   const needsBlock = obj([96, obj(["pop_need_entry_data", list(...Object.values(NEEDS).reverse().map(n =>
     obj(["weights", { t: "obj", pairs: n.entries.map((e, i) => [ORDER.indexOf(e.goods), fix(i === 0 ? 1 : 0.5)]) }])))])]);
-  for (let i = 0; i < STATES; i++) states.push([i, obj(["region", str("STATE_" + i)], ["country", u32(owner(i))], ["infrastructure", fix(12.5)],
-    ...(TRADE[i] ? [["trade", tradeBlock(TRADE[i])]] : []), ...(i < 5 ? [["price_report", tradeBlock({ steel: 60, tools: 70 })]] : []),
-    ["pop_needs", needsBlock],
-    ["provinces", list(i32(i * 3), i32(i * 3 + 1))])]);
   const buildings = [];
   let id = 1000;
   const types = [["building_steel_mill", ["pm_blister_steel_process", "pm_automation_disabled"]],
@@ -141,9 +139,29 @@ function gamestate(scale = 1, opts = {}) {
   buildings.push([id++, tok("none")]); // geloeschter Eintrag
   // Handelszentrum in Staat 1 mit Verfahren "hohe Handelsmenge" (+50 % gehandelte Menge je Kapazitaet)
   buildings.push([id++, obj(["building", str("building_trade_center")], ["state", u32(1)], ["levels", i32(5)],
-    ["production_methods", list(str("pm_trade_center_trade_quantity_high"))])]);
+    ["production_methods", list(str("pm_trade_center"), str("pm_trade_center_trade_quantity_high"))], ["employed_levels", fix(5)])]);
   // Verwaiste Eintraege ohne Staat (0xFFFFFFFF), wie sie echte Saves zu Dutzenden enthalten
   for (const type of ["building_iron_mine", "building_logging_camp"]) buildings.push([id++, obj(["building", str(type)], ["state", u32(0xFFFFFFFF)], ["levels", i32(1)], ["built_date", i32(hours(1836, 1, 1))])]);
+  // Staaten nach den Gebaeuden: Infrastrukturbedarf = Summe Stufen x Bedarf je Stufe (Spieldaten), wie im echten Save.
+  // Infrastruktur steht direkt davor und deckt den Bedarf, ausser in den Staaten von ACCESS (Marktzugang < 1). Staat 5 mit
+  // 10 % mehr Bedarf (Ernte-Modifikator). Taeuschfeld wie die Buerokratiekosten: in jedem Staat, > 0, deckt den Bedarf nur
+  // in jedem zweiten Staat.
+  const usage = {};
+  for (const [, b] of buildings) {
+    const f = Object.fromEntries((b.pairs || []).map(([k, v]) => [k, v.v]));
+    if (f.state !== undefined && f.state !== 0xFFFFFFFF) usage[f.state] = (usage[f.state] || 0) + f.levels * (INFRA_USAGE[f.building] || 0);
+  }
+  for (let i = 0; i < STATES; i++) {
+    const use = (usage[i] || 0) * (i === 5 ? 1.1 : 1);
+    const infra = use ? (ACCESS[i] ? use * ACCESS[i] : use * 1.3 + 2) : 4.5;
+    states.push([i, obj(["region", str("STATE_" + i)], ["country", u32(owner(i))], ["base_pop_bureaucracy_cost", fix(i % 2 ? use * 2 + 1 : use * 0.4 + 0.5)],
+      ["infrastructure", fix(Math.round(infra * 1e5) / 1e5)], ...(use ? [["infrastructure_usage", fix(Math.round(use * 1e5) / 1e5)]] : []),
+      // Handelskapazitaet nur im Staat mit Handelszentrum (Staat 1), genutzt 40 + 12 = 52; Taeuschfeld in mehreren Staaten
+      ...(i === 1 ? [["trade_capacity", i32(80)], ["trade_capacity_usage", i32(52)]] : []), ...(i < 6 ? [["slave_import_marker", i32(239 + i)]] : []),
+      ...(TRADE[i] ? [["trade", tradeBlock(TRADE[i])]] : []), ...(i < 5 ? [["price_report", tradeBlock({ steel: 60, tools: 70 })]] : []),
+      ["pop_needs", needsBlock],
+      ["provinces", list(i32(i * 3), i32(i * 3 + 1))])]);
+  }
   const characters = [];
   for (let c = 0; c < 1000 * scale; c++) characters.push([c, obj(["first_name", str("Name" + c)], ["last_name", str("Nachname" + c)], ["country", u32(c % 2 ? 7 : 8)], ["culture", tok("north_german")], ["birth", i32(hours(1800, 1, 1))],
     ...(c === 1 ? [["formation", u32(100)]] : []))]);
@@ -251,7 +269,7 @@ function binaryAutosave(seed = 42, scale = 1, opts = {}) {
   return { file: Buffer.concat([header, meta, zipOne("gamestate", gs)]), gamestate: gs, tokens: enc.tokens };
 }
 
-module.exports = { binaryAutosave, zipOne, hours, popOf, POP_ORDER };
+module.exports = { binaryAutosave, zipOne, hours, popOf, POP_ORDER, ACCESS };
 
 if (require.main === module) {
   const out = process.argv[2];

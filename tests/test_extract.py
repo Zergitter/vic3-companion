@@ -26,6 +26,8 @@ pm_bessemer_process = {
 pm_automation_disabled = { }
 pm_picks = { building_modifiers = { workforce_scaled = { goods_input_tools_add = 5 goods_output_iron_add = 20 } } }
 pm_trade_quantity_high = { building_modifiers = { workforce_scaled = { goods_input_tools_add = 5 } } state_modifiers = { unscaled = { state_trade_quantity_mult = 0.5 } } }
+pm_steam_trains = { building_modifiers = { workforce_scaled = { goods_input_coal_add = 5 } } state_modifiers = { workforce_scaled = { state_infrastructure_add = 25 } } }
+pm_trade_center = { state_modifiers = { workforce_scaled = { state_weekly_trades_add = 1 state_trade_capacity_add = 10 } } }
 """,
     "common/production_method_groups/pmg.txt": """
 pmg_base_building_steel_mill = { production_methods = { pm_blister_steel_process pm_bessemer_process } }
@@ -38,15 +40,17 @@ building_steel_mill = { building_group = bg_heavy_industry unlocking_technologie
 building_iron_mine = { building_group = bg_mining production_method_groups = { pmg_mining } }
 building_subsistence_farm = { building_group = bg_subsistence_agriculture production_method_groups = { pmg_mining } }
 building_barracks = { building_group = bg_military }
+building_port = { building_group = bg_military port = yes potential = { is_coastal = yes } production_method_groups = { pmg_mining } }
 """,
-    # Skaleneffekt kommt aus den Gebaeudegruppen (vererbt); Subsistenz bekommt ihn nie
+    # Skaleneffekt und Infrastrukturbedarf kommen aus den Gebaeudegruppen (vererbt); Subsistenz bekommt beides nie
     "common/building_groups/00_bg.txt": """
-bg_manufacturing = { economy_of_scale = yes }
-bg_heavy_industry = { parent_group = bg_manufacturing }
-bg_extraction = { }
+bg_manufacturing = { economy_of_scale = yes infrastructure_usage_per_level = 1.5 }
+bg_heavy_industry = { parent_group = bg_manufacturing infrastructure_usage_per_level = 2.5 }
+bg_extraction = { infrastructure_usage_per_level = 2 }
 bg_mining = { parent_group = bg_extraction economy_of_scale = yes }
-bg_agriculture = { economy_of_scale = yes }
-bg_subsistence_agriculture = { parent_group = bg_agriculture }
+bg_agriculture = { economy_of_scale = yes infrastructure_usage_per_level = 1 }
+bg_subsistence_agriculture = { parent_group = bg_agriculture is_subsistence = yes }
+bg_military = { infrastructure_usage_per_level = 0.2 }
 """,
     "common/technology/technologies/p.txt": """
 steelworking = { era = era_1 category = production unlocking_technologies = { shaft_mining } }
@@ -84,6 +88,10 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(self.data["methods"]["pm_trade_quantity_high"]["tradeQuantityMult"], 0.5)
         self.assertNotIn("tradeQuantityMult", pm)
         self.assertEqual(self.data["goods"]["iron"]["tradedQuantity"], 5.0)
+        # Eisenbahn: Infrastruktur je voll besetzter Stufe; Handelszentrum: Handelskapazitaet je voll besetzter Stufe
+        self.assertEqual(self.data["methods"]["pm_steam_trains"]["infra"], 25.0)
+        self.assertEqual(self.data["methods"]["pm_trade_center"]["tradeCapacity"], 10.0)
+        self.assertNotIn("infra", pm)
         self.assertNotIn("tradedQuantity", self.data["goods"]["coal"])
 
     def test_buildings(self):
@@ -94,6 +102,10 @@ class ExtractTest(unittest.TestCase):
         self.assertTrue(b["building_steel_mill"]["scale"], "geerbt von bg_manufacturing")
         self.assertTrue(b["building_iron_mine"]["scale"])
         self.assertFalse(b["building_subsistence_farm"]["scale"], "Subsistenz trotz economy_of_scale der Obergruppe")
+        self.assertTrue(b["building_port"]["coastal"], "nur in Kuestenstaaten")
+        self.assertNotIn("coastal", b["building_iron_mine"])
+        # Infrastrukturbedarf je Stufe fuer alle Gebaeudetypen, auch ohne Warenausstoss (Kaserne); Subsistenz belastet nicht
+        self.assertEqual(self.data["infraUsage"], {"building_steel_mill": 2.5, "building_iron_mine": 2.0, "building_barracks": 0.2, "building_port": 0.2})
 
     def test_techs_and_keep(self):
         t = self.data["techs"]
@@ -115,6 +127,7 @@ WORLD = {
     "map_data/state_regions/00_x.txt": """
 STATE_TEST = {
     id = 7
+    naval_exit_id = 3000
     traits = { "state_trait_good_coal" "state_trait_harbor" }
     arable_land = 40
     arable_resources = { "building_wheat_farm" "building_unknown" }
@@ -154,6 +167,7 @@ class WorldTest(unittest.TestCase):
         st = w["states"]["STATE_TEST"]
         self.assertEqual(st["capped"], {"building_iron_mine": 12})
         self.assertEqual(st["arable"], 40)
+        self.assertTrue(st["coastal"], "Kuestenstaat (naval_exit_id): Hafen moeglich")
         self.assertEqual(st["arableB"], ["building_wheat_farm"])
         self.assertEqual(st["discover"], {"building_oil_rig": {"amount": 0, "undiscovered": 30}})
         self.assertEqual(st["traits"], ["state_trait_good_coal"], "nur Merkmale mit Durchsatz-/Ausstoss-Bonus")

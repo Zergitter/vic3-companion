@@ -17,7 +17,7 @@
     meta_data: null, // alles behalten
     player_manager: ["country"],
     country_manager: ["definition"],
-    states: ["country", "owner"],
+    states: ["country", "owner", "infrastructure", "infrastructure_usage", "trade_capacity", "trade_capacity_usage"],
     technology: ["country", "acquired_technologies", "researched_technologies"],
     building_manager: ["building", "state", "levels", "level", "production_methods", "input_goods", "output_goods"],
   };
@@ -910,6 +910,7 @@
     //     (goods: traded_quantity) x (1 + state_trade_quantity_mult des Verfahrens im Handelszentrum des Staats).
     //     Probe USA 1869: Opium 157 x 5 x 1,5 = 1178, im Marktfenster 1,16 Tsd. Verkaufsauftraege bei Herstellung 0.
     const stateTrade = {};
+    const stateTradeUsed = {}; // Staat -> genutzte Handelskapazitaet = Summe |Handelswert| (am Klartext-Save exakt trade_capacity_usage)
     let K_TRADE = null;
     if (known.goodsOrder) {
       const tradeOf = v => {
@@ -948,10 +949,105 @@
         const f = fieldsOf(e.v).find(x => B.U(x.k) === K_TRADE);
         const m = f ? tradeOf(f.v) : null;
         if (!m) continue;
+        stateTradeUsed[e.id] = Math.round(Object.values(m).reduce((a, v) => a + Math.abs(v), 0) * 100) / 100;
         stateTrade[e.id] = tq ? Object.fromEntries(Object.entries(m).map(([g, v]) => [g, v * (tq[g] ?? 1) * (1 + (qMult[e.id] || 0))])) : m;
       }
       diag.found.trade = K_TRADE === null ? null : { token: "0x" + K_TRADE.toString(16).padStart(4, "0"), states: Object.keys(stateTrade).length,
         units: tq ? "quantity" : "capacity", statesWithMethodMult: Object.keys(qMult).length };
+    }
+
+    // 5e') Marktzugang je Staat = min(1, Infrastruktur / Infrastrukturbedarf). Kauf und Verkauf eines Staats zaehlen im Markt
+    //      nur x seinem Marktzugang (Gebaeude, Pops, Handel). Am Klartext-Save 1.15.3 geprueft:
+    //      - Bedarf: Festkommafeld = Summe Stufen x Bedarf je Stufe der Gebaeudegruppe (ohne Subsistenz), 713 von 794 Staaten
+    //        exakt, 33 weitere auf 2 %; Modifikatoren (Ernte, Machtblock-Prinzipien) verschieben einzelne Staaten. Ohne Bedarf
+    //        fehlt das Feld.
+    //      - Infrastruktur: Festkommafeld in (fast) jedem Staat, immer > 0, deckt den Bedarf meist (die KI baut nach, sobald
+    //        der Zugang unter 1,2 faellt; 92 % der Staaten) und steht direkt vor dem Bedarf. Die Buerokratiekosten (ebenfalls
+    //        in jedem Staat, > 0) decken ihn nur in rund der Haelfte.
+    let stateAccess = null; // Staat -> Marktzugang, nur Staaten unter 1 (null: Felder nicht erkannt)
+    let stateInfra = null; // Staat -> [Infrastruktur, Bedarf] (fuer die Uebersicht Marktzugang)
+    if (known.infraUsage) {
+      const calc = {};
+      for (const b of buildings) calc[b.state] = (calc[b.state] || 0) + b.levels * (known.infraUsage[b.type] || 0);
+      const fixOf = new Map(), before = new Map(); // Token -> Staat -> Wert; Token -> vorangehendes Festkomma-Token -> Anzahl
+      for (const e of sdb.entries) {
+        const fields = fieldsOf(e.v);
+        fields.forEach((f, i) => {
+          if (B.U(f.v) !== BT.FIX) return;
+          const k = B.U(f.k);
+          (fixOf.get(k) || fixOf.set(k, new Map()).get(k)).set(e.id, B.fix(f.v));
+          const p = fields[i - 1];
+          if (p && B.U(p.v) === BT.FIX) bump(before.get(k) || before.set(k, tally()).get(k), B.U(p.k));
+        });
+      }
+      const withCalc = sdb.entries.filter(e => calc[e.id] > 0);
+      let K_IUSE = null, useRate = 0;
+      for (const [k, m] of fixOf) {
+        const hits = withCalc.filter(e => m.has(e.id) && Math.abs(m.get(e.id) - calc[e.id]) <= 0.01 + 0.03 * calc[e.id]).length;
+        const rate = hits / Math.max(1, withCalc.length);
+        if (rate > useRate) { useRate = rate; K_IUSE = k; }
+      }
+      if (useRate < 0.5) K_IUSE = null;
+      let K_INFRA = null;
+      const cands = [];
+      if (K_IUSE !== null) {
+        const use = fixOf.get(K_IUSE);
+        for (const [k, m] of fixOf) {
+          if (k === K_IUSE || m.size < sdb.entries.length * 0.95) continue;
+          const vals = [...m.values()];
+          if (vals.filter(v => v > 0).length < vals.length * 0.99) continue;
+          let n = 0, covered = 0;
+          for (const [id, u] of use) if (u > 0 && m.has(id)) { n++; if (m.get(id) >= u) covered++; }
+          const adjacent = (before.get(K_IUSE)?.get(k) || 0) >= use.size * 0.9;
+          cands.push({ k, rate: n ? covered / n : 0, adjacent });
+        }
+        cands.sort((a, b) => (b.adjacent - a.adjacent) || (b.rate - a.rate));
+        const [c0, c1] = cands;
+        // direkt davor und deckt den Bedarf meist; sonst nur bei deutlichem Abstand zum Naechstbesten
+        if (c0 && ((c0.adjacent && c0.rate >= 0.5) || (c0.rate >= 0.8 && c0.rate - (c1?.rate || 0) >= 0.2))) K_INFRA = c0.k;
+      }
+      if (K_INFRA !== null) {
+        stateAccess = {}; stateInfra = {};
+        const inf = fixOf.get(K_INFRA), use = fixOf.get(K_IUSE);
+        const r2 = x => Math.round(x * 100) / 100;
+        for (const [id, v] of inf) stateInfra[id] = [r2(v), r2(use.get(id) || 0)];
+        for (const [id, u] of use) {
+          const v = inf.get(id);
+          if (u > 0 && v !== undefined && v < u) stateAccess[id] = Math.max(0, v / u);
+        }
+      }
+      const hx = k => (k === null ? null : "0x" + k.toString(16).padStart(4, "0"));
+      const low = Object.values(stateAccess || {});
+      diag.found.access = { usage: hx(K_IUSE), usageMatch: Math.round(useRate * 1000) / 1000, infrastructure: hx(K_INFRA),
+        candidates: cands.map(c => ({ k: hx(c.k), rate: Math.round(c.rate * 100) / 100, adjacent: c.adjacent })),
+        statesBelow: low.length, min: low.length ? Math.round(Math.min(...low) * 1000) / 1000 : null };
+    }
+    const accessOf = st => stateAccess?.[st] ?? 1;
+
+    // 5e'') Handelskapazitaet je Staat (seit 1.15; am Klartext-Save 1.15.3 geprueft): Ganzzahlfeld nur in Staaten mit
+    //       Handelszentrum (10 je besetzter Stufe, dazu Modifikatoren), meist >= genutzter Kapazitaet (= Summe |Handelswert|).
+    //       Die genutzte Kapazitaet steht auch als eigenes Feld im Save; der Atlas rechnet sie aus den Handelswerten.
+    let stateTradeCap = null; // Staat -> Handelskapazitaet (null: nicht erkannt)
+    if (known.tradeCapacity && Object.keys(stateTradeUsed).length) {
+      const tcStates = new Set(buildings.filter(b => b.pms.some(pm => known.tradeCapacity[pm]) && (b.staffed ?? b.levels) > 0).map(b => String(b.state)));
+      const ints = new Map(); // Token -> Staat -> Wert
+      for (const e of sdb.entries) for (const f of fieldsOf(e.v)) {
+        if (!B.isNum(f.v) || B.U(f.k) === K_OWNER) continue;
+        const k = B.U(f.k);
+        (ints.get(k) || ints.set(k, new Map()).get(k)).set(String(e.id), B.num(f.v));
+      }
+      let best = null, bestScore = 0;
+      for (const [k, m] of ints) {
+        const inter = [...m.keys()].filter(id => tcStates.has(id)).length;
+        const jacc = inter / Math.max(1, m.size + tcStates.size - inter);
+        let n = 0, covered = 0;
+        for (const [id, v] of m) if (stateTradeUsed[id] > 0) { n++; if (v >= stateTradeUsed[id] * 0.9 - 1) covered++; }
+        const rate = n ? covered / n : 0;
+        if (jacc >= 0.6 && rate >= 0.8 && jacc * rate > bestScore) { bestScore = jacc * rate; best = k; }
+      }
+      if (best !== null) stateTradeCap = Object.fromEntries(ints.get(best));
+      diag.found.tradeCapacity = { token: best === null ? null : "0x" + best.toString(16).padStart(4, "0"), score: Math.round(bestScore * 1000) / 1000,
+        statesWithTradeCenter: tcStates.size, states: stateTradeCap ? Object.keys(stateTradeCap).length : 0 };
     }
 
     // 5f) Bevoelkerung je Staat: Pops mit Beruf (Zeichenkette), Ort (Staat), Arbeitskraeften und Beschaeftigung je Gebaeude.
@@ -1167,7 +1263,8 @@
               const pk = known.buyPackages[wealth];
               if (list && pk) {
                 needsHit++;
-                const consumers = (wf + known.dependentRatio * dep) * (known.consumptionMult?.[type] ?? 1) / known.popSizePackage;
+                // Kaufauftraege im Markt: x Marktzugang des Staats
+                const consumers = (wf + known.dependentRatio * dep) * (known.consumptionMult?.[type] ?? 1) / known.popSizePackage * accessOf(loc);
                 const into = (popGoods[states[loc]] = popGoods[states[loc]] || {});
                 list.forEach((w, i) => {
                   const need = needIdx[i], val = need && pk[need];
@@ -1182,10 +1279,10 @@
               } else needsMiss++;
             }
             // Verbraucher je Land und Wohlstandsstufe: Arbeitskraefte voll, Angehoerige zur Haelfte (DEPENDENT_CONSUMPTION_RATIO)
-            // Kleinbauern kaufen nur einen Bruchteil ihres Pakets am Markt (pop_types: consumption_mult 0,05)
+            // Kleinbauern kaufen nur einen Bruchteil ihres Pakets am Markt (pop_types: consumption_mult 0,05); x Marktzugang
             if (loc !== null && wealth >= 1 && size > 0 && states[loc] !== undefined && known.dependentRatio !== null) {
               const c = (popWealth[states[loc]] = popWealth[states[loc]] || {});
-              c[wealth] = (c[wealth] || 0) + (wf + known.dependentRatio * dep) * (known.consumptionMult?.[type] ?? 1);
+              c[wealth] = (c[wealth] || 0) + (wf + known.dependentRatio * dep) * (known.consumptionMult?.[type] ?? 1) * accessOf(loc);
             }
             if (loc !== null && type && states[loc] !== undefined) {
               const byT = (popByType[states[loc]] = popByType[states[loc]] || {});
@@ -1510,7 +1607,7 @@
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, popGoods, finance, marketPrices, priceHistory, military, shipsFound, stateTrade,
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, popGoods, finance, marketPrices, priceHistory, military, shipsFound, stateTrade, stateAccess, stateInfra, stateTradeCap, stateTradeUsed,
       goodsCost: known.goodsCost || null, diag };
   }
 
@@ -1560,9 +1657,17 @@
       if (c !== undefined) techs[c] = asList(e.acquired_technologies || e.researched_technologies);
     }
     const states = {};
+    let stateAccess = null, stateInfra = null, stateTradeCap = null, stateTradeUsed = null;
     for (const [id, e] of entriesOf(tree.states)) {
       const c = first(e.country) ?? first(e.owner);
       if (c !== undefined) states[id] = c;
+      // Marktzugang = min(1, Infrastruktur / Bedarf); ohne Bedarf fehlt das Feld
+      const use = Number(first(e.infrastructure_usage)) || 0, inf = Number(first(e.infrastructure));
+      if (e.infrastructure !== undefined) { stateAccess = stateAccess || {}; (stateInfra = stateInfra || {})[id] = [inf, use]; }
+      if (use > 0 && inf >= 0 && inf < use) stateAccess[id] = inf / use;
+      // Handelskapazitaet (seit 1.15): vorhanden und genutzt
+      if (e.trade_capacity !== undefined) (stateTradeCap = stateTradeCap || {})[id] = Number(first(e.trade_capacity));
+      if (e.trade_capacity_usage !== undefined) (stateTradeUsed = stateTradeUsed || {})[id] = Number(first(e.trade_capacity_usage));
     }
     const buildings = [];
     for (const [, b] of entriesOf(tree.building_manager)) {
@@ -1575,7 +1680,7 @@
     if (!Object.keys(countries).length || !buildings.length) return { ok: false, error: "noPlayer", diag };
     return { ok: true, kind: "text", version: first(meta.version) || null, date: first(meta.game_date) || null,
       playthrough: first(tree.playthrough_id) || first(meta.playthrough_id) || null,
-      player, countries, techs, states, buildings, diag };
+      player, countries, techs, states, stateAccess, stateInfra, stateTradeCap, stateTradeUsed, buildings, diag };
   }
 
   // ---------- Auswertung fuer ein Land ----------
@@ -1619,13 +1724,16 @@
     const owned = new Set(Object.keys(norm.states).filter(s => String(norm.states[s]) === String(id)));
     const existing = {}, pmVotes = {}, produced = {}, consumed = {};
     const list = [];
+    const acc = st => norm.stateAccess?.[st] ?? 1;
     for (const b of norm.buildings) {
       if (!owned.has(String(b.state))) continue;
       list.push({ type: b.type, state: b.state, stateName: norm.stateNames?.[b.state] || null, levels: b.levels,
         staffed: b.staffed ?? null, throughput: b.throughput ?? null, pms: b.pms, input: b.input || {}, output: b.output || {} });
       existing[b.type] = (existing[b.type] || 0) + b.levels;
-      for (const [g, v] of Object.entries(b.output || {})) produced[g] = (produced[g] || 0) + v;
-      for (const [g, v] of Object.entries(b.input || {})) consumed[g] = (consumed[g] || 0) + v;
+      // Marktauftraege: Herstellung und Verbrauch x Marktzugang des Staats (die Gebaeudeliste behaelt die echten Mengen)
+      const a = acc(b.state);
+      for (const [g, v] of Object.entries(b.output || {})) produced[g] = (produced[g] || 0) + v * a;
+      for (const [g, v] of Object.entries(b.input || {})) consumed[g] = (consumed[g] || 0) + v * a;
       const key = b.pms.slice().sort().join("|");
       if (key) { const v = (pmVotes[b.type] = pmVotes[b.type] || {}); v[key] = (v[key] || 0) + b.levels; }
     }
@@ -1652,19 +1760,40 @@
           incomeItems: f.incomeItems ? f.incomeItems.map(r2) : null, expenseItems: f.expenseItems ? f.expenseItems.map(r2) : null });
       }
     }
-    // Handel der Handelszentren aus dem Save (Einfuhr negativ, Ausfuhr positiv): eigenes Land und ganzer Markt
+    // Handel der Handelszentren aus dem Save (Einfuhr negativ, Ausfuhr positiv): eigenes Land und ganzer Markt, x Marktzugang
     let savedTrade = null;
+    const mk = norm.marketOf?.[id];
+    const inMarket = st => mk !== undefined && norm.states[st] !== undefined && norm.marketOf?.[norm.states[st]] === mk;
     if (norm.stateTrade && Object.keys(norm.stateTrade).length) {
-      const add = (into, m) => { for (const [g, v] of Object.entries(m)) into[g] = Math.round(((into[g] || 0) + v) * 10) / 10; };
-      const country = {}, market = {}, mk = norm.marketOf?.[id];
+      const add = (into, m, a) => { for (const [g, v] of Object.entries(m)) into[g] = Math.round(((into[g] || 0) + v * a) * 10) / 10; };
+      const country = {}, market = {};
       for (const [st, m] of Object.entries(norm.stateTrade)) {
-        const owner = norm.states[st];
-        if (String(owner) === String(id)) add(country, m);
-        if (mk !== undefined && owner !== undefined && norm.marketOf?.[owner] === mk) add(market, m);
+        if (owned.has(String(st))) add(country, m, acc(st));
+        if (inMarket(st)) add(market, m, acc(st));
       }
       savedTrade = { country, market };
     }
-    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list, finance, savedTrade,
+    // Marktzugang: eigene Staaten unter 100 % (aufsteigend) und Anzahl im ganzen Markt; null, wenn der Save ihn nicht hergibt
+    let access = null;
+    if (norm.stateAccess) {
+      const pct = x => Math.round(x * 1000) / 1000;
+      const states = Object.entries(norm.stateAccess).filter(([st]) => owned.has(String(st)))
+        .map(([st, a]) => ({ state: Number(st), stateName: norm.stateNames?.[st] || null, access: pct(a) })).sort((x, y) => x.access - y.access);
+      const marketStates = Object.keys(norm.states).filter(inMarket);
+      // je eigenem Staat fuer die Uebersicht Marktzugang: Infrastruktur, Bedarf, Zugang; Handelskapazitaet und Handel (Mengen,
+      // negativ = Einfuhr) der Handelszentren
+      const r1 = x => Math.round(x * 10) / 10;
+      const list = [...owned].filter(st => norm.stateInfra?.[st]).map(st => {
+        const [infra, usage] = norm.stateInfra[st], tr = norm.stateTrade?.[st];
+        return { state: Number(st), stateName: norm.stateNames?.[st] || null, infra, usage, access: pct(acc(st)),
+          ...(norm.stateTradeCap?.[st] !== undefined ? { tradeCap: norm.stateTradeCap[st] } : {}),
+          ...(norm.stateTradeUsed?.[st] ? { tradeUsed: norm.stateTradeUsed[st] } : {}),
+          ...(tr ? { trade: Object.fromEntries(Object.entries(tr).filter(([, v]) => Math.abs(v) >= 0.05).map(([g, v]) => [g, r1(v)])) } : {}) };
+      });
+      access = { states, owned: owned.size, marketStates: marketStates.length, marketBelow: marketStates.filter(st => acc(st) < 1).length,
+        list, tradeCapacity: !!norm.stateTradeCap };
+    }
+    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list, finance, savedTrade, access,
       priceHistory: norm.priceHistory || null,
       population: Object.keys(population).length ? population : null,
       laws: norm.laws?.[id] || null, world: worldFor(norm, id), military: militaryFor(norm, id),
@@ -1674,7 +1803,8 @@
 
   /**
    * Weltmarkt aus den Gebaeuden ALLER Laender: Herstellung und Gebaeudeverbrauch je Ware weltweit und im Markt des Landes,
-   * dazu je Ware die Laender mit dem groessten Ueberschuss bzw. Engpass (laut Gebaeudebilanz).
+   * dazu je Ware die Laender mit dem groessten Ueberschuss bzw. Engpass (laut Gebaeudebilanz). Alle Mengen als
+   * Marktauftraege: je Staat x Marktzugang, wie im Marktfenster des Spiels.
    */
   function worldFor(norm, playerId) {
     if (!norm.buildings.some(b => b.output && Object.keys(b.output).length)) return null;
@@ -1682,12 +1812,14 @@
     const priceSamples = {}; // Ware -> {m: [], w: []}
     const marketSamples = {}; // Markt -> Ware -> [Umsatz/Menge]
     const market = norm.marketOf && norm.marketOf[playerId] !== undefined ? norm.marketOf[playerId] : null;
+    const acc = st => norm.stateAccess?.[st] ?? 1;
     for (const b of norm.buildings) {
       const c = norm.states[b.state];
       if (c === undefined) continue;
-      const e = (per[c] = per[c] || { p: {}, c: {} });
-      for (const [g, v] of Object.entries(b.output || {})) e.p[g] = (e.p[g] || 0) + v;
-      for (const [g, v] of Object.entries(b.input || {})) e.c[g] = (e.c[g] || 0) + v;
+      // Marktauftraege: x Marktzugang des Staats; Preisproben (Umsatz je Menge) mit den echten Mengen
+      const e = (per[c] = per[c] || { p: {}, c: {} }), a = acc(b.state);
+      for (const [g, v] of Object.entries(b.output || {})) e.p[g] = (e.p[g] || 0) + v * a;
+      for (const [g, v] of Object.entries(b.input || {})) e.c[g] = (e.c[g] || 0) + v * a;
       const outs = Object.entries(b.output || {}).filter(([, v]) => v > 1);
       if (b.revenue > 0 && outs.length === 1) {
         const [g, v] = outs[0];
@@ -1720,7 +1852,7 @@
       const set = new Set(ids.map(String)), out = {};
       for (const [st, m] of Object.entries(norm.stateTrade || {})) {
         if (!set.has(String(norm.states[st]))) continue;
-        for (const [g, v] of Object.entries(m)) out[g] = (out[g] || 0) + v;
+        for (const [g, v] of Object.entries(m)) out[g] = (out[g] || 0) + v * acc(st);
       }
       return Object.fromEntries(Object.entries(out).filter(([, v]) => Math.abs(v) >= 0.05).map(([g, v]) => [g, Math.round(v * 10) / 10]));
     };
@@ -1829,6 +1961,7 @@
       // Handel: Menge je Einheit Handelskapazitaet je Ware und Aenderung durch das Verfahren des Handelszentrums
       tradedQuantity: Object.fromEntries(Object.entries(data.goods || {}).filter(([, x]) => x.tradedQuantity).map(([g, x]) => [g, x.tradedQuantity])),
       tradeQuantityMult: Object.fromEntries(Object.entries(methods).filter(([, m]) => m.tradeQuantityMult).map(([k, m]) => [k, m.tradeQuantityMult])),
+      tradeCapacity: Object.fromEntries(Object.entries(methods).filter(([, m]) => m.tradeCapacity).map(([k, m]) => [k, m.tradeCapacity])),
       outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(methods[pm]?.out || {}))),
       baseOutput: pms => {
         const o = {};
@@ -1844,6 +1977,8 @@
       popNeeds: data.popNeeds ? Object.fromEntries(Object.entries(data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])) : null,
       buyPackages: data.buyPackages || null,
       popSizePackage: data.defines?.popSizePackage,
+      // Infrastrukturbedarf je Stufe und Gebaeudetyp (alle Typen, ohne Subsistenz): Erkennen des Bedarfsfelds je Staat
+      infraUsage: data.infraUsage && Object.keys(data.infraUsage).length ? data.infraUsage : null,
     };
   }
 
@@ -1859,6 +1994,7 @@
       goodsCost: known?.goodsCost || null, // Warencode -> Grundpreis
       tradedQuantity: known?.tradedQuantity && Object.keys(known.tradedQuantity).length ? known.tradedQuantity : null, // Ware -> Menge je Kapazitaet
       tradeQuantityMult: known?.tradeQuantityMult || null, // Verfahren -> Aenderung der gehandelten Menge
+      tradeCapacity: known?.tradeCapacity && Object.keys(known.tradeCapacity).length ? known.tradeCapacity : null, // Verfahren -> Handelskapazitaet je Stufe
       outputsOf: known?.outputsOf || null, // PM-Liste -> Set der Erzeugnisse
       baseOutput: known?.baseOutput || null, // PM-Liste -> {Ware: Grundausstoss je Stufe}
       consumptionMult: known?.consumptionMult || null, // Beruf -> Anteil des Kaufpakets, der am Markt gekauft wird
@@ -1868,6 +2004,7 @@
       popNeeds: known?.popNeeds || null, // Beduerfnis -> Liste der Waren (Zuordnung der pop_needs-Eintraege im Save)
       buyPackages: known?.buyPackages || null, // Wohlstand -> {Beduerfnis: Wert je popSizePackage Verbraucher}
       popSizePackage: known?.popSizePackage ?? null, // common/defines: POP_SIZE_PACKAGE
+      infraUsage: known?.infraUsage || null, // Gebaeudetyp -> Infrastrukturbedarf je Stufe
     };
   }
 

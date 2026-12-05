@@ -66,6 +66,8 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   - Gespeichert sind außerdem Kurse je Markt (nicht für jeden Markt) und der Weltmarkt-Verlauf: 52 Wochen im Ringspeicher.
   - **Handel der Handelszentren** steht je Staat und Ware im Save (`trade/goods/<Ware>/value`): negativ = Einfuhr, positiv = Ausfuhr [TXT]. Der Wert zählt in Einheiten der Handelskapazität: **Menge pro Woche = Wert × `traded_quantity` der Ware × (1 + `state_trade_quantity_mult`)** [SD, SAVE]. Der Modifikator kommt vom Verfahren des Handelszentrums im Staat (begrenzt −0,5, normal 0, hoch +0,5, sehr hoch +1,0). Probe USA 1869: Opium 157 × 5 × 1,5 = 1178, im Marktfenster 1,16 Tsd. Verkaufsaufträge bei Herstellung 0.
   - Je Staat stehen `infrastructure` und `infrastructure_usage`; daraus folgt der Marktzugang [TXT].
+    - `infrastructure_usage` = Σ Stufen × `infrastructure_usage_per_level` der Gebäudegruppe (an Untergruppen vererbt); Subsistenzbetriebe (`is_subsistence`) zählen nicht [TXT, SD]. Probe 1864: 713 von 794 Staaten exakt, 33 weitere auf 2 %. Den Rest verschieben Modifikatoren: Ernte-Ereignisse +10 % für Landwirtschaft, Plantagen und Viehzucht, Machtblock-Prinzipien −75 % für den Bausektor. Ohne Bedarf fehlt das Feld.
+    - Erkennung im Binär-Save ohne Token-Tabelle: Bedarf = das Festkommafeld, das zur Summe passt (1.13 und 1.15: 79–100 % der Staaten); Infrastruktur = Festkommafeld in jedem Staat, immer > 0, direkt vor dem Bedarf, deckt ihn meist (88–99 % der Staaten; die Bürokratiekosten nur 31–77 %). In Saves aus 1.11 passt die Summe nicht (13–24 %), dort rechnet der Atlas ohne Marktzugang.
   - Je Staat und Bedürfnis stehen die Gewichte der Waren im Kaufpaket (`pop_needs/…/weights`) [TXT], nicht aber die gekauften Mengen.
 - **Handel im Atlas**:
   - Seit 1.15 liest der Atlas den Handel direkt aus dem Save (eigenes Land und ganzer Markt) [TXT].
@@ -101,8 +103,16 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
     - Börse +0,10, Zeppeline +0,05, Makroökonomie +0,05, große Flüsse +0,05
   - Dienstleistungen, Transport und Strom haben immer nur den Staatspreis.
   - Besetzung senkt den Marktzugang um bis zu 50 %.
-  - USA 1864: 3 von 51 Staaten unter 100 % Marktzugang, der niedrigste 0,87 [TXT].
+  - USA 1864: 3 von 51 Staaten unter 100 % Marktzugang, der niedrigste 0,87 [TXT]. Weltweit 62 von 1022 Staaten, der niedrigste 0,46 [SAVE].
 - **Aufträge im Markt** [SD, Tooltip-Texte, WIKI]: Kauf und Verkauf eines Staats zählen nur × seinem Marktzugang.
+  - **Geprüft** [SAVE]: Mit dem Zugang je Staat trifft die Marktbilanz den Kurs in allen vier geprüften 1.15.3-Saves besser. Am deutlichsten 1838 (6 von 43 Staaten im Markt unter 100 %): mittlere Abweichung des Kauf/Verkauf-Verhältnisses vom Kurs 7,6 % → 4,2 %, Median 4,6 % → 1,2 %; Eisen 1,207 → 1,305 bei 1,307 laut Kurs.
+  - Ob auch der Handel der Handelszentren × Zugang zählt, lässt sich so nicht trennen: Handelszentren liegen fast immer in Staaten mit vollem Zugang. Der Atlas rechnet ihn wie alle Aufträge des Staats × Zugang.
+  - **Im Atlas:** Übersicht, Weltmarkt und Börse zeigen Marktaufträge (Herstellung, Gebäudeverbrauch, Konsum der Bevölkerung und Handel je Staat × Zugang). Der Gebäude-Tab zeigt die echten Mengen und markiert Staaten unter 100 %. Die Messung des Durchsatzes je Gebäudetyp nutzt die echten Mengen.
+  - **Reiter „Marktzugang“:** je eigenem Staat Infrastruktur, Bedarf, Auslastung (Bedarf ÷ Infrastruktur) und Zugang. Je Staat eine Empfehlung:
+    - Unter 100 %: Reicht volle Besetzung der vorhandenen Infrastruktur-Gebäude, steht sie vorn. Sonst Neubau: wenigste Stufen, dann geringster Überschuss, mit dem stärksten nutzbaren Verfahren (Forschung erfüllt, ohne Prinzip). Häfen nur in Küstenstaaten (`naval_exit_id`). Eine Alternative erscheint nur, wenn sie höchstens 3 Stufen oder das Doppelte der Empfehlung braucht. Ist nichts erforscht, das Infrastruktur bringt, empfiehlt der Atlas die Technologie mit den wenigsten fehlenden Schritten.
+    - Knapp (Bedarf ab 90 % der Infrastruktur): Vorsorge, bevor weitere Gebäude den Zugang senken.
+    - Reihenfolge nach Wirkung: „Abseits des Markts“ = (1 − Zugang) × Warenwert der Gebäude im Staat (Ein- und Ausgänge × Marktpreis).
+    - Die Stufenzahl ist ein Richtwert ohne Modifikatoren des Staats (Markthauptstadt +25 %, nicht eingegliedert −25 % u. a.).
   - **Kauf:**
     - Gebäudeeingänge (auch Regierung, Militär, Bausektor)
     - Konsum der Pops (Kleinbauern nur 5 %)
@@ -117,7 +127,8 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 - **Monopol** [SD]: Preis +0,2 × monopolisierter Anteil.
 - **Handelszentrum je Stufe** [SD]:
   - 800 Angestellte, 200 Ladenbesitzer.
-  - +10 Handelskapazität, +1 Handelsänderung pro Woche.
+  - +10 Handelskapazität, +1 Handelsänderung pro Woche, beides je besetzter Stufe (`workforce_scaled`).
+  - Im Save je Staat `trade_capacity` (nur mit Handelszentrum) und `trade_capacity_usage` = Σ |Handelswert| der Waren im Staat, am Klartext-Save exakt [TXT]. Erkennung im Binär-Save: Ganzzahlfeld fast nur in Staaten mit besetztem Handelszentrum, meist ≥ genutzter Kapazität (1.13 und 1.15). Die meisten Zentren nutzen ihre Kapazität voll; die KI baut aus, sobald nichts mehr frei ist (`trade_capacity_delta <= 0`).
   - Handelsflotte als Eingang: 3–6 je nach Verfahren. Das Verfahren ändert die Menge je Kapazität um −50 % bis +100 %.
   - Menge je Kapazität = Handelsmenge der Ware × (1 + Mult). Beispiele: Getreide 12, Kohle 7, Stahl 4; Standard 10.
   - Gewinn je Kapazität = (|Handelspreis − lokaler Preis| + Exportsubvention − Zoll) × Menge. Die Zentren verschieben Kapazität zu den einträglichsten Waren.
@@ -389,8 +400,9 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 - **Investitionsfonds-Beitrag je Beruf** [SD]: Kapitalisten 30 %; Aristokraten, Geistliche, Ladenbesitzer 20 %; Ingenieure, Bürokraten 15 %; Maschinisten, Bauern 10 %.
 - **Infrastruktur** [SD]:
   - Basis 3 + Häfen (3/4/5) + Eisenbahn (20–55 je Stufe) + Bevölkerungsanteil, × (1 + Mult).
+  - Eisenbahn je Verfahren: frühe Züge 20, Dampf 25, elektrisch 30, Diesel 40, mit Machtblock-Prinzip 30/40/55. Häfen: einfacher 3, Industrie- 4, moderner Hafen 5. Gaslaternen 1 und elektrische Straßenbeleuchtung 2 im Stadtzentrum. Alles je besetzter Stufe (`state_modifiers` → `workforce_scaled`); der Extraktor schreibt die Werte je Verfahren nach `infra`.
   - Mult: Markthauptstadt +25 %, nicht eingegliedert −25 %.
-  - Bedarf = Σ Stufen × Gruppenwert. Schwerindustrie 2,5, Leichtindustrie 1,5, Bergbau 2, Landwirtschaft 1, Handel 0,5, Militär 0,2.
+  - Bedarf = Σ Stufen × Gruppenwert. Schwerindustrie 2,5, Leichtindustrie 1,5, Bergbau 2, Landwirtschaft 1, Handel 0,5, Militär 0,2. Subsistenzbetriebe zählen nicht. Der Extraktor schreibt den Wert je Gebäudetyp nach `infraUsage`.
 - **Verstädterung** [SD]:
   - Σ Stufen × Gruppenwert: Industrie und Regierung 20, Bergbau 10, ländlich 5, Kanäle 100.
   - Stadtzentrum ≈ Verstädterung / 100 (Technologien senken den Teiler).
@@ -559,6 +571,7 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 
 - **Geklärt am 2026-12-05** (Klartext-Save und Wiki): Belegung der Haushaltsplätze (bis auf die mit [CD] markierten), Qualifikationsliste je Pop, Beschäftigung, Kurve der Mangelstrafe, Marktzugang und lokaler Preis, Handel im Save.
 - **Noch offen:**
+  - Marktzugang: Ob Besetzung (bis −50 %) und eine fehlende Hafenverbindung von Überseestaaten im gespeicherten Wert schon stecken, ist ungeprüft. Der Atlas nimmt Infrastruktur ÷ Bedarf.
   - Haushaltsplätze, die im Save keinen benannten Gegenpart haben (Einnahmen 0, 5, 7, 11–13, 15; Ausgaben 0, 13, 15–21). Ein Screenshot des aufgeklappten Haushalts in derselben Woche wie ein Save würde sie belegen.
   - Regel hinter `population_employable_qualifications`.
   - Formel für Verluste je Kampfrunde.

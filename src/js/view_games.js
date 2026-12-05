@@ -325,6 +325,7 @@
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
           population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch, worldHist,
           popConsumed, popMarket, popWorld, popFactor, military: r.military || null, popTypes: r.popTypes || null, savedTrade: r.savedTrade || null,
+          access: r.access || null,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
             throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;

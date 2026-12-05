@@ -1252,6 +1252,7 @@
    ]
   },
   "building_port": {
+   "coastal": true,
    "de": "Hafen",
    "en": "Port",
    "group": "bg_private_infrastructure",
@@ -1462,6 +1463,7 @@
    ]
   },
   "building_shipyard": {
+   "coastal": true,
    "de": "Schiffswerften",
    "en": "Shipyards",
    "group": "bg_ship_construction",
@@ -18392,6 +18394,93 @@
   "bg_trade": "bg_private_infrastructure",
   "bg_whaling": "bg_extraction"
  },
+ "infraUsage": {
+  "building_angkor_wat": 1.0,
+  "building_arms_industry": 2.0,
+  "building_army_logistics_center": 0.1,
+  "building_art_academy": 0.5,
+  "building_artillery_foundry": 2.0,
+  "building_automotive_industry": 2.5,
+  "building_banana_plantation": 1.0,
+  "building_barrack": 0.2,
+  "building_big_ben": 1.0,
+  "building_chemical_plant": 2.5,
+  "building_coal_mine": 2.0,
+  "building_coffee_plantation": 1.0,
+  "building_company_headquarter": 0.1,
+  "building_company_regional_headquarter": 0.1,
+  "building_conscription_center": 0.2,
+  "building_construction_sector": 2.0,
+  "building_copper_mine": 2.0,
+  "building_cotton_plantation": 1.0,
+  "building_cristo_redentor": 1.0,
+  "building_dye_plantation": 1.0,
+  "building_eiffel_tower": 1.0,
+  "building_electrics_industry": 2.5,
+  "building_estacion_de_madrid_atocha": 1.0,
+  "building_explosives_factory": 2.5,
+  "building_financial_district": 0.1,
+  "building_fishing_wharf": 1.0,
+  "building_food_industry": 1.5,
+  "building_forbidden_city": 1.0,
+  "building_furniture_manufactory": 1.5,
+  "building_glassworks": 1.5,
+  "building_gold_mine": 2.0,
+  "building_government_administration": 1.0,
+  "building_gran_teatro_de_la_habana": 1.0,
+  "building_hagia_sophia": 1.0,
+  "building_iron_mine": 2.0,
+  "building_kaiserforum_1": 1.0,
+  "building_kaiserforum_2": 1.0,
+  "building_kaiserforum_3": 1.0,
+  "building_kaiserforum_4": 1.0,
+  "building_lead_mine": 2.0,
+  "building_livestock_ranch": 1.0,
+  "building_logging_camp": 1.0,
+  "building_maize_farm": 1.0,
+  "building_manila_cathedral_monument": 1.0,
+  "building_millet_farm": 1.0,
+  "building_mosque_of_djenne": 1.0,
+  "building_motor_industry": 2.5,
+  "building_munition_plant": 2.0,
+  "building_naval_administration": 0.2,
+  "building_naval_fortification": 0.2,
+  "building_naval_logistics_center": 0.1,
+  "building_oil_rig": 2.0,
+  "building_opium_plantation": 1.0,
+  "building_paper_mill": 1.5,
+  "building_pena_palace": 1.0,
+  "building_power_bloc_statue": 1.0,
+  "building_power_plant": 2.0,
+  "building_rice_farm": 1.0,
+  "building_rubber_plantation": 1.0,
+  "building_rye_farm": 1.0,
+  "building_sagrada_familia_cathedral_1": 1.0,
+  "building_sagrada_familia_cathedral_2": 1.0,
+  "building_sagrada_familia_cathedral_3": 1.0,
+  "building_saint_basils_cathedral": 1.0,
+  "building_shipyard": 2.0,
+  "building_silk_plantation": 1.0,
+  "building_skyscraper": 1.0,
+  "building_statue_of_liberty": 1.0,
+  "building_steel_mill": 2.5,
+  "building_sugar_plantation": 1.0,
+  "building_sulfur_mine": 2.0,
+  "building_synthetics_plant": 2.5,
+  "building_taj_mahal": 1.0,
+  "building_tea_plantation": 1.0,
+  "building_textile_mill": 1.5,
+  "building_tobacco_plantation": 1.0,
+  "building_tooling_workshop": 1.5,
+  "building_trade_center": 0.5,
+  "building_university": 1.0,
+  "building_vatican_city": 1.0,
+  "building_victoria_terminus": 1.0,
+  "building_vineyard": 1.0,
+  "building_whaling_station": 1.0,
+  "building_wheat_farm": 1.0,
+  "building_white_house": 1.0
+ },
  "laws": {
   "law_affirmative_action": {
    "de": "Affirmative Maßnahmen",
@@ -21422,6 +21511,7 @@
    "in": {
     "clippers": 6.0
    },
+   "infra": 3.0,
    "jobs": {
     "bureaucrats": 100.0,
     "clerks": 200.0,
@@ -23239,6 +23329,7 @@
     "engines": 5.0,
     "oil": 6.0
    },
+   "infra": 40.0,
    "jobs": {
     "clerks": 200.0,
     "engineers": 100.0,
@@ -23264,6 +23355,7 @@
     "engines": 6.0,
     "oil": 8.0
    },
+   "infra": 55.0,
    "jobs": {
     "clerks": 200.0,
     "engineers": 100.0,
@@ -23539,6 +23631,7 @@
     "coal": 2.0,
     "engines": 5.0
    },
+   "infra": 20.0,
    "jobs": {
     "clerks": 200.0,
     "laborers": 600.0,
@@ -23712,6 +23805,7 @@
    "in": {
     "electricity": 3.0
    },
+   "infra": 2.0,
    "jobs": {
     "engineers": 50.0,
     "laborers": 200.0
@@ -23735,6 +23829,7 @@
     "electricity": 8.0,
     "engines": 5.0
    },
+   "infra": 30.0,
    "jobs": {
     "clerks": 200.0,
     "engineers": 50.0,
@@ -23760,6 +23855,7 @@
     "electricity": 10.0,
     "engines": 6.0
    },
+   "infra": 40.0,
    "jobs": {
     "clerks": 200.0,
     "engineers": 50.0,
@@ -24082,6 +24178,7 @@
    "in": {
     "coal": 2.0
    },
+   "infra": 1.0,
    "jobs": {
     "laborers": 250.0
    },
@@ -24566,6 +24663,7 @@
     "coal": 5.0,
     "steamers": 5.0
    },
+   "infra": 4.0,
    "jobs": {
     "bureaucrats": 100.0,
     "clerks": 200.0,
@@ -25161,6 +25259,7 @@
     "oil": 10.0,
     "steamers": 5.0
    },
+   "infra": 5.0,
    "jobs": {
     "bureaucrats": 100.0,
     "clerks": 200.0,
@@ -27665,6 +27764,7 @@
     "coal": 5.0,
     "engines": 5.0
    },
+   "infra": 25.0,
    "jobs": {
     "clerks": 200.0,
     "laborers": 500.0,
@@ -27689,6 +27789,7 @@
     "coal": 6.0,
     "engines": 6.0
    },
+   "infra": 30.0,
    "jobs": {
     "clerks": 200.0,
     "laborers": 500.0,
@@ -28063,7 +28164,8 @@
    "needsAny": [],
    "out": {},
    "principles": [],
-   "tech": []
+   "tech": [],
+   "tradeCapacity": 10.0
   },
   "pm_trade_center_principle_external_trade_2": {
    "blockingLaws": [],
@@ -28082,7 +28184,8 @@
     "principle_external_trade_2",
     "principle_external_trade_3"
    ],
-   "tech": []
+   "tech": [],
+   "tradeCapacity": 10.0
   },
   "pm_trade_center_trade_quantity_high": {
    "blockingLaws": [],
@@ -32034,7 +32137,8 @@
    "capped": {
     "building_fishing_wharf": 7,
     "building_logging_camp": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_ABU_DHABI": {
    "arable": 5,
@@ -32045,6 +32149,7 @@
    "capped": {
     "building_fishing_wharf": 4
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -32070,6 +32175,7 @@
     "building_logging_camp": 14,
     "building_sulfur_mine": 20
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -32120,7 +32226,8 @@
     "building_coal_mine": 44,
     "building_fishing_wharf": 12,
     "building_logging_camp": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_AGRA": {
    "arable": 483,
@@ -32194,6 +32301,7 @@
     "building_lead_mine": 24,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -32213,7 +32321,8 @@
    "capped": {
     "building_fishing_wharf": 2,
     "building_logging_camp": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_ALASKA": {
    "arable": 20,
@@ -32226,6 +32335,7 @@
     "building_logging_camp": 90,
     "building_whaling_station": 8
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -32252,6 +32362,7 @@
     "building_iron_mine": 24,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -32294,7 +32405,8 @@
     "building_iron_mine": 16,
     "building_logging_camp": 2,
     "building_sulfur_mine": 22
-   }
+   },
+   "coastal": true
   },
   "STATE_ALEPPO": {
    "arable": 40,
@@ -32310,7 +32422,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_ALGIERS": {
    "arable": 82,
@@ -32326,6 +32439,7 @@
     "building_lead_mine": 7,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_mitidja_plain"
    ]
@@ -32416,7 +32530,8 @@
     "building_coal_mine": 6,
     "building_fishing_wharf": 7,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_AMAZONAS": {
    "arable": 40,
@@ -32478,6 +32593,7 @@
     "building_iron_mine": 25,
     "building_logging_camp": 25
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -32536,6 +32652,7 @@
     "building_iron_mine": 27,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -32563,6 +32680,7 @@
     "building_iron_mine": 36,
     "building_logging_camp": 13
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -32585,6 +32703,7 @@
     "building_iron_mine": 30,
     "building_sulfur_mine": 48
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -32610,6 +32729,7 @@
     "building_fishing_wharf": 14,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_terra_rossa"
    ]
@@ -32625,7 +32745,8 @@
     "building_coal_mine": 70,
     "building_fishing_wharf": 11,
     "building_logging_camp": 14
-   }
+   },
+   "coastal": true
   },
   "STATE_ARAGON": {
    "arable": 34,
@@ -32656,6 +32777,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 21
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -32673,6 +32795,7 @@
     "building_logging_camp": 30,
     "building_sulfur_mine": 40
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -32707,7 +32830,8 @@
     "building_iron_mine": 21,
     "building_logging_camp": 4,
     "building_sulfur_mine": 32
-   }
+   },
+   "coastal": true
   },
   "STATE_ARIZONA": {
    "arable": 40,
@@ -32762,6 +32886,7 @@
     "building_gold_mine": 2,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -32856,6 +32981,7 @@
     "building_iron_mine": 5,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_cuencas_mineras"
    ]
@@ -32875,6 +33001,7 @@
     "building_logging_camp": 7,
     "building_sulfur_mine": 32
    },
+   "coastal": true,
    "traits": [
     "state_trait_saronic_gulf"
    ]
@@ -32940,6 +33067,7 @@
     "building_fishing_wharf": 15,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -32982,6 +33110,7 @@
     "building_logging_camp": 2,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_volcanic_soil"
    ]
@@ -33031,7 +33160,8 @@
    ],
    "capped": {
     "building_fishing_wharf": 5
-   }
+   },
+   "coastal": true
   },
   "STATE_BAHIA": {
    "arable": 80,
@@ -33048,6 +33178,7 @@
     "building_iron_mine": 15,
     "building_logging_camp": 18
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -33075,7 +33206,8 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 2,
     "building_whaling_station": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_BAJIO": {
    "arable": 100,
@@ -33128,7 +33260,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_BALKH": {
    "arable": 40,
@@ -33161,7 +33294,8 @@
     "building_iron_mine": 20,
     "building_lead_mine": 10,
     "building_logging_camp": 1
-   }
+   },
+   "coastal": true
   },
   "STATE_BANAT": {
    "arable": 70,
@@ -33194,6 +33328,7 @@
     "building_fishing_wharf": 8,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -33220,6 +33355,7 @@
     "building_logging_camp": 11,
     "building_whaling_station": 1
    },
+   "coastal": true,
    "traits": [
     "state_trait_somorrostro_valley",
     "state_trait_great_terroir"
@@ -33237,6 +33373,7 @@
     "building_fishing_wharf": 6,
     "building_sulfur_mine": 32
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -33264,6 +33401,7 @@
     "building_iron_mine": 36,
     "building_logging_camp": 23
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -33304,6 +33442,7 @@
     "building_lead_mine": 15,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_kaiping_coalfield"
    ]
@@ -33324,6 +33463,7 @@
     "building_lead_mine": 6,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_great_terroir"
    ]
@@ -33360,6 +33500,7 @@
     "building_iron_mine": 36,
     "building_logging_camp": 9
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -33377,7 +33518,8 @@
    ],
    "capped": {
     "building_fishing_wharf": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_BESSARABIA": {
    "arable": 50,
@@ -33390,7 +33532,8 @@
    "capped": {
     "building_fishing_wharf": 9,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_BIHAR": {
    "arable": 375,
@@ -33460,6 +33603,7 @@
     "building_iron_mine": 30,
     "building_logging_camp": 25
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -33492,6 +33636,7 @@
     "building_iron_mine": 23,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors",
     "state_trait_western_ghats"
@@ -33549,7 +33694,8 @@
     "building_fishing_wharf": 2,
     "building_logging_camp": 2,
     "building_whaling_station": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_BRANDENBURG": {
    "arable": 50,
@@ -33587,6 +33733,7 @@
     "building_sulfur_mine": 36,
     "building_whaling_station": 6
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -33605,7 +33752,8 @@
    "capped": {
     "building_fishing_wharf": 15,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_BRUNSWICK": {
    "arable": 30,
@@ -33632,6 +33780,7 @@
     "building_fishing_wharf": 12,
     "building_logging_camp": 9
    },
+   "coastal": true,
    "traits": [
     "state_trait_pampas",
     "state_trait_natural_harbors"
@@ -33662,7 +33811,8 @@
     "building_copper_mine": 6,
     "building_fishing_wharf": 2,
     "building_logging_camp": 14
-   }
+   },
+   "coastal": true
   },
   "STATE_BUNDELKHAND": {
    "arable": 174,
@@ -33732,7 +33882,8 @@
     "building_lead_mine": 12,
     "building_logging_camp": 7,
     "building_whaling_station": 7
-   }
+   },
+   "coastal": true
   },
   "STATE_CAJAMARCA": {
    "arable": 60,
@@ -33752,6 +33903,7 @@
     "building_logging_camp": 6,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -33778,7 +33930,8 @@
     "building_fishing_wharf": 12,
     "building_iron_mine": 24,
     "building_logging_camp": 7
-   }
+   },
+   "coastal": true
   },
   "STATE_CALIFORNIA": {
    "arable": 300,
@@ -33795,6 +33948,7 @@
     "building_sulfur_mine": 40,
     "building_whaling_station": 6
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -33828,6 +33982,7 @@
     "building_iron_mine": 30,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -33851,7 +34006,8 @@
    "capped": {
     "building_fishing_wharf": 10,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_CANARY_ISLANDS": {
    "arable": 33,
@@ -33869,6 +34025,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_volcanic_soil"
    ]
@@ -33887,6 +34044,7 @@
     "building_logging_camp": 8,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -33905,6 +34063,7 @@
     "building_logging_camp": 2,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_volcanic_soil"
    ]
@@ -33925,7 +34084,8 @@
     "building_iron_mine": 5,
     "building_lead_mine": 6,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_CAUCA": {
    "arable": 80,
@@ -33944,6 +34104,7 @@
     "building_logging_camp": 8,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -33966,6 +34127,7 @@
     "building_iron_mine": 18,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -33992,6 +34154,7 @@
     "building_iron_mine": 27,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -34014,6 +34177,7 @@
     "building_iron_mine": 3,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_tierra_roja",
     "state_trait_camaguey_plains"
@@ -34071,6 +34235,7 @@
     "building_logging_camp": 6,
     "building_sulfur_mine": 32
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -34117,6 +34282,7 @@
     "building_fishing_wharf": 13,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -34227,6 +34393,7 @@
     "building_iron_mine": 92,
     "building_logging_camp": 8
    },
+   "coastal": true,
    "traits": [
     "state_trait_black_soil",
     "state_trait_western_steppe"
@@ -34271,6 +34438,7 @@
     "building_fishing_wharf": 7,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -34336,6 +34504,7 @@
     "building_logging_camp": 20,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_seto_inland_sea"
    ]
@@ -34375,7 +34544,8 @@
     "building_fishing_wharf": 18,
     "building_iron_mine": 3,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_COLORADO": {
    "arable": 160,
@@ -34416,6 +34586,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 25
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -34466,7 +34637,8 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 7,
     "building_sulfur_mine": 48
-   }
+   },
+   "coastal": true
   },
   "STATE_CONNECTICUT": {
    "arable": 15,
@@ -34482,6 +34654,7 @@
     "building_logging_camp": 6,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_new_england_whaling",
     "state_trait_american_chestnuts"
@@ -34501,6 +34674,7 @@
     "building_logging_camp": 6,
     "building_sulfur_mine": 18
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -34543,7 +34717,8 @@
    "capped": {
     "building_fishing_wharf": 7,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_COSTA_RICA": {
    "arable": 15,
@@ -34561,6 +34736,7 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 8
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -34577,7 +34753,8 @@
    "capped": {
     "building_fishing_wharf": 6,
     "building_logging_camp": 7
-   }
+   },
+   "coastal": true
   },
   "STATE_CRETE": {
    "arable": 8,
@@ -34591,7 +34768,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_CRIMEA": {
    "arable": 40,
@@ -34606,6 +34784,7 @@
     "building_iron_mine": 15,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_black_soil",
     "state_trait_natural_harbors"
@@ -34623,6 +34802,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "traits": [
     "state_trait_terra_rossa"
    ]
@@ -34665,7 +34845,8 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 2,
     "building_sulfur_mine": 5
-   }
+   },
+   "coastal": true
   },
   "STATE_DAGESTAN": {
    "arable": 30,
@@ -34702,6 +34883,7 @@
     "building_fishing_wharf": 2,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -34720,6 +34902,7 @@
     "building_fishing_wharf": 13,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_krka_falls",
     "state_trait_terra_rossa"
@@ -34760,7 +34943,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_DELHI": {
    "arable": 252,
@@ -34810,7 +34994,8 @@
    ],
    "capped": {
     "building_fishing_wharf": 1
-   }
+   },
+   "coastal": true
   },
   "STATE_DIYARBAKIR": {
    "arable": 40,
@@ -34839,7 +35024,8 @@
    "capped": {
     "building_fishing_wharf": 7,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_DONGOLA": {
    "arable": 40,
@@ -34854,6 +35040,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -34909,7 +35096,8 @@
     "building_coal_mine": 56,
     "building_fishing_wharf": 8,
     "building_logging_camp": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_EASTERN_CUBA": {
    "arable": 40,
@@ -34930,6 +35118,7 @@
     "building_logging_camp": 8,
     "building_sulfur_mine": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_guantanamo_bay",
     "state_trait_sierra_maestra"
@@ -34989,6 +35178,7 @@
     "building_sulfur_mine": 32,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35011,6 +35201,7 @@
     "building_iron_mine": 18,
     "building_logging_camp": 22
    },
+   "coastal": true,
    "traits": [
     "state_trait_christianiafjorden",
     "state_trait_kongsberg_silver_mine"
@@ -35046,6 +35237,7 @@
     "building_iron_mine": 18,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_bosporus"
    ]
@@ -35061,7 +35253,8 @@
    ],
    "capped": {
     "building_fishing_wharf": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_EAST_ANGLIA": {
    "arable": 40,
@@ -35075,6 +35268,7 @@
     "building_iron_mine": 30,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35124,6 +35318,7 @@
     "building_fishing_wharf": 11,
     "building_logging_camp": 23
    },
+   "coastal": true,
    "traits": [
     "state_trait_bengal_delta",
     "state_trait_natural_harbors"
@@ -35145,6 +35340,7 @@
     "building_fishing_wharf": 9,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35217,6 +35413,7 @@
     "building_logging_camp": 7,
     "building_sulfur_mine": 40
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35243,6 +35440,7 @@
     "building_iron_mine": 25,
     "building_logging_camp": 30
    },
+   "coastal": true,
    "traits": [
     "state_trait_scandinavian_forests"
    ]
@@ -35257,7 +35455,8 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 2,
     "building_whaling_station": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_EAST_PRUSSIA": {
    "arable": 40,
@@ -35268,7 +35467,8 @@
    "capped": {
     "building_fishing_wharf": 10,
     "building_logging_camp": 17
-   }
+   },
+   "coastal": true
   },
   "STATE_EAST_SAHARA": {
    "arable": 10,
@@ -35317,6 +35517,7 @@
     "building_logging_camp": 14,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -35346,6 +35547,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 9
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35380,7 +35582,8 @@
     "building_fishing_wharf": 3,
     "building_iron_mine": 24,
     "building_logging_camp": 13
-   }
+   },
+   "coastal": true
   },
   "STATE_ENTRE_DOURO_E_MINHO": {
    "arable": 60,
@@ -35396,6 +35599,7 @@
     "building_lead_mine": 3,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "traits": [
     "state_trait_douro_valley"
    ]
@@ -35457,7 +35661,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_iron_mine": 15
-   }
+   },
+   "coastal": true
   },
   "STATE_ERZURUM": {
    "arable": 40,
@@ -35487,6 +35692,7 @@
     "building_fishing_wharf": 8,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_tagus_estuary"
    ]
@@ -35523,6 +35729,7 @@
     "building_logging_camp": 6,
     "building_sulfur_mine": 28
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35554,7 +35761,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_FIJI": {
    "arable": 5,
@@ -35567,7 +35775,8 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 2,
     "building_whaling_station": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_FLANDERS": {
    "arable": 90,
@@ -35578,7 +35787,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 23
-   }
+   },
+   "coastal": true
   },
   "STATE_FLORIDA": {
    "arable": 100,
@@ -35594,6 +35804,7 @@
     "building_logging_camp": 23,
     "building_sulfur_mine": 42
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35619,6 +35830,7 @@
     "building_fishing_wharf": 13,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35661,6 +35873,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_good_soils",
     "state_trait_nord_pas_de_calais_coalfield"
@@ -35677,6 +35890,7 @@
     "building_logging_camp": 2,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35698,7 +35912,8 @@
    "capped": {
     "building_fishing_wharf": 10,
     "building_logging_camp": 16
-   }
+   },
+   "coastal": true
   },
   "STATE_GABON": {
    "arable": 40,
@@ -35716,6 +35931,7 @@
     "building_fishing_wharf": 9,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -35741,6 +35957,7 @@
     "building_logging_camp": 5,
     "building_whaling_station": 1
    },
+   "coastal": true,
    "traits": [
     "state_trait_ria_of_ferrol"
    ]
@@ -35782,7 +35999,8 @@
    "capped": {
     "building_fishing_wharf": 6,
     "building_logging_camp": 20
-   }
+   },
+   "coastal": true
   },
   "STATE_GOIAS": {
    "arable": 40,
@@ -35824,6 +36042,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -35864,6 +36083,7 @@
     "building_iron_mine": 15,
     "building_logging_camp": 25
    },
+   "coastal": true,
    "traits": [
     "state_trait_scandinavian_forests"
    ]
@@ -35878,6 +36098,7 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_good_soils"
    ]
@@ -35899,7 +36120,8 @@
     "building_iron_mine": 24,
     "building_lead_mine": 20,
     "building_logging_camp": 19
-   }
+   },
+   "coastal": true
   },
   "STATE_GREATER_POLAND": {
    "arable": 132,
@@ -35923,6 +36145,7 @@
     "building_fishing_wharf": 3,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_arctic_whaling"
    ]
@@ -35942,6 +36165,7 @@
     "building_fishing_wharf": 14,
     "building_logging_camp": 8
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -35978,6 +36202,7 @@
     "building_iron_mine": 30,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -36021,6 +36246,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -36057,6 +36283,7 @@
     "building_lead_mine": 15,
     "building_logging_camp": 8
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -36086,6 +36313,7 @@
     "building_logging_camp": 13,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -36126,6 +36354,7 @@
     "building_iron_mine": 4,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -36155,6 +36384,7 @@
    "capped": {
     "building_fishing_wharf": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_arabian_desert"
    ]
@@ -36174,6 +36404,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -36195,6 +36426,7 @@
     "building_iron_mine": 24,
     "building_logging_camp": 9
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -36246,6 +36478,7 @@
     "building_logging_camp": 14,
     "building_whaling_station": 10
    },
+   "coastal": true,
    "traits": [
     "state_trait_hawaii_sandalwood_forests",
     "state_trait_volcanic_soil"
@@ -36260,6 +36493,7 @@
     "building_fishing_wharf": 5,
     "building_sulfur_mine": 28
    },
+   "coastal": true,
    "traits": [
     "state_trait_tihamah"
    ]
@@ -36306,7 +36540,8 @@
     "building_coal_mine": 40,
     "building_fishing_wharf": 6,
     "building_logging_camp": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_HESSE": {
    "arable": 80,
@@ -36334,6 +36569,7 @@
     "building_logging_camp": 14,
     "building_whaling_station": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_scottish_highlands",
     "state_trait_north_sea_fishing"
@@ -36405,6 +36641,7 @@
     "building_sulfur_mine": 22,
     "building_whaling_station": 8
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -36435,6 +36672,7 @@
     "building_logging_camp": 10,
     "building_sulfur_mine": 6
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -36452,6 +36690,7 @@
     "building_fishing_wharf": 12,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -36467,6 +36706,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_good_soils",
     "state_trait_london_docklands"
@@ -36488,6 +36728,7 @@
     "building_fishing_wharf": 8,
     "building_logging_camp": 15
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -36509,7 +36750,8 @@
    "capped": {
     "building_fishing_wharf": 8,
     "building_logging_camp": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_HUNAN": {
    "arable": 330,
@@ -36563,7 +36805,8 @@
     "building_iron_mine": 36,
     "building_logging_camp": 11,
     "building_sulfur_mine": 32
-   }
+   },
+   "coastal": true
   },
   "STATE_ICELAND": {
    "arable": 5,
@@ -36576,6 +36819,7 @@
     "building_sulfur_mine": 20,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_arctic_whaling"
    ]
@@ -36647,6 +36891,7 @@
     "building_fishing_wharf": 10,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_mascarene_plateau",
     "state_trait_volcanic_soil"
@@ -36662,6 +36907,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 25
    },
+   "coastal": true,
    "traits": [
     "state_trait_russian_forest",
     "state_trait_kronstadt_island"
@@ -36697,7 +36943,8 @@
     "building_gold_mine": 3,
     "building_iron_mine": 30,
     "building_lead_mine": 30
-   }
+   },
+   "coastal": true
   },
   "STATE_IONIAN_ISLANDS": {
    "arable": 10,
@@ -36710,7 +36957,8 @@
    ],
    "capped": {
     "building_fishing_wharf": 5
-   }
+   },
+   "coastal": true
   },
   "STATE_IOWA": {
    "arable": 240,
@@ -36800,6 +37048,7 @@
     "building_fishing_wharf": 14,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_terra_rossa",
     "state_trait_gulf_of_trieste"
@@ -36821,6 +37070,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -36848,6 +37098,7 @@
     "building_iron_mine": 33,
     "building_logging_camp": 18
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -36872,6 +37123,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_kingston_harbour",
     "state_trait_volcanic_soil"
@@ -36902,7 +37154,8 @@
    "capped": {
     "building_fishing_wharf": 8,
     "building_logging_camp": 8
-   }
+   },
+   "coastal": true
   },
   "STATE_JIANGXI": {
    "arable": 600,
@@ -36950,6 +37203,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_good_soils"
    ]
@@ -37022,6 +37276,7 @@
     "building_logging_camp": 26,
     "building_whaling_station": 11
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -37042,6 +37297,7 @@
     "building_lead_mine": 8,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_new_caledonian_nickel"
    ]
@@ -37083,6 +37339,7 @@
     "building_logging_camp": 9,
     "building_whaling_station": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_nara_basin",
     "state_trait_seto_inland_sea"
@@ -37129,6 +37386,7 @@
     "building_sulfur_mine": 21,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_edo_bay",
     "state_trait_kanto_plain"
@@ -37147,7 +37405,8 @@
     "building_copper_mine": 6,
     "building_fishing_wharf": 5,
     "building_logging_camp": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_KASAI": {
    "arable": 70,
@@ -37208,6 +37467,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "traits": [
     "state_trait_pontus",
     "state_trait_zonguldak_basin"
@@ -37318,6 +37578,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -37421,6 +37682,7 @@
     "building_logging_camp": 4,
     "building_sulfur_mine": 22
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -37466,6 +37728,7 @@
     "building_logging_camp": 25,
     "building_sulfur_mine": 10
    },
+   "coastal": true,
    "traits": [
     "state_trait_scandinavian_forests"
    ]
@@ -37505,6 +37768,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_anatolian_plateau"
    ]
@@ -37590,6 +37854,7 @@
     "building_lead_mine": 27,
     "building_logging_camp": 35
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -37668,7 +37933,8 @@
     "building_fishing_wharf": 10,
     "building_iron_mine": 3,
     "building_logging_camp": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_KYUSHU": {
    "arable": 101,
@@ -37692,6 +37958,7 @@
     "building_logging_camp": 7,
     "building_sulfur_mine": 31
    },
+   "coastal": true,
    "traits": [
     "state_trait_chikuho_coalfield",
     "state_trait_nagasaki_bay"
@@ -37711,6 +37978,7 @@
     "building_lead_mine": 45,
     "building_logging_camp": 9
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -37733,7 +38001,8 @@
    "capped": {
     "building_fishing_wharf": 8,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_LAOS": {
    "arable": 40,
@@ -37776,6 +38045,7 @@
     "building_iron_mine": 11,
     "building_logging_camp": 1
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -37798,7 +38068,8 @@
    "capped": {
     "building_fishing_wharf": 7,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_LA_PAMPA": {
    "arable": 150,
@@ -37857,6 +38128,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_mount_lebanon"
    ]
@@ -37873,7 +38145,8 @@
     "building_iron_mine": 33,
     "building_lead_mine": 27,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_LEON": {
    "arable": 41,
@@ -37929,6 +38202,7 @@
     "building_iron_mine": 33,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -37947,6 +38221,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -37994,6 +38269,7 @@
     "building_sulfur_mine": 28,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_chincha_islands"
    ]
@@ -38032,7 +38308,8 @@
    "capped": {
     "building_fishing_wharf": 2,
     "building_logging_camp": 8
-   }
+   },
+   "coastal": true
   },
   "STATE_LOMBARDY": {
    "arable": 110,
@@ -38087,6 +38364,7 @@
     "building_sulfur_mine": 32,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_cordillera_de_la_costa",
     "state_trait_longitudinal_valley"
@@ -38107,6 +38385,7 @@
     "building_logging_camp": 13,
     "building_sulfur_mine": 32
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -38132,6 +38411,7 @@
     "building_fishing_wharf": 8,
     "building_logging_camp": 9
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -38157,6 +38437,7 @@
     "building_logging_camp": 4,
     "building_sulfur_mine": 44
    },
+   "coastal": true,
    "traits": [
     "state_trait_guadalquivir",
     "state_trait_bay_of_cadiz",
@@ -38180,6 +38461,7 @@
     "building_logging_camp": 2,
     "building_sulfur_mine": 20
    },
+   "coastal": true,
    "traits": [
     "state_trait_nile_river"
    ]
@@ -38211,6 +38493,7 @@
     "building_iron_mine": 15,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "traits": [
     "state_trait_central_belt_coalfield",
     "state_trait_north_sea_fishing"
@@ -38258,6 +38541,7 @@
     "building_iron_mine": 24,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -38280,7 +38564,8 @@
    "capped": {
     "building_fishing_wharf": 3,
     "building_logging_camp": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_MADEIRA": {
    "arable": 9,
@@ -38296,6 +38581,7 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_volcanic_soil"
    ]
@@ -38319,6 +38605,7 @@
     "building_iron_mine": 26,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -38342,6 +38629,7 @@
     "building_logging_camp": 35,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_new_england_whaling",
     "state_trait_american_chestnuts"
@@ -38375,6 +38663,7 @@
     "building_lead_mine": 24,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -38396,6 +38685,7 @@
    "capped": {
     "building_fishing_wharf": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -38463,6 +38753,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 32
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -38487,6 +38778,7 @@
     "building_fishing_wharf": 7,
     "building_logging_camp": 16
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -38511,6 +38803,7 @@
     "building_iron_mine": 30,
     "building_sulfur_mine": 52
    },
+   "coastal": true,
    "traits": [
     "state_trait_khouribga_basin"
    ]
@@ -38527,7 +38820,8 @@
    "capped": {
     "building_fishing_wharf": 9,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_MASSACHUSETTS": {
    "arable": 20,
@@ -38544,6 +38838,7 @@
     "building_logging_camp": 14,
     "building_whaling_station": 8
    },
+   "coastal": true,
    "traits": [
     "state_trait_new_england_whaling",
     "state_trait_american_chestnuts",
@@ -38587,6 +38882,7 @@
    "capped": {
     "building_fishing_wharf": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_sahara_desert"
    ]
@@ -38601,6 +38897,7 @@
     "building_iron_mine": 45,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_sahel"
    ]
@@ -38652,7 +38949,8 @@
    "capped": {
     "building_fishing_wharf": 10,
     "building_logging_camp": 8
-   }
+   },
+   "coastal": true
   },
   "STATE_MEKONG": {
    "arable": 60,
@@ -38671,6 +38969,7 @@
     "building_fishing_wharf": 16,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -38750,6 +39049,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_nile_river"
    ]
@@ -38767,6 +39067,7 @@
     "building_logging_camp": 6,
     "building_sulfur_mine": 40
    },
+   "coastal": true,
    "traits": [
     "state_trait_black_country"
    ]
@@ -38822,6 +39123,7 @@
     "building_iron_mine": 36,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -38868,6 +39170,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -38893,6 +39196,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -38940,6 +39244,7 @@
     "building_fishing_wharf": 8,
     "building_logging_camp": 23
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -39000,6 +39305,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39041,6 +39347,7 @@
     "building_fishing_wharf": 15,
     "building_logging_camp": 15
    },
+   "coastal": true,
    "traits": [
     "state_trait_terra_rossa"
    ]
@@ -39103,6 +39410,7 @@
     "building_lead_mine": 24,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_the_golden_vale",
     "state_trait_natural_harbors"
@@ -39123,6 +39431,7 @@
     "building_lead_mine": 21,
     "building_logging_camp": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_sierra_minera_de_cartagena",
     "state_trait_bay_of_cartagena"
@@ -39148,6 +39457,7 @@
     "building_iron_mine": 24,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39175,6 +39485,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 25
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39195,7 +39506,8 @@
     "building_copper_mine": 9,
     "building_fishing_wharf": 7,
     "building_logging_camp": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_NANJING": {
    "arable": 360,
@@ -39223,7 +39535,8 @@
     "building_logging_camp": 2,
     "building_sulfur_mine": 12,
     "building_whaling_station": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_NEBRASKA": {
    "arable": 240,
@@ -39252,6 +39565,7 @@
    "capped": {
     "building_fishing_wharf": 4
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -39272,6 +39586,7 @@
     "building_fishing_wharf": 12,
     "building_logging_camp": 13
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -39314,6 +39629,7 @@
     "building_logging_camp": 24,
     "building_whaling_station": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_grand_banks_fisheries"
    ]
@@ -39330,6 +39646,7 @@
     "building_lead_mine": 54,
     "building_logging_camp": 30
    },
+   "coastal": true,
    "traits": [
     "state_trait_halifax_harbor"
    ]
@@ -39362,6 +39679,7 @@
     "building_logging_camp": 14,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_new_england_whaling",
     "state_trait_american_chestnuts"
@@ -39381,6 +39699,7 @@
     "building_iron_mine": 45,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_newark_harbor"
    ]
@@ -39421,6 +39740,7 @@
     "building_logging_camp": 7,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -39451,6 +39771,7 @@
     "building_logging_camp": 20,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_niagara_falls",
     "state_trait_american_chestnuts",
@@ -39482,6 +39803,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39549,6 +39871,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39597,6 +39920,7 @@
     "building_logging_camp": 8,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -39611,6 +39935,7 @@
     "building_iron_mine": 100,
     "building_logging_camp": 60
    },
+   "coastal": true,
    "traits": [
     "state_trait_malmberget",
     "state_trait_scandinavian_forests"
@@ -39691,6 +40016,7 @@
     "building_sulfur_mine": 20,
     "building_whaling_station": 10
    },
+   "coastal": true,
    "traits": [
     "state_trait_north_sea_fishing",
     "state_trait_arctic_whaling",
@@ -39708,6 +40034,7 @@
     "building_logging_camp": 5,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_australian_desert"
    ]
@@ -39726,7 +40053,8 @@
     "building_fishing_wharf": 6,
     "building_iron_mine": 33,
     "building_logging_camp": 17
-   }
+   },
+   "coastal": true
   },
   "STATE_NORTHERN_TRANSYLVANIA": {
    "arable": 50,
@@ -39770,6 +40098,7 @@
     "building_logging_camp": 13,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39794,6 +40123,7 @@
     "building_logging_camp": 20,
     "building_sulfur_mine": 36
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -39844,6 +40174,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 15
    },
+   "coastal": true,
    "traits": [
     "state_trait_appalachian_coal"
    ]
@@ -39904,6 +40235,7 @@
     "building_logging_camp": 11,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -39929,6 +40261,7 @@
     "building_logging_camp": 20,
     "building_whaling_station": 6
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39970,6 +40303,7 @@
     "building_logging_camp": 29,
     "building_sulfur_mine": 48
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -39999,6 +40333,7 @@
    "capped": {
     "building_logging_camp": 8
    },
+   "coastal": true,
    "traits": [
     "state_trait_northern_canadian_terrain",
     "state_trait_hudson_bay"
@@ -40021,6 +40356,7 @@
     "building_lead_mine": 15,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -40083,6 +40419,7 @@
     "building_logging_camp": 10,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -40128,6 +40465,7 @@
     "building_logging_camp": 6,
     "building_sulfur_mine": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_good_soils"
    ]
@@ -40142,6 +40480,7 @@
    "capped": {
     "building_fishing_wharf": 10
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -40162,6 +40501,7 @@
     "building_logging_camp": 90,
     "building_sulfur_mine": 48
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -40184,7 +40524,8 @@
     "building_fishing_wharf": 5,
     "building_iron_mine": 12,
     "building_logging_camp": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_OREGON": {
    "arable": 200,
@@ -40197,7 +40538,8 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 50,
     "building_whaling_station": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_ORISSA": {
    "arable": 83,
@@ -40217,7 +40559,8 @@
     "building_fishing_wharf": 7,
     "building_iron_mine": 36,
     "building_logging_camp": 15
-   }
+   },
+   "coastal": true
   },
   "STATE_ORLEANS": {
    "arable": 70,
@@ -40283,6 +40626,7 @@
     "building_lead_mine": 5,
     "building_logging_camp": 25
    },
+   "coastal": true,
    "traits": [
     "state_trait_scandinavian_forests"
    ]
@@ -40297,6 +40641,7 @@
     "building_iron_mine": 45,
     "building_logging_camp": 56
    },
+   "coastal": true,
    "traits": [
     "state_trait_scandinavian_forests"
    ]
@@ -40334,6 +40679,7 @@
     "building_lead_mine": 24,
     "building_logging_camp": 20
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -40365,7 +40711,8 @@
     "building_iron_mine": 24,
     "building_logging_camp": 5,
     "building_sulfur_mine": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_PANAMA": {
    "arable": 20,
@@ -40382,6 +40729,7 @@
     "building_logging_camp": 8,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -40403,6 +40751,7 @@
     "building_iron_mine": 78,
     "building_logging_camp": 9
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -40432,6 +40781,7 @@
     "building_fishing_wharf": 2,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -40462,6 +40812,7 @@
     "building_logging_camp": 30,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_terra_roxa"
    ]
@@ -40519,6 +40870,7 @@
     "building_fishing_wharf": 7,
     "building_sulfur_mine": 20
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -40541,6 +40893,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 18
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -40569,7 +40922,8 @@
     "building_fishing_wharf": 10,
     "building_iron_mine": 21,
     "building_logging_camp": 5
-   }
+   },
+   "coastal": true
   },
   "STATE_PENNSYLVANIA": {
    "arable": 180,
@@ -40632,6 +40986,7 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -40681,6 +41036,7 @@
     "building_iron_mine": 36,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -40701,6 +41057,7 @@
     "building_fishing_wharf": 1,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_good_soils"
    ]
@@ -40719,7 +41076,8 @@
     "building_iron_mine": 45,
     "building_lead_mine": 45,
     "building_logging_camp": 8
-   }
+   },
+   "coastal": true
   },
   "STATE_POITOU": {
    "arable": 90,
@@ -40731,7 +41089,8 @@
    "capped": {
     "building_fishing_wharf": 6,
     "building_logging_camp": 5
-   }
+   },
+   "coastal": true
   },
   "STATE_POMERANIA": {
    "arable": 55,
@@ -40742,7 +41101,8 @@
    "capped": {
     "building_fishing_wharf": 10,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_POSEN": {
    "arable": 90,
@@ -40785,6 +41145,7 @@
     "building_fishing_wharf": 12,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -40816,6 +41177,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -40871,7 +41233,8 @@
     "building_iron_mine": 36,
     "building_lead_mine": 15,
     "building_logging_camp": 7
-   }
+   },
+   "coastal": true
   },
   "STATE_QINGHAI": {
    "arable": 60,
@@ -40896,7 +41259,8 @@
     "building_iron_mine": 60,
     "building_logging_camp": 100,
     "building_whaling_station": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_QUEENSLAND": {
    "arable": 20,
@@ -40914,7 +41278,8 @@
     "building_lead_mine": 45,
     "building_logging_camp": 5,
     "building_whaling_station": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_QUETTA": {
    "arable": 42,
@@ -40979,6 +41344,7 @@
     "building_logging_camp": 2,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_new_england_whaling",
     "state_trait_american_chestnuts"
@@ -41036,7 +41402,8 @@
    "capped": {
     "building_fishing_wharf": 10,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_RIO_DE_JANEIRO": {
    "arable": 80,
@@ -41054,6 +41421,7 @@
     "building_logging_camp": 9,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -41076,6 +41444,7 @@
     "building_fishing_wharf": 8,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -41097,6 +41466,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -41127,6 +41497,7 @@
     "building_logging_camp": 11,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -41164,7 +41535,8 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 8,
     "building_sulfur_mine": 48
-   }
+   },
+   "coastal": true
   },
   "STATE_ROSTOV": {
    "arable": 125,
@@ -41178,6 +41550,7 @@
     "building_coal_mine": 108,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "traits": [
     "state_trait_western_steppe",
     "state_trait_black_soil"
@@ -41237,6 +41610,7 @@
     "building_fishing_wharf": 5,
     "building_sulfur_mine": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_naha_cane_fields"
    ]
@@ -41272,6 +41646,7 @@
     "building_sulfur_mine": 22,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -41320,6 +41695,7 @@
     "building_logging_camp": 7,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_terra_roxa"
    ]
@@ -41363,6 +41739,7 @@
     "building_fishing_wharf": 2,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -41391,6 +41768,7 @@
     "building_sulfur_mine": 36,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_cordillera_de_la_costa",
     "state_trait_longitudinal_valley"
@@ -41411,6 +41789,7 @@
     "building_fishing_wharf": 7,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -41436,6 +41815,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 7
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -41459,6 +41839,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 22
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -41510,7 +41891,8 @@
     "building_lead_mine": 21,
     "building_logging_camp": 11,
     "building_sulfur_mine": 20
-   }
+   },
+   "coastal": true
   },
   "STATE_SARIWON": {
    "arable": 40,
@@ -41529,7 +41911,8 @@
     "building_iron_mine": 45,
     "building_lead_mine": 24,
     "building_logging_camp": 21
-   }
+   },
+   "coastal": true
   },
   "STATE_SASKATCHEWAN": {
    "arable": 60,
@@ -41591,6 +41974,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 10
    },
+   "coastal": true,
    "traits": [
     "state_trait_scanian_soils",
     "state_trait_natural_harbors"
@@ -41605,7 +41989,8 @@
    "capped": {
     "building_fishing_wharf": 6,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_SEMIRECHE": {
    "arable": 32,
@@ -41648,6 +42033,7 @@
     "building_iron_mine": 30,
     "building_sulfur_mine": 40
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -41676,7 +42062,8 @@
     "building_lead_mine": 27,
     "building_logging_camp": 19,
     "building_whaling_station": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_SHANDONG": {
    "arable": 350,
@@ -41693,6 +42080,7 @@
     "building_logging_camp": 6,
     "building_sulfur_mine": 32
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -41767,6 +42155,7 @@
     "building_iron_mine": 36,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -41787,6 +42176,7 @@
     "building_lead_mine": 68,
     "building_logging_camp": 12
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -41815,6 +42205,7 @@
     "building_lead_mine": 4,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "traits": [
     "state_trait_seto_inland_sea"
    ]
@@ -41854,6 +42245,7 @@
     "building_logging_camp": 6,
     "building_sulfur_mine": 100
    },
+   "coastal": true,
    "traits": [
     "state_trait_sicilian_sulfur_mines"
    ]
@@ -41876,6 +42268,7 @@
     "building_iron_mine": 36,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -41892,7 +42285,8 @@
     "building_fishing_wharf": 3,
     "building_iron_mine": 24,
     "building_lead_mine": 24
-   }
+   },
+   "coastal": true
   },
   "STATE_SINALOA": {
    "arable": 60,
@@ -41905,7 +42299,8 @@
     "building_fishing_wharf": 5,
     "building_iron_mine": 17,
     "building_logging_camp": 7
-   }
+   },
+   "coastal": true
   },
   "STATE_SINDH": {
    "arable": 75,
@@ -41924,6 +42319,7 @@
     "building_logging_camp": 3,
     "building_sulfur_mine": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_indus_valley"
    ]
@@ -41943,7 +42339,8 @@
     "building_fishing_wharf": 4,
     "building_iron_mine": 14,
     "building_logging_camp": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_SKOPIA": {
    "arable": 30,
@@ -42021,7 +42418,8 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 2,
     "building_whaling_station": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_SOMALILAND": {
    "arable": 80,
@@ -42035,7 +42433,8 @@
    "capped": {
     "building_fishing_wharf": 15,
     "building_iron_mine": 24
-   }
+   },
+   "coastal": true
   },
   "STATE_SONORA": {
    "arable": 40,
@@ -42050,6 +42449,7 @@
     "building_iron_mine": 27,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -42123,6 +42523,7 @@
     "building_logging_camp": 5,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -42139,6 +42540,7 @@
     "building_fishing_wharf": 2,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_antarctic_whaling"
    ]
@@ -42158,6 +42560,7 @@
     "building_sulfur_mine": 60,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_australian_desert",
     "state_trait_copper_coast"
@@ -42179,6 +42582,7 @@
     "building_fishing_wharf": 7,
     "building_logging_camp": 30
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -42199,7 +42603,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_SOUTH_DAKOTA": {
    "arable": 240,
@@ -42237,6 +42642,7 @@
     "building_logging_camp": 7,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -42263,6 +42669,7 @@
     "building_logging_camp": 23,
     "building_whaling_station": 4
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -42288,6 +42695,7 @@
     "building_logging_camp": 29,
     "building_sulfur_mine": 48
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -42365,6 +42773,7 @@
     "building_logging_camp": 17,
     "building_sulfur_mine": 40
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -42402,6 +42811,7 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 5
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -42419,6 +42829,7 @@
     "building_lead_mine": 18,
     "building_logging_camp": 45
    },
+   "coastal": true,
    "traits": [
     "state_trait_bergslagen",
     "state_trait_scandinavian_forests",
@@ -42482,7 +42893,8 @@
     "building_fishing_wharf": 5,
     "building_logging_camp": 4,
     "building_whaling_station": 8
-   }
+   },
+   "coastal": true
   },
   "STATE_TAJIKISTAN": {
    "arable": 55,
@@ -42506,7 +42918,8 @@
    "capped": {
     "building_fishing_wharf": 8,
     "building_logging_camp": 9
-   }
+   },
+   "coastal": true
   },
   "STATE_TAMBOV": {
    "arable": 155,
@@ -42561,6 +42974,7 @@
     "building_sulfur_mine": 24,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "traits": [
     "state_trait_atacama_desert",
     "state_trait_cordillera_de_la_costa"
@@ -42575,7 +42989,8 @@
    "capped": {
     "building_fishing_wharf": 7,
     "building_logging_camp": 7
-   }
+   },
+   "coastal": true
   },
   "STATE_TASMANIA": {
    "arable": 15,
@@ -42595,6 +43010,7 @@
     "building_logging_camp": 8,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -42619,6 +43035,7 @@
     "building_iron_mine": 48,
     "building_logging_camp": 8
    },
+   "coastal": true,
    "traits": [
     "state_trait_black_soil",
     "state_trait_western_steppe"
@@ -42642,6 +43059,7 @@
     "building_iron_mine": 5,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -42681,6 +43099,7 @@
     "building_logging_camp": 7,
     "building_sulfur_mine": 36
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -42700,7 +43119,8 @@
    "capped": {
     "building_fishing_wharf": 5,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   },
   "STATE_TIANSHAN": {
    "arable": 40,
@@ -42770,6 +43190,7 @@
     "building_logging_camp": 11,
     "building_sulfur_mine": 44
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -42798,6 +43219,7 @@
     "building_sulfur_mine": 51,
     "building_whaling_station": 5
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -42822,6 +43244,7 @@
     "building_logging_camp": 16,
     "building_sulfur_mine": 12
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -42854,7 +43277,8 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 2,
     "building_whaling_station": 4
-   }
+   },
+   "coastal": true
   },
   "STATE_TONKIN": {
    "arable": 60,
@@ -42875,6 +43299,7 @@
     "building_fishing_wharf": 7,
     "building_logging_camp": 15
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -42901,6 +43326,7 @@
     "building_iron_mine": 21,
     "building_logging_camp": 8
    },
+   "coastal": true,
    "traits": [
     "state_trait_pontus"
    ]
@@ -42931,7 +43357,8 @@
     "building_fishing_wharf": 2,
     "building_logging_camp": 2,
     "building_sulfur_mine": 12
-   }
+   },
+   "coastal": true
   },
   "STATE_TRANSVAAL": {
    "arable": 50,
@@ -42997,6 +43424,7 @@
     "building_lead_mine": 3,
     "building_logging_camp": 11
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -43017,6 +43445,7 @@
     "building_fishing_wharf": 9,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -43067,7 +43496,8 @@
     "building_lead_mine": 15,
     "building_logging_camp": 9,
     "building_sulfur_mine": 48
-   }
+   },
+   "coastal": true
   },
   "STATE_TURKMENIA": {
    "arable": 25,
@@ -43104,6 +43534,7 @@
     "building_logging_camp": 11,
     "building_sulfur_mine": 40
    },
+   "coastal": true,
    "traits": [
     "state_trait_great_terroir"
    ]
@@ -43243,7 +43674,8 @@
    "capped": {
     "building_fishing_wharf": 11,
     "building_logging_camp": 6
-   }
+   },
+   "coastal": true
   },
   "STATE_UMBRIA": {
    "arable": 20,
@@ -43257,7 +43689,8 @@
     "building_fishing_wharf": 5,
     "building_iron_mine": 9,
     "building_logging_camp": 7
-   }
+   },
+   "coastal": true
   },
   "STATE_UPPER_ANDALUSIA": {
    "arable": 53,
@@ -43276,6 +43709,7 @@
     "building_lead_mine": 46,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_guadalquivir"
    ]
@@ -43295,6 +43729,7 @@
     "building_fishing_wharf": 13,
     "building_logging_camp": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_nile_river"
    ]
@@ -43419,6 +43854,7 @@
     "building_logging_camp": 9,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -43464,6 +43900,7 @@
     "building_lead_mine": 5,
     "building_logging_camp": 36
    },
+   "coastal": true,
    "traits": [
     "state_trait_scandinavian_forests"
    ]
@@ -43498,7 +43935,8 @@
     "building_iron_mine": 8,
     "building_lead_mine": 5,
     "building_logging_camp": 5
-   }
+   },
+   "coastal": true
   },
   "STATE_VANUATU": {
    "arable": 5,
@@ -43510,7 +43948,8 @@
    "capped": {
     "building_fishing_wharf": 3,
     "building_logging_camp": 2
-   }
+   },
+   "coastal": true
   },
   "STATE_VENETIA": {
    "arable": 70,
@@ -43526,6 +43965,7 @@
     "building_logging_camp": 7,
     "building_sulfur_mine": 36
    },
+   "coastal": true,
    "traits": [
     "state_trait_venetian_lagoon"
    ]
@@ -43547,6 +43987,7 @@
     "building_lead_mine": 12,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -43590,6 +44031,7 @@
     "building_sulfur_mine": 24,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -43623,6 +44065,7 @@
     "building_iron_mine": 30,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "traits": [
     "state_trait_appalachian_coal",
     "state_trait_american_chestnuts"
@@ -43647,6 +44090,7 @@
     "building_iron_mine": 30,
     "building_logging_camp": 18
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -43788,6 +44232,7 @@
     "building_fishing_wharf": 4,
     "building_logging_camp": 14
    },
+   "coastal": true,
    "traits": [
     "state_trait_south_wales_valleys"
    ]
@@ -43843,7 +44288,8 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 40,
     "building_whaling_station": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_WESTERN_AUSTRALIA": {
    "arable": 36,
@@ -43859,6 +44305,7 @@
     "building_logging_camp": 6,
     "building_whaling_station": 3
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -43885,6 +44332,7 @@
     "building_logging_camp": 4,
     "building_sulfur_mine": 3
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -43941,6 +44389,7 @@
     "building_logging_camp": 20,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -43963,6 +44412,7 @@
     "building_logging_camp": 22,
     "building_sulfur_mine": 20
    },
+   "coastal": true,
    "traits": [
     "state_trait_north_sea_fishing",
     "state_trait_hardangerfjorden"
@@ -43994,7 +44444,8 @@
     "building_fishing_wharf": 10,
     "building_iron_mine": 27,
     "building_logging_camp": 5
-   }
+   },
+   "coastal": true
   },
   "STATE_WESTPHALIA": {
    "arable": 60,
@@ -44024,6 +44475,7 @@
    "capped": {
     "building_fishing_wharf": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_hermoupolis"
    ]
@@ -44047,6 +44499,7 @@
     "building_iron_mine": 9,
     "building_logging_camp": 29
    },
+   "coastal": true,
    "traits": [
     "state_trait_bengal_delta",
     "state_trait_natural_harbors",
@@ -44069,6 +44522,7 @@
     "building_lead_mine": 30,
     "building_logging_camp": 17
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -44097,6 +44551,7 @@
     "building_lead_mine": 60,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -44133,6 +44588,7 @@
    "capped": {
     "building_fishing_wharf": 8
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -44162,6 +44618,7 @@
     "building_logging_camp": 8,
     "building_sulfur_mine": 32
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -44187,6 +44644,7 @@
     "building_iron_mine": 18,
     "building_logging_camp": 28
    },
+   "coastal": true,
    "traits": [
     "state_trait_scandinavian_forests"
    ]
@@ -44201,7 +44659,8 @@
     "building_fishing_wharf": 3,
     "building_logging_camp": 2,
     "building_whaling_station": 3
-   }
+   },
+   "coastal": true
   },
   "STATE_WEST_PRUSSIA": {
    "arable": 40,
@@ -44214,6 +44673,7 @@
     "building_logging_camp": 8,
     "building_sulfur_mine": 40
    },
+   "coastal": true,
    "traits": [
     "state_trait_natural_harbors"
    ]
@@ -44227,6 +44687,7 @@
     "building_fishing_wharf": 11,
     "building_sulfur_mine": 36
    },
+   "coastal": true,
    "traits": [
     "state_trait_sahara_desert"
    ]
@@ -44282,6 +44743,7 @@
     "building_iron_mine": 24,
     "building_logging_camp": 15
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -44403,6 +44865,7 @@
     "building_sulfur_mine": 6,
     "building_whaling_station": 2
    },
+   "coastal": true,
    "traits": [
     "state_trait_honam_plain"
    ]
@@ -44433,6 +44896,7 @@
     "building_fishing_wharf": 9,
     "building_lead_mine": 12
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -44457,6 +44921,7 @@
     "building_lead_mine": 27,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "traits": [
     "state_trait_south_yorkshire_coalfield"
    ]
@@ -44477,6 +44942,7 @@
     "building_fishing_wharf": 6,
     "building_logging_camp": 6
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -44498,6 +44964,7 @@
     "building_fishing_wharf": 9,
     "building_logging_camp": 18
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -44604,6 +45071,7 @@
     "building_fishing_wharf": 6,
     "building_iron_mine": 33
    },
+   "coastal": true,
    "discover": {
     "building_gold_field": {
      "amount": 0,
@@ -44659,6 +45127,7 @@
     "building_fishing_wharf": 10,
     "building_logging_camp": 8
    },
+   "coastal": true,
    "discover": {
     "building_rubber_plantation": {
      "amount": 0,
@@ -44679,6 +45148,7 @@
     "building_fishing_wharf": 12,
     "building_logging_camp": 4
    },
+   "coastal": true,
    "traits": [
     "state_trait_odensefjorden"
    ]
@@ -44695,7 +45165,8 @@
    "capped": {
     "building_fishing_wharf": 11,
     "building_logging_camp": 20
-   }
+   },
+   "coastal": true
   },
   "STATE_ZHILI": {
    "arable": 200,
@@ -44712,7 +45183,8 @@
     "building_iron_mine": 9,
     "building_logging_camp": 9,
     "building_sulfur_mine": 36
-   }
+   },
+   "coastal": true
   },
   "STATE_ZULIA": {
    "arable": 80,
@@ -44730,6 +45202,7 @@
     "building_logging_camp": 9,
     "building_sulfur_mine": 32
    },
+   "coastal": true,
    "discover": {
     "building_oil_rig": {
      "amount": 0,
@@ -44758,7 +45231,8 @@
     "building_coal_mine": 72,
     "building_fishing_wharf": 5,
     "building_logging_camp": 11
-   }
+   },
+   "coastal": true
   }
  },
  "techs": {

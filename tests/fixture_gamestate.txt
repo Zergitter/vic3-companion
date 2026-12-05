@@ -19,8 +19,8 @@ country_manager={
 }
 states={
 	database={
-		100={ country=7 }
-		101={ country=8 }
+		100={ country=7 infrastructure=20.4 infrastructure_usage=25.5 }
+		101={ country=8 infrastructure=30 infrastructure_usage=18 }
 	}
 }
 technology={

@@ -36,6 +36,11 @@ test("Klartext-Spielstand ohne ZIP wird gelesen", async () => {
   assert.equal(res.existing.building_iron_mine, 4, "nur eigene Staaten");
   assert.deepEqual(res.pms.building_steel_mill, ["pm_automation_disabled", "pm_bessemer_process"]);
   assert.equal(res.playthrough, "abc-123");
+  // Marktzugang = Infrastruktur / Bedarf: Staat 100 nur 80 %, Staat 101 (Oesterreich) voll
+  const { list, tradeCapacity, ...access } = res.access;
+  assert.deepEqual(access, { states: [{ state: 100, stateName: null, access: 0.8 }], owned: 1, marketStates: 0, marketBelow: 0 });
+  assert.deepEqual(list, [{ state: 100, stateName: null, infra: 20.4, usage: 25.5, access: 0.8 }], "Infrastruktur und Bedarf je eigenem Staat");
+  assert.equal(tradeCapacity, false, "keine Handelskapazitaet im Klartext-Test");
 });
 
 test("ZIP-verpackter Spielstand mit Kopfzeile wird entpackt", async () => {
@@ -67,19 +72,22 @@ test("Fehlender Spieler fuehrt zu verstaendlichem Fehler", async () => {
 // ---------- Binaerformat (normale Spielstaende) ----------
 const path = require("node:path");
 const fs = require("node:fs");
-const { binaryAutosave } = require("./binary_fixture.js");
+const { binaryAutosave, ACCESS } = require("./binary_fixture.js");
+const accOf = s => ACCESS[s] ?? 1; // Marktzugang je Staat im Test-Save
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, (msg || "") + ` ${a} != ${b}`);
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/gamedata.json"), "utf8"));
 const known = sg.knownFromData(data); // dieselbe Quelle wie in der App
 const cmOf = type => data.popTypes[type]?.consumptionMult ?? 1; // Kleinbauern kaufen nur einen Bruchteil am Markt
 const depR = data.defines.dependentConsumptionRatio, per = data.defines.popSizePackage;
 
 function expectedPrussia() {
-  let iron = 0, logging = 0;
+  let iron = 0, logging = 0, ironA = 0, loggingA = 0; // Stufen; mit A: x Marktzugang des Staats (Marktauftraege)
   for (let s = 0; s < 150; s++) {
     if (s % 3 === 0) continue; // Oesterreich
-    if (s % 3 === 1) iron += 1 + (s % 7); else logging += 1 + (s % 7);
+    const lv = 1 + (s % 7);
+    if (s % 3 === 1) { iron += lv; ironA += lv * accOf(s); } else { logging += lv; loggingA += lv * accOf(s); }
   }
-  return { iron, logging };
+  return { iron, logging, ironA, loggingA };
 }
 
 for (const seed of [42, 7, 2024]) {
@@ -111,14 +119,29 @@ for (const seed of [42, 7, 2024]) {
     // Verwaiste Gebaeude (Staat 0xFFFFFFFF) senken die Abdeckung nicht und tauchen nicht auf
     assert.equal(res.diag.found.stateCoverage, 1);
     assert.ok(res.buildings.every(b => b.state !== 0xFFFFFFFF && b.stateName), "keine Gebaeude ohne Staat");
-    // Warenfluesse: Eingang/Ausgang erkannt und fuer Preussen summiert
+    // Warenfluesse: Eingang/Ausgang erkannt und fuer Preussen summiert, als Marktauftraege (je Staat x Marktzugang)
     assert.equal(t.input_goods, hex(tokens.get("input_goods")));
     assert.equal(t.output_goods, hex(tokens.get("output_goods")));
-    assert.equal(res.flows.produced.iron, exp.iron * 20);
-    assert.equal(res.flows.consumed.tools, exp.iron * 5);
+    near(res.flows.produced.iron, exp.ironA * 20);
+    near(res.flows.consumed.tools, exp.ironA * 5);
     assert.equal(res.flows.produced.steel, 3600);
     assert.equal(res.flows.consumed.iron, 2400);
-    assert.equal(res.flows.produced.wood, exp.logging * 30);
+    near(res.flows.produced.wood, exp.loggingA * 30, "Staat 2 (Zugang 80 %) zaehlt nur zu 80 %");
+    // Marktzugang: Bedarf (= Summe Stufen x Bedarf je Stufe) und Infrastruktur (steht direkt davor) ohne Token-Tabelle
+    // erkannt, nicht das Taeuschfeld (Buerokratiekosten). Die Gebaeudeliste behaelt die echten Mengen.
+    assert.equal(res.diag.found.access.usage, hex(tokens.get("infrastructure_usage")));
+    assert.equal(res.diag.found.access.infrastructure, hex(tokens.get("infrastructure")));
+    const { list: _list, tradeCapacity: _tc, ...access } = res.access;
+    assert.deepEqual(access, { states: [{ state: 2, stateName: "STATE_2", access: 0.8 }], owned: 133, marketStates: 133, marketBelow: 1 });
+    assert.equal(res.buildings.find(b => b.state === 2).output.wood, 90, "echte Menge im Gebaeude");
+    // Uebersicht Marktzugang: Infrastruktur und Bedarf je eigenem Staat; Handelskapazitaet ohne Token-Tabelle erkannt
+    // (Ganzzahlfeld nur im Staat mit Handelszentrum, >= genutzter Kapazitaet = Summe |Handelswert|)
+    assert.equal(res.diag.found.tradeCapacity.token, hex(tokens.get("trade_capacity")));
+    const st1 = res.access.list.find(s => s.state === 1);
+    assert.deepEqual({ infra: st1.infra, usage: st1.usage, access: st1.access, tradeCap: st1.tradeCap, tradeUsed: st1.tradeUsed },
+      { infra: 140.45, usage: 106.5, access: 1, tradeCap: 80, tradeUsed: 52 }, "Bedarf = 2 x 2 (Eisenmine) + 40 x 2,5 (Stahlwerk) + 5 x 0,5 (Handelszentrum)");
+    assert.equal(res.access.list.length, 133);
+    assert.equal(res.access.tradeCapacity, true);
     // Einzelne Gebaeude: besetzte Stufen per Gegenprobe erkannt, Staatsname gelesen
     assert.equal(t.staffed_levels, hex(tokens.get("employed_levels")));
     const mill = res.buildings.find(b => b.type === "building_steel_mill");
@@ -154,9 +177,11 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.diag.found.trade.token, hex(tokens.get("trade")));
     assert.equal(res.diag.found.trade.units, "quantity");
     const q = g => data.goods[g].tradedQuantity;
-    const pruTrade = { steel: -40 * q("steel") * 1.5 - 5 * q("steel"), tools: 12 * q("tools") * 1.5 }; // Staat 1 mit Handelszentrum "hoch"
+    // Staat 1 mit Handelszentrum "hoch"; Staat 2 (Zugang 80 %) und Staat 3 (50 %) zaehlen x Marktzugang
+    const r1t = x => Math.round(x * 10) / 10;
+    const pruTrade = { steel: r1t(-40 * q("steel") * 1.5 - 5 * q("steel") * accOf(2)), tools: r1t(12 * q("tools") * 1.5) };
     assert.deepEqual(res.savedTrade, { country: pruTrade, market: pruTrade });
-    assert.deepEqual(res.forCountry("AUS").savedTrade.country, { steel: 30 * q("steel") });
+    assert.deepEqual(res.forCountry("AUS").savedTrade.country, { steel: r1t(30 * q("steel") * accOf(3)) });
     assert.equal(fin.AUS.gdp, 22000000);
     assert.equal(fin.AUS.gdpChange, null, "zu kurzer Verlauf");
     assert.equal(fin.BAV.gdp, null, "ohne Verlauf kein geratenes BIP");
@@ -211,7 +236,7 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.population[1].unemployed, unemp1, "Arbeitslose = Pops ohne Arbeitsplatz");
     const want = { PRU: {}, all: {} };
     for (let p = 0; p < 300; p++) {
-      const x = popOf(p), c = (x.wf + depR * (x.size - x.wf)) * cmOf(x.type);
+      const x = popOf(p), c = (x.wf + depR * (x.size - x.wf)) * cmOf(x.type) * accOf(x.state);
       want.all[x.wealth] = (want.all[x.wealth] || 0) + c;
       if (x.state % 3 !== 0) want.PRU[x.wealth] = (want.PRU[x.wealth] || 0) + c;
     }
@@ -226,7 +251,7 @@ for (const seed of [42, 7, 2024]) {
     for (let p = 0; p < 300; p++) {
       const x = popOf(p);
       if (x.state % 3 === 0) continue;
-      const consumers = (x.wf + depR * x.dep) * cmOf(x.type) / per, pk = data.buyPackages[x.wealth];
+      const consumers = (x.wf + depR * x.dep) * cmOf(x.type) / per * accOf(x.state), pk = data.buyPackages[x.wealth];
       for (const [need, def] of Object.entries(data.popNeeds)) {
         const val = pk?.[need]; if (!val) continue;
         const w = def.entries.map((e, i) => [e.goods, i === 0 ? 1 : 0.5]), sum = w.reduce((a, [, v]) => a + v, 0);
@@ -282,4 +307,9 @@ test("Echter Spielstand (nur mit V3_REAL_SAVE)", { skip: !process.env.V3_REAL_SA
   assert.ok(pf && pf.workforce && pf.dependents && pf.workplace && pf.qualifications, JSON.stringify(pf));
   const pt = Object.values(res.popTypes || {});
   assert.ok(pt.length && pt.every(v => v.employed <= v.workforce), "Beschaeftigte <= Arbeitskraefte");
+  // Marktzugang (ab 1.13 geprueft): Bedarf passt zur Summe Stufen x Bedarf je Stufe, Infrastruktur erkannt, Zugang meist voll
+  const ac = res.diag.found.access;
+  assert.ok(ac && ac.usageMatch >= 0.75 && ac.infrastructure, JSON.stringify(ac));
+  assert.ok(res.access && res.access.states.every(s => s.access >= 0 && s.access < 1) && res.access.states.length < res.access.owned / 2, JSON.stringify(res.access.states));
+  assert.equal(res.access.list.length, res.access.owned, "Infrastruktur und Bedarf fuer jeden eigenen Staat");
 });

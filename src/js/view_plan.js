@@ -289,15 +289,19 @@
       const opts = app.siteOptions?.[row.config || row.building];
       if (!opts || !opts.length || !row.levels) return null;
       const k = v => num(v / 1000, v >= 100000 ? 0 : 1) + "k";
+      // Marktzugang unter 100 %: neue Stufen dort erreichen den Markt nur anteilig (und erhoehen den Infrastrukturbedarf)
+      const access = Object.fromEntries((store.profile.economy?.access?.states || []).map(s => [s.state, s.access]));
+      const accessText = o => access[o.state] === undefined ? "" : " · " + t("bldAccess", { p: num(access[o.state] * 100, 0) });
       return h("div", { class: "where" },
         h("small", { class: "muted" }, t("whereTitle", { jobs: k(opts[0].jobsNeeded) })),
         opts.slice(0, 3).map((o, i) => h("span", { class: "where-opt" + (i === 0 ? " best" : "") + (o.staffShare < 1 ? " short" : ""),
           title: [t("whereTip", { state: prettyState(o.stateName), n: num(o.existing, 0), p: pct(o.throughput - 1), free: k(o.available), need: k(o.jobsNeeded) }),
-            ...(o.traits || []).map(tr => t("whereTraitTip", { name: n(tr.name), p: pct(tr.bonus) }))].join("\n") },
+            ...(o.traits || []).map(tr => t("whereTraitTip", { name: n(tr.name), p: pct(tr.bonus) })),
+            ...(access[o.state] !== undefined ? [t("whereAccessTip", { p: num(access[o.state] * 100, 0) })] : [])].join("\n") },
           h("b", {}, prettyState(o.stateName), (o.traits || []).length ? h("span", { class: "trait" }, " ★") : null),
           h("small", {}, (o.existing ? t("whereExisting", { n: num(o.existing, 0) }) : t("whereNew")) + " · " + pct(o.throughput - 1)
             + (o.localPrice ? " · £" + num(o.localPrice, 1) : "")
-            + " · " + t("whereFree", { free: k(o.available) }) + depositText(o) + (o.staffShare < 1 ? " ⚠" : "")))),
+            + " · " + t("whereFree", { free: k(o.available) }) + depositText(o) + accessText(o) + (o.staffShare < 1 ? " ⚠" : "")))),
         opts[0].resourceBound ? h("small", { class: "muted", title: opts[0].depositsKnown ? t("whereDeposit") : null },
           opts[0].depositsKnown ? t("whereDepositShort") : t("whereResource")) : null);
     }

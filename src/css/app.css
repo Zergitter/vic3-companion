@@ -517,6 +517,26 @@ button.small { min-height: 30px; padding: .2rem .6rem; font-size: .82rem; }
 .fin-tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .fin-tools h2 { margin: 0; }
 .fin-tools input[type=search] { min-width: 16rem; }
+/* Marktzugang: Auslastungsbalken, Empfehlungen, Staatenzeilen nach Zustand (rot unter 100 %, gold knapp, gruen ok) */
+.acc-bar { display: inline-block; width: 80px; height: 8px; border-radius: 4px; background: var(--line); vertical-align: middle; overflow: hidden; margin-right: .4rem; }
+.acc-bar span { display: block; height: 100%; background: var(--green); }
+.acc-bar.tight span { background: var(--gold); }
+.acc-bar.short span { background: var(--red); }
+.acc-advice-list { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .5rem; }
+.acc-advice { display: grid; grid-template-columns: 32px 1fr auto; gap: .75rem; align-items: center; padding: .55rem .8rem;
+  border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 8px; background: var(--card2); }
+.acc-advice.short { border-left-color: var(--red); }
+.acc-advice.tight { border-left-color: var(--gold); }
+.acc-advice.tc { border-left-color: var(--gold2); }
+.acc-advice p { margin: .15rem 0 0; }
+.acc-ic { display: block; width: 30px; height: 30px; }
+.acc-effect { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; text-align: right; }
+.acc-effect small:first-child { color: var(--gold2); font-weight: 600; font-size: .85rem; }
+.acc-table tr.short td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+.acc-table tr.tight td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+.access-view .fin-tools .toolbar input[type=search] { min-width: 12rem; }
+.acc-table td.small { min-width: 13rem; }
+@media (max-width: 700px) { .acc-advice { grid-template-columns: 30px 1fr; } .acc-effect { grid-column: 2; align-items: flex-start; text-align: left; } }
 .eco-table.fin th.sortable button { color: inherit; font: inherit; text-decoration: none; padding: 0; min-height: 0; border: none; background: none; }
 .eco-table.fin th.sortable button:hover { color: var(--gold2); }
 .eco-table.fin .c-name { display: flex; align-items: center; gap: .4rem; }

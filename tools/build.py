@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ["i18n", "store", "colors", "model", "solver", "savegame", "ui", "chart",
-           "economy", "units", "view_goods", "view_plan", "view_exchange", "view_military", "view_population", "view_economy", "view_research", "view_games", "app"]
+           "economy", "units", "view_goods", "view_plan", "view_exchange", "view_access", "view_military", "view_population", "view_economy", "view_research", "view_games", "app"]
 
 
 def safe(text):

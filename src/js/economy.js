@@ -451,7 +451,128 @@
     return { produced: economy.produced || {}, consumed: economy.consumed || {}, pop: usePops && economy.popConsumed ? economy.popConsumed : null };
   }
 
-  const api = { priceParams, buySellRatio, ordersFromPrice, marketTrade, economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, intermediateOf, residualOf };
+  // ---------- Marktzugang: Uebersicht und Empfehlungen ----------
+  const ACCESS_TIGHT = 0.9;   // ab diesem Verhaeltnis Bedarf / Infrastruktur gilt ein Staat als knapp
+  const TC_FULL = 0.98;       // Handelszentrum gilt ab diesem Anteil genutzter Kapazitaet als voll
+  const TC_IDLE = 0.5;        // ... unter diesem Anteil als wenig genutzt
+  const STAFF_LOW = 0.8;      // Besetzung darunter: Arbeitskraefte fehlen
+  const ALT_MAX = 3;          // Alternative nur, wenn sie hoechstens so viele Stufen braucht (oder das Doppelte der Empfehlung)
+
+  /**
+   * Marktzugang deiner Staaten mit Empfehlungen (Eisenbahn, Hafen, Besetzung, Handelszentren).
+   * economy: gespeicherte Wirtschaftsdaten (access.list, buildings, world); research: erforschte Technologien.
+   * Infrastruktur und Handelskapazitaet der Gebaeude wirken im Spiel je besetzter Stufe (workforce_scaled); Modifikatoren
+   * des Staats (Markthauptstadt +25 %, nicht eingegliedert -25 % u. a.) kennt der Atlas nicht, die Stufenzahl ist ein Richtwert.
+   */
+  function accessAdvice(model, economy, research, ctx = {}) {
+    const acc = economy?.access;
+    if (!acc?.list?.length) return null;
+    const have = new Set(research || []);
+    const own = economy.buildings || [];
+    const used = new Set(own.flatMap(b => b.pms));
+    const ownTypes = new Set(own.map(b => b.type));
+    const price = g => economy.world?.goods?.[g]?.price ?? model.goods[g]?.cost ?? 0;
+    const meth = pm => model.methods[pm] || {};
+    const available = pm => used.has(pm) || ((meth(pm).tech || []).every(t => have.has(t)) && !(meth(pm).principles || []).length && lawAllowed(model, pm, ctx) !== false);
+    // Gebaeude, die Infrastruktur bringen (aus den Spieldaten: Verfahren mit state_infrastructure_add), mit dem staerksten
+    // verfuegbaren Verfahren
+    const builders = Object.entries(model.buildings)
+      .filter(([id, b]) => b.buildable !== false && (ownTypes.has(id) || b.tech.every(t => have.has(t))))
+      .map(([id, b]) => {
+        const pm = b.groups.flatMap(g => g.methods).filter(x => meth(x).infra && available(x)).sort((x, y) => meth(y).infra - meth(x).infra)[0];
+        return pm ? { building: id, pm, perLevel: meth(pm).infra, coastal: !!b.coastal } : null;
+      }).filter(Boolean);
+    // Noch nicht nutzbare Infrastruktur-Gebaeude: fehlende Technologien bis zum ersten Verfahren mit Infrastruktur
+    const locked = Object.entries(model.buildings).filter(([id, b]) => b.buildable !== false && !builders.some(x => x.building === id)).map(([id, b]) => {
+      const c = b.groups.flatMap(g => g.methods).filter(x => meth(x).infra && !(meth(x).principles || []).length)
+        .map(pm => ({ pm, missing: [...new Set([...b.tech, ...(meth(pm).tech || [])])].filter(x => !have.has(x)) }))
+        .sort((x, y) => x.missing.length - y.missing.length || meth(y.pm).infra - meth(x.pm).infra)[0];
+      return c ? { building: id, pm: c.pm, perLevel: meth(c.pm).infra, missing: c.missing, coastal: !!b.coastal } : null;
+    }).filter(Boolean);
+    const byState = {};
+    for (const b of own) (byState[b.state] = byState[b.state] || []).push(b);
+    const r1 = x => Math.round(x * 10) / 10;
+    const states = acc.list.map(s => {
+      const bs = byState[s.state] || [];
+      const infraB = {}; // Gebaeudetyp -> Stufen, besetzt, Infrastruktur jetzt, fehlende durch unbesetzte Stufen
+      let tcLevels = 0, tcStaffed = 0, value = 0;
+      for (const b of bs) {
+        const st = b.staffed ?? b.levels;
+        const per = b.pms.reduce((a, pm) => a + (meth(pm).infra || 0), 0);
+        if (per) {
+          const e = (infraB[b.type] = infraB[b.type] || { levels: 0, staffed: 0, infra: 0, idle: 0, pm: b.pms.find(pm => meth(pm).infra) });
+          e.levels += b.levels; e.staffed += st; e.infra += per * st; e.idle += per * Math.max(0, b.levels - st);
+        }
+        if (b.pms.some(pm => meth(pm).tradeCapacity)) { tcLevels += b.levels; tcStaffed += st; }
+        for (const [g, v] of [...Object.entries(b.output || {}), ...Object.entries(b.input || {})]) value += v * price(g);
+      }
+      const coastal = !!model.data.states?.[s.stateName]?.coastal;
+      const deficit = Math.max(0, s.usage - s.infra);
+      const util = s.infra > 0 ? s.usage / s.infra : 0;
+      const status = s.access < 1 ? "short" : s.usage > 0 && util >= ACCESS_TIGHT ? "tight" : "ok";
+      const idle = Object.values(infraB).reduce((a, e) => a + e.idle, 0);
+      const after = add => (s.usage > 0 ? Math.min(1, (s.infra + add) / s.usage) : 1);
+      // Bauoptionen: wenigste Stufen, dann geringster Ueberschuss (reicht und kostet am wenigsten)
+      const need = status === "short" ? deficit : status === "tight" ? Math.max(0.01, s.usage / ACCESS_TIGHT - s.infra) : 0;
+      const options = need > 0 ? builders.filter(o => !o.coastal || coastal).map(o => {
+        const levels = Math.max(1, Math.ceil(need / o.perLevel - 1e-9));
+        return { ...o, levels, adds: levels * o.perLevel, accessAfter: after(levels * o.perLevel) };
+      }).sort((a, b) => a.levels - b.levels || a.adds - b.adds) : [];
+      // Je Staat eine Empfehlung: Reicht volle Besetzung der vorhandenen Infrastruktur-Gebaeude, steht sie vorn (Neubau als
+      // Alternative); sonst der Neubau, mit Hinweis auf unbesetzte Stufen
+      const advice = [];
+      const altOf = (main, o) => (o && o.levels <= Math.max(ALT_MAX, 2 * (main?.levels || 0)) ? o : null);
+      const topIdle = Object.entries(infraB).filter(([, e]) => e.idle > 0).sort((a, b) => b[1].idle - a[1].idle)[0];
+      const staff = status !== "ok" && idle > 0.5 ? { building: topIdle[0], staffed: r1(topIdle[1].staffed), levels: topIdle[1].levels, adds: r1(idle), accessAfter: after(idle) } : null;
+      if (status === "short" && staff && idle >= need) advice.push({ kind: "staff", ...staff, alt: options[0] || null });
+      else if (status === "short" && options.length) advice.push({ kind: "build", ...options[0], alt: altOf(options[0], options[1]), staff });
+      else if (status === "short" && staff) advice.push({ kind: "staff", ...staff, alt: null });
+      else if (status === "short") {
+        // nichts gebaut und nichts erforscht, das Infrastruktur bringt: Forschung empfehlen (wenigste fehlende Technologien)
+        const r = locked.filter(o => !o.coastal || coastal).sort((a, b) => a.missing.length - b.missing.length || b.perLevel - a.perLevel)[0];
+        if (r) advice.push({ kind: "research", ...r });
+      }
+      if (status === "tight") advice.push({ kind: "buffer", headroom: r1(s.infra - s.usage), util, option: options[0] || null, staff });
+      return { ...s, coastal, deficit: r1(deficit), util, status, headroom: r1(s.infra - s.usage), value: Math.round(value),
+        offMarket: Math.round((1 - s.access) * value), infraB, tcLevels, tcStaffed: r1(tcStaffed), advice };
+    });
+    // Handelszentren: Kapazitaet, Nutzung und was sie handeln (Wert = Menge x Marktpreis)
+    const tradeCenters = states.filter(s => s.tcLevels > 0 || s.tradeCap !== undefined).map(s => {
+      const cap = s.tradeCap ?? null, usedCap = s.tradeUsed || 0;
+      const trade = Object.entries(s.trade || {}).map(([g, q]) => ({ good: g, q, value: Math.abs(q) * price(g) })).sort((a, b) => b.value - a.value);
+      const util = cap ? usedCap / cap : null;
+      const staffShare = s.tcLevels ? s.tcStaffed / s.tcLevels : 1;
+      const advice = s.tcLevels && staffShare < STAFF_LOW ? "staff" : util !== null && util >= TC_FULL ? "full" : util !== null && util < TC_IDLE ? "idle" : null;
+      return { state: s.state, stateName: s.stateName, levels: s.tcLevels, staffed: s.tcStaffed, cap, used: usedCap, util, staffShare,
+        imports: trade.filter(x => x.q < 0).slice(0, 3), exports: trade.filter(x => x.q > 0).slice(0, 3), advice };
+    }).sort((a, b) => b.used - a.used);
+    // Ohne Handelszentrum (nur Saves mit Handelskapazitaet): Vorschlag fuer einen Standort (groesster Hafen, sonst meiste Infrastruktur)
+    let newTradeCenter = null;
+    if (acc.tradeCapacity && !tradeCenters.some(t => t.levels > 0)) {
+      const portOf = s => Object.entries(s.infraB).filter(([id]) => model.buildings[id]?.coastal).reduce((a, [, e]) => a + e.levels, 0);
+      const site = states.slice().sort((a, b) => portOf(b) - portOf(a) || b.infra - a.infra)[0];
+      if (site) newTradeCenter = { state: site.state, stateName: site.stateName };
+    }
+    const usage = states.reduce((a, s) => a + s.usage, 0), covered = states.reduce((a, s) => a + Math.min(s.infra, s.usage), 0);
+    const summary = { access: usage > 0 ? covered / usage : 1, owned: states.length, short: states.filter(s => s.status === "short").length,
+      tight: states.filter(s => s.status === "tight").length, missing: r1(states.reduce((a, s) => a + s.deficit, 0)),
+      offMarket: states.reduce((a, s) => a + s.offMarket, 0), tradeCenters: tradeCenters.filter(t => t.levels > 0).length };
+    // Empfehlungen nach Wirkung: fehlender Zugang (Warenwert abseits des Markts), volle Handelszentren, knappe Staaten, Rest
+    const list = [];
+    for (const s of states.filter(x => x.status === "short").sort((a, b) => b.offMarket - a.offMarket || b.deficit - a.deficit))
+      for (const a of s.advice) list.push({ ...a, state: s.state, stateName: s.stateName, access: s.access, status: s.status, deficit: s.deficit, offMarket: s.offMarket,
+        regain: Math.round(s.value * Math.max(0, (a.accessAfter ?? s.access) - s.access)) });
+    const full = tradeCenters.filter(x => x.advice === "full");
+    if (full.length) list.push({ kind: "tcFull", state: full[0].state, stateName: full[0].stateName, states: full.map(x => ({ state: x.state, stateName: x.stateName, cap: x.cap })),
+      cap: full.reduce((a, x) => a + x.cap, 0), used: full.reduce((a, x) => a + x.used, 0) });
+    if (newTradeCenter) list.push({ kind: "tcNew", ...newTradeCenter });
+    for (const s of states.filter(x => x.status === "tight").sort((a, b) => a.headroom - b.headroom))
+      for (const a of s.advice) list.push({ ...a, state: s.state, stateName: s.stateName, access: s.access, status: s.status });
+    for (const t of tradeCenters.filter(x => x.advice === "staff")) list.push({ kind: "tcStaff", state: t.state, stateName: t.stateName, staffShare: t.staffShare, levels: t.levels });
+    return { summary, states, tradeCenters, advice: list, builders, tradeCapacity: !!acc.tradeCapacity, tightAt: ACCESS_TIGHT };
+  }
+
+  const api = { accessAdvice, priceParams, buySellRatio, ordersFromPrice, marketTrade, economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, intermediateOf, residualOf };
   root.V3 = root.V3 || {};
   root.V3.economy = api;
   if (typeof module === "object" && module.exports) module.exports = api;

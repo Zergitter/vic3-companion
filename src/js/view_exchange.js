@@ -207,7 +207,7 @@
         h("div", { class: "ex-bars" }, bar(t("exSupply"), x.supply, COLORS.supply), bar(t("exDemand"), x.demand, COLORS.demand),
           h("p", { class: "small" }, t("exBalance") + " ", h("b", { class: bal < 0 ? "neg" : "pos" }, (bal > 0 ? "+" : bal < 0 ? "−" : "") + num(Math.abs(bal), 0)),
             " · " + t("exCoverage", { p: x.demand ? num(100 * (x.supply || 0) / x.demand, 0) : "–" }))),
-        h("p", { class: "muted small" }, t("exSdNote")),
+        h("p", { class: "muted small" }, t("exSdNote") + (data.access ? " " + t("exSdAccess") : "")),
         h("details", { class: "ex-table" }, h("summary", {}, t("exTable")),
           h("div", { class: "scroll" }, h("table", { class: "eco-table" },
             h("thead", {}, h("tr", {}, h("th", {}, t("exPeriod")), ...["O", "H", "L", "C"].map(k => h("th", { class: "num" }, t("ex" + k))))),

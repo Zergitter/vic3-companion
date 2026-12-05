@@ -216,6 +216,15 @@ function ensureFixture() {
     assert.match(await row.innerText(), /40\s*\/\s*40/, "besetzte Stufen 40 / 40");
     assert.match(await row.innerText(), /Bessemer/);
     await shot("16_Gebaeude");
+    // Marktzugang: Staat 2 (80 %) ohne erforschte Eisenbahn -> Forschung empfohlen; Handelszentrum in Staat 1 mit Kapazitaet
+    await page.getByRole("button", { name: "Marktzugang", exact: true }).click();
+    assert.match(await page.locator(".access-view .fin-tiles").innerText(), /Staaten unter 100 %\s*1 von 133/);
+    assert.match(await page.locator(".acc-advice").first().innerText(), /2 · Eisenbahn erforschen/);
+    assert.equal(await page.locator(".acc-table").first().locator("tbody tr").first().getAttribute("data-state"), "2", "Staat unter 100 % zuerst");
+    await page.locator('[data-key="acc-issues"]').check();
+    assert.equal(await page.locator(".acc-table").first().locator("tbody tr").count(), 1, "nur mit Handlungsbedarf");
+    assert.match(await page.locator(".acc-table").nth(1).innerText(), /52 \/ 80/, "Handelszentrum: genutzt / Kapazitaet");
+    await shot("17_Marktzugang", { fullPage: true });
     // Staatsfinanzen: eigenes Land als Kennzahlen, alle Laender in der Tabelle
     await page.getByRole("button", { name: "Staatsfinanzen" }).click();
     assert.match(await page.locator(".fin-tiles").innerText(), /Goldreserven\s*£500 Tsd/);

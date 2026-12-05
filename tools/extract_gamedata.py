@@ -174,10 +174,16 @@ def extract(game, version, previous):
             if mk == "country_construction_add" and "construction" in goods:
                 out["construction"] = float(mv)
         # Handelszentren: Verfahren aendern die gehandelte Menge je Kapazitaet im Staat (state_trade_quantity_mult)
-        trade_mult = sum(float(mv) for scope in ("unscaled", "workforce_scaled", "level_scaled")
-                         for mk, mv in get(get(body, "state_modifiers", []), scope, []) or [] if mk == "state_trade_quantity_mult")
+        def state_mod(name):
+            return sum(float(mv) for scope in ("unscaled", "workforce_scaled", "level_scaled")
+                       for mk, mv in get(get(body, "state_modifiers", []), scope, []) or [] if mk == name)
+        trade_mult = state_mod("state_trade_quantity_mult")
+        # Eisenbahn und Hafen: Infrastruktur je voll besetzter Stufe; Handelszentrum: Handelskapazitaet je voll besetzter Stufe
+        # (im Spiel workforce_scaled, also x Besetzung)
+        infra, capacity = state_mod("state_infrastructure_add"), state_mod("state_trade_capacity_add")
         methods[key] = {**names(key, previous.get("methods", {}).get(key)), "in": inp, "out": out, "jobs": jobs,
                         **({"tradeQuantityMult": trade_mult} if trade_mult else {}),
+                        **({"infra": infra} if infra else {}), **({"tradeCapacity": capacity} if capacity else {}),
                         "tech": values(get(body, "unlocking_technologies")),
                         "needsAny": values(get(body, "unlocking_production_methods")),
                         "blocks": values(get(body, "disallowing_production_methods")),
@@ -196,15 +202,19 @@ def extract(game, version, previous):
             g = get(groups_raw.get(g, []), "parent_group")
         return seen
 
+    def inherited(g, key):
+        """Erster Wert von key entlang der Gruppenkette (eigene Gruppe vor Obergruppe)."""
+        for x in group_chain(g):
+            v = get(groups_raw.get(x, []), key)
+            if v is not None:
+                return v
+        return None
+
+    def subsistence(g):
+        return any(get(groups_raw.get(x, []), "is_subsistence") == "yes" for x in group_chain(g))
+
     def has_scale(g):
-        chain = group_chain(g)
-        if any("subsistence" in x for x in chain):
-            return False
-        for x in chain:
-            v = get(groups_raw.get(x, []), "economy_of_scale")
-            if v in ("yes", "no"):
-                return v == "yes"
-        return False
+        return not subsistence(g) and inherited(g, "economy_of_scale") == "yes"
 
     buildings = {}
     for key, body in buildings_raw.items():
@@ -225,7 +235,21 @@ def extract(game, version, previous):
                           "group": get(body, "building_group", ""),
                           # Subsistenzbetriebe, Goldfelder u. a. entstehen nicht durch Bau -> keine Quelle im Planer
                           **({"buildable": False} if get(body, "buildable") == "no" else {}),
+                          # nur in Kuestenstaaten (Haefen: port = yes bzw. potential = { is_coastal = yes })
+                          **({"coastal": True} if get(body, "port") == "yes" or get(get(body, "potential", []) or [], "is_coastal") == "yes" else {}),
                           **({"icon": old["icon"]} if "icon" in old else {})}
+
+    # Infrastrukturbedarf je Stufe fuer ALLE Gebaeudetypen (Gruppe, vererbt), auch ohne Warenausstoss (Kasernen, Haefen u. a.).
+    # Subsistenzbetriebe belasten die Infrastruktur nicht (am Klartext-Save 1.15.3 geprueft). Dient dem Save-Leser zum
+    # Erkennen des Bedarfsfelds je Staat (Marktzugang = Infrastruktur / Bedarf).
+    infra_usage = previous.get("infraUsage", {})
+    if groups_raw is not None:
+        infra_usage = {}
+        for key, body in buildings_raw.items():
+            g = get(body, "building_group", "")
+            v = num(inherited(g, "infrastructure_usage_per_level"))
+            if v and not subsistence(g):
+                infra_usage[key] = v
 
     techs = {}
     relevant_effect = re.compile(r"(_throughput_(add|mult)$|^goods_(input|output)_.+_(add|mult)$|^building_economy_of_scale_level_cap_add$)")
@@ -268,7 +292,7 @@ def extract(game, version, previous):
 
     return {**previous, "version": version, "countries": countries, "laws": laws, "source": f"Extrahiert aus den Spieldateien {version}",
             "goodsOrder": list(goods_raw),  # Dateireihenfolge = Warennummer in Spielstaenden
-            "goods": goods, "buildings": buildings, "methods": methods, "techs": techs}
+            "goods": goods, "buildings": buildings, "methods": methods, "techs": techs, "infraUsage": infra_usage}
 
 
 # ---------- Staaten, Staatsmerkmale, Konstanten ----------
@@ -343,6 +367,8 @@ def extract_world(roots, buildings, previous, de=None, en=None):
             t = [x for x in values(get(body, "traits")) if x in traits]
             if t:
                 entry["traits"] = t
+            if get(body, "naval_exit_id") is not None:  # Kuestenstaat: Hafen moeglich
+                entry["coastal"] = True
             if entry:
                 states[key] = entry
         out["states"] = states

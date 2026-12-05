@@ -43,6 +43,10 @@
         groups.get(b.type).push(b);
       }
       const upgradable = new Set(ups.map(u => u.building));
+      // Marktzugang unter 100 %: nur dieser Anteil von Kauf und Verkauf erreicht den Markt
+      const accessOf = Object.fromEntries((data.access?.states || []).map(s => [s.state, s.access]));
+      const accessPill = st => accessOf[st] === undefined ? null : h("span", { class: "pill warn", title: t("bldAccessTitle", { p: num(accessOf[st] * 100, 0) }) },
+        t("bldAccess", { p: num(accessOf[st] * 100, 0) }));
       const sorted = [...groups].map(([type, items]) => {
         const levels = items.reduce((s, b) => s + b.levels, 0);
         const staffedKnown = items.every(b => b.staffed !== null);
@@ -87,7 +91,7 @@
             h("tbody", {}, g.items.map(b => {
               const diff = b.pms.slice().sort().join("|") !== g.typical;
               return h("tr", { class: diff ? "diff" : null },
-                h("td", {}, pretty(b.stateName) || "#" + b.state),
+                h("td", {}, pretty(b.stateName) || "#" + b.state, accessPill(b.state)),
                 h("td", { class: "num" }, num(b.levels, 0)),
                 h("td", { class: "nowrap" }, staffCell(b)),
                 h("td", { class: "num" }, b.throughput === null ? "–" : pct(b.throughput - 1)),
@@ -102,6 +106,7 @@
     let worldAll = false;
     let finSort = { key: "gdp", dir: -1 }, finQuery = "";
     const exchange = root.V3.exchange(app);
+    const access = root.V3.accessView(app, { money: v => money(v), pretty });
     /** Geldbetraege kompakt: £7,73 Mio, £54,9 Tsd (EN: £7.73 M, £54.9 k). */
     function money(v) {
       if (v === null || v === undefined || !Number.isFinite(v)) return "–";
@@ -216,7 +221,7 @@
       const countryList = list => h("div", { class: "flow" }, list.slice(0, 3).map(([tag, v]) =>
         h("span", { class: "chip", title: cName(tag) }, h("span", {}, tag), h("b", { class: v < 0 ? "neg" : "pos" }, sign(v)))));
       return h("div", {},
-        h("p", { class: "muted small basis" }, t("worldIntro", { n: w.countries })),
+        h("p", { class: "muted small basis" }, t("worldIntro", { n: w.countries }) + (data.access ? " " + t("worldAccess") : "")),
         w.marketMembers?.length ? h("p", {}, h("b", {}, t("worldMarket")), " ", w.marketMembers.map(cName).join(", ")) : null,
         h("label", { class: "check" }, h("input", { type: "checkbox", checked: worldAll, "data-key": "world-all",
           onchange: e => { worldAll = e.target.checked; app.rerender(); } }), t("worldAll")),
@@ -348,11 +353,12 @@
         const used = new Set((data.buildings || []).flatMap(b => b.pms));
         const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
         const tabs = h("div", { class: "seg tabs", role: "group", style: "margin-bottom:1rem" },
-          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["access", t("ecoTabAccess")], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
             h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
               onclick: () => { tab = id; app.rerender(); } }, label)));
         if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
         if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
+        if (tab === "access") return h("div", { class: "economy-view" }, head, tabs, access.render(data));
         if (tab === "finance") return h("div", { class: "economy-view" }, head, tabs, financeSection(data));
         if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
         // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)
@@ -386,12 +392,19 @@
         const plan = eco.balancingPlan(model, bal, profile.plan.pms);
         const res = plan.targets.length ? solve(model, plan, profile.research) : null;
         const notProducible = bal.deficits.filter(r => !(model.producers[r.good] || []).length);
+        // Marktzugang (Infrastruktur / Bedarf je Staat): Kauf und Verkauf zaehlen im Markt nur mit diesem Anteil
+        const acc = data.access;
+        const accessNote = !acc ? "" : scope === "market" ? (acc.marketStates ? " " + t("ecoBasisAccessMarket", { n: acc.marketBelow, m: acc.marketStates }) : "")
+          : acc.states.length ? " " + t("ecoBasisAccess", { n: acc.states.length, owned: acc.owned, state: pretty(acc.states[0].stateName) || "#" + acc.states[0].state,
+            p: num(acc.states[0].access * 100, 0) }) : " " + t("ecoBasisAccessFull");
 
         return h("div", { class: "economy-view" }, head, tabs,
           h("div", { class: "eco-scope" }, scopeSwitch, popSwitch,
             h("p", { class: "muted small basis" }, (scope === "market" ? t("ecoBasisMarket", { members: members.map(cName).join(", ") }) : t("ecoBasis"))
               + (usePops ? " " + t(data.popFactor?.exact ? "ecoBasisPopsSave" : "ecoBasisPops") : scope === "market" ? " " + t("ecoNoPops") : "")
-              + (flows?.trade ? " " + t(flows.tradeSource === "save" ? "ecoBasisTradeSave" : "ecoBasisTrade") : usePops || scope === "market" ? " " + t("ecoNoTrade") : ""))),
+              + (flows?.trade ? " " + t(flows.tradeSource === "save" ? "ecoBasisTradeSave" : "ecoBasisTrade") : usePops || scope === "market" ? " " + t("ecoNoTrade") : "")
+              + accessNote,
+              acc?.list ? [" ", h("button", { type: "button", class: "link", "data-key": "eco-access-link", onclick: () => { tab = "access"; app.rerender(); } }, t("ecoAccessLink"))] : null)),
           h("div", { class: "eco-grid" },
             h("section", { class: "card" },
               h("h2", {}, t("ecoDeficits"), " ", h("span", { class: "count" }, bal.deficits.length)),
