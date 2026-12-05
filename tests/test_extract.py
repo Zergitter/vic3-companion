@@ -35,7 +35,17 @@ pmg_mining = { production_methods = { pm_picks } }
 building_steel_mill = { building_group = bg_heavy_industry unlocking_technologies = { steelworking }
 	production_method_groups = { pmg_base_building_steel_mill pmg_automation_building_steel_mill } }
 building_iron_mine = { building_group = bg_mining production_method_groups = { pmg_mining } }
+building_subsistence_farm = { building_group = bg_subsistence_agriculture production_method_groups = { pmg_mining } }
 building_barracks = { building_group = bg_military }
+""",
+    # Skaleneffekt kommt aus den Gebaeudegruppen (vererbt); Subsistenz bekommt ihn nie
+    "common/building_groups/00_bg.txt": """
+bg_manufacturing = { economy_of_scale = yes }
+bg_heavy_industry = { parent_group = bg_manufacturing }
+bg_extraction = { }
+bg_mining = { parent_group = bg_extraction economy_of_scale = yes }
+bg_agriculture = { economy_of_scale = yes }
+bg_subsistence_agriculture = { parent_group = bg_agriculture }
 """,
     "common/technology/technologies/p.txt": """
 steelworking = { era = era_1 category = production unlocking_technologies = { shaft_mining } }
@@ -75,7 +85,9 @@ class ExtractTest(unittest.TestCase):
         self.assertNotIn("building_barracks", b)
         self.assertEqual([g["methods"] for g in b["building_steel_mill"]["groups"]],
                          [["pm_blister_steel_process", "pm_bessemer_process"], ["pm_automation_disabled"]])
-        self.assertTrue(b["building_steel_mill"]["scale"])
+        self.assertTrue(b["building_steel_mill"]["scale"], "geerbt von bg_manufacturing")
+        self.assertTrue(b["building_iron_mine"]["scale"])
+        self.assertFalse(b["building_subsistence_farm"]["scale"], "Subsistenz trotz economy_of_scale der Obergruppe")
 
     def test_techs_and_keep(self):
         t = self.data["techs"]
@@ -110,7 +122,17 @@ sea_x = { }
 state_trait_good_coal = { modifier = { building_iron_mine_throughput_add = 0.1 } disabling_technologies = { future } }
 state_trait_harbor = { modifier = { state_trade_capacity_mult = 0.15 } }
 """,
-    "common/defines/00_defines.txt": "NEconomy = { PRICE_RANGE = 0.75 BUY_SELL_DIFF_AT_MAX_FACTOR = 2 # Kommentar\n }\n",
+    "common/defines/00_defines.txt": "NEconomy = { PRICE_RANGE = 0.75 BUY_SELL_DIFF_AT_MAX_FACTOR = 2 # Kommentar\n ECONOMY_OF_SCALE_START_LEVEL = 1 }\n"
+                                     "NPops = { DEPENDENT_CONSUMPTION_RATIO = 0.5 }\n",
+    "common/building_groups/00_bg.txt": "bg_agriculture = { }\nbg_staple_crops = { parent_group = bg_agriculture }\n",
+    "common/static_modifiers/00_code_static_modifiers.txt": """
+base_values = {
+	building_economy_of_scale_level_cap_add = 20
+	state_market_access_price_impact = 0.75
+	country_unrelated_add = 3
+}
+economy_of_scale = { building_throughput_add = 0.01 }
+""",
 }
 
 
@@ -134,8 +156,10 @@ class WorldTest(unittest.TestCase):
         self.assertEqual(tr["mods"], {"building_iron_mine_throughput_add": 0.1})
         self.assertEqual(tr["disabledBy"], ["future"])
         self.assertEqual(tr["en"], "Good Coal")
-        self.assertEqual(w["defines"], {"priceRange": 0.75, "buySellDiffAtMax": 2.0})
+        self.assertEqual(w["defines"], {"priceRange": 0.75, "buySellDiffAtMax": 2.0, "economyOfScaleStartLevel": 1.0, "dependentConsumptionRatio": 0.5})
         self.assertEqual(w["groupParents"], {"bg_staple_crops": "bg_agriculture"})
+        self.assertEqual(w["baseValues"], {"economyOfScaleCap": 20.0, "marketAccessPriceImpact": 0.75})
+        self.assertEqual(w["scale"], {"cap": 20.0, "perLevel": 0.01, "start": 1.0}, "Skaleneffekt aus den Spieldateien, nicht fest eingetragen")
 
 
 if __name__ == "__main__":

@@ -69,11 +69,9 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { binaryAutosave } = require("./binary_fixture.js");
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/gamedata.json"), "utf8"));
-const known = { buildings: new Set(Object.keys(data.buildings)), methods: new Set(Object.keys(data.methods)), techs: new Set(Object.keys(data.techs)),
-  goodsOrder: data.goodsOrder, outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(data.methods[pm]?.out || {}))),
-  goodsCost: Object.fromEntries(Object.entries(data.goods).map(([g, x]) => [g, x.cost || 0])),
-  baseOutput: pms => { const o = {}; for (const pm of pms) for (const [g, v] of Object.entries(data.methods[pm]?.out || {})) o[g] = (o[g] || 0) + v; return o; },
-  popNeeds: Object.fromEntries(Object.entries(data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])), buyPackages: data.buyPackages, popSizePackage: 10000 };
+const known = sg.knownFromData(data); // dieselbe Quelle wie in der App
+const cmOf = type => data.popTypes[type]?.consumptionMult ?? 1; // Kleinbauern kaufen nur einen Bruchteil am Markt
+const depR = data.defines.dependentConsumptionRatio, per = data.defines.popSizePackage;
 
 function expectedPrussia() {
   let iron = 0, logging = 0;
@@ -209,7 +207,7 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.population[1].unemployed, unemp1, "Arbeitslose = Pops ohne Arbeitsplatz");
     const want = { PRU: {}, all: {} };
     for (let p = 0; p < 300; p++) {
-      const x = popOf(p), c = x.wf + 0.5 * (x.size - x.wf);
+      const x = popOf(p), c = (x.wf + depR * (x.size - x.wf)) * cmOf(x.type);
       want.all[x.wealth] = (want.all[x.wealth] || 0) + c;
       if (x.state % 3 !== 0) want.PRU[x.wealth] = (want.PRU[x.wealth] || 0) + c;
     }
@@ -224,7 +222,7 @@ for (const seed of [42, 7, 2024]) {
     for (let p = 0; p < 300; p++) {
       const x = popOf(p);
       if (x.state % 3 === 0) continue;
-      const consumers = (x.wf + 0.5 * x.dep) / 10000, pk = data.buyPackages[x.wealth];
+      const consumers = (x.wf + depR * x.dep) * cmOf(x.type) / per, pk = data.buyPackages[x.wealth];
       for (const [need, def] of Object.entries(data.popNeeds)) {
         const val = pk?.[need]; if (!val) continue;
         const w = def.entries.map((e, i) => [e.goods, i === 0 ? 1 : 0.5]), sum = w.reduce((a, [, v]) => a + v, 0);
@@ -265,8 +263,7 @@ test("Datumskodierung: 1836.1.1 = 59883360 Stunden", () => {
 // Optional: echter Spielstand (wird nicht mitgeliefert). Aufruf z. B.:
 //   V3_REAL_SAVE="C:/.../save games/meinspiel.v3" V3_REAL_TAG=USA node --test tests/
 test("Echter Spielstand (nur mit V3_REAL_SAVE)", { skip: !process.env.V3_REAL_SAVE }, async () => {
-  const names = new Map(Object.entries(data.countries).flatMap(([t, c]) => [[c.de.toLowerCase(), t], [c.en.toLowerCase(), t]]));
-  const res = await sg.read(new Uint8Array(fs.readFileSync(process.env.V3_REAL_SAVE)), { inflate, known: { ...known, names } });
+  const res = await sg.read(new Uint8Array(fs.readFileSync(process.env.V3_REAL_SAVE)), { inflate, known });
   assert.ok(res.ok, JSON.stringify(res.diag));
   if (process.env.V3_REAL_TAG) assert.equal(res.detected, process.env.V3_REAL_TAG);
   assert.ok(res.research.length > 0 && Object.keys(res.existing).length > 0);

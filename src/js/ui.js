@@ -104,6 +104,25 @@
     return y + "." + (m + 1) + "." + (r + 1);
   }
 
-  const api = { h, icon, iconSrc, goodChip, techChip, render, debounce, toast, confirmButton, dayOf, dateOf };
+  /** Suchtext vergleichbar machen: ohne Akzente, klein ("Österreich" -> "osterreich"). */
+  const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  /** Landesname in der aktiven Sprache, sonst das Kuerzel. */
+  const countryName = (model, tag) => (Object.hasOwn(model.data.countries, tag) ? n(model.data.countries[tag]) : tag);
+
+  /**
+   * Sortierbarer Spaltenkopf: Klick sortiert nach key, erneuter Klick dreht die Richtung (Namen aufsteigend, Zahlen absteigend).
+   * sort = {key, dir}; onSort(neueSortierung); opts.prefix = data-key-Praefix, opts.cls = Zusatzklasse, opts.attrs = weitere Attribute.
+   */
+  function sortTh(sort, key, label, onSort, opts = {}) {
+    const on = sort.key === key;
+    return h("th", { class: (key === "name" ? "" : "num ") + "sortable" + (opts.cls ? " " + opts.cls : ""),
+      "aria-sort": on ? (sort.dir < 0 ? "descending" : "ascending") : null, ...(opts.attrs || {}) },
+      h("button", { type: "button", class: "link", "data-key": (opts.prefix || "sort-") + key,
+        onclick: () => onSort(on ? { key, dir: -sort.dir } : { key, dir: key === "name" ? 1 : -1 }) },
+        label, on ? (sort.dir < 0 ? " ▾" : " ▴") : ""));
+  }
+
+  const api = { h, icon, iconSrc, goodChip, techChip, render, debounce, toast, confirmButton, dayOf, dateOf, fold, countryName, sortTh };
   root.V3.ui = api;
 })(window);

@@ -138,11 +138,18 @@ test("Landesbonus aus dem Save fliesst in den Durchsatz ein", () => {
   assert.equal(row(res, "steel").throughput.country, 0.3);
 });
 
-test("Skaleneffekt: +1 % je Stufe ab der ersten (wie im Save gemessen)", () => {
-  const { scaleBonus } = require("../src/js/solver.js");
+test("Skaleneffekt: +1 % je besetzter Stufe ab der Schwelle, Werte aus den Spieldateien (wie im Save gemessen)", () => {
+  const { scaleBonus, scaleOf } = require("../src/js/solver.js");
+  assert.deepEqual(model.data.scale, { cap: 20, perLevel: 0.01, start: 1 }, "base_values, economy_of_scale, ECONOMY_OF_SCALE_START_LEVEL");
   assert.equal(scaleBonus(model, {}, [], "building_iron_mine", 1), 0.01);
   assert.equal(scaleBonus(model, {}, [], "building_iron_mine", 11), 0.11);
   assert.equal(scaleBonus(model, {}, [], "building_iron_mine", 50), 0.2);
+  assert.equal(scaleBonus(model, { scale: false }, [], "building_iron_mine", 11), 0, "abschaltbar");
+  // Save: eine Stufe, 0,79 besetzt -> +0,79 %; unter der Schwelle (0 Stufen) nichts
+  assert.ok(Math.abs(scaleOf(model, [], "building_urban_center", 1, 0.79) - 0.0079) < 1e-12);
+  assert.equal(scaleOf(model, [], "building_iron_mine", 0, 0), 0);
+  // Subsistenz: keine Gruppe mit economy_of_scale (am Save: Reisfelder +20 % unabhaengig von der Besetzung)
+  assert.equal(scaleOf(model, [], "building_subsistence_rice_farm", 52), 0);
 });
 
 // ---------- Wirtschaftsanalyse ----------
@@ -157,12 +164,18 @@ test("Landesbonus wird gemessen: Durchsatz minus Skaleneffekt minus Forschung", 
   assert.equal(mixed.building_textile_mill.max, 51);
 });
 
-test("Ueberschuss nur bei reinen Vorprodukten (nicht Artillerie/Konsumgueter), Engpaesse immer", () => {
-  const m = eco.balanceMap({ produced: { artillery: 200, steel: 100, clothes: 50, iron: 500 }, consumed: { artillery: 5, steel: 300, iron: 100, clothes: 0 } });
-  assert.equal(m.artillery, 0, "Armee verbraucht Artillerie zusaetzlich");
-  assert.equal(m.clothes, 0);
+test("Ueberschuss nur bei reinen Vorprodukten (aus den Beduerfnissen abgeleitet), Engpaesse immer", () => {
+  const inter = eco.intermediateOf(model);
+  assert.ok(inter("iron") && inter("artillery") && inter("tools"), "in keinem Beduerfnis");
+  assert.ok(!inter("clothes") && !inter("silk") && !inter("clippers"), "Pops kaufen Kleidung, Seide (Luxus) und Klipper (Mobilitaet)");
+  const flows = { produced: { artillery: 200, steel: 100, clothes: 50, iron: 500 }, consumed: { artillery: 5, steel: 300, iron: 100, clothes: 0 } };
+  const m = eco.balanceMap(flows, inter);
+  // Unterhalt der Armee verbrauchen die Logistikzentren; er steht als Gebaeudeverbrauch im Save
+  assert.equal(m.artillery, 195);
+  assert.equal(m.clothes, 0, "ohne Bevoelkerungskonsum ist ein Konsumgut-Ueberschuss nur scheinbar");
   assert.equal(m.steel, -200);
   assert.equal(m.iron, 400);
+  assert.equal(eco.balanceMap({ ...flows, pop: { clothes: 20 } }, inter).clothes, 30, "mit Bevoelkerungskonsum zaehlt er");
 });
 
 test("Gesetze: Sklaven-/Ausbeutungsverfahren werden nicht ungeprueft empfohlen", () => {
@@ -180,14 +193,14 @@ test("Gesetze: Sklaven-/Ausbeutungsverfahren werden nicht ungeprueft empfohlen",
 });
 
 test("Bilanz: Engpass, Ueberschuss und Endprodukt werden unterschieden", () => {
-  const bal = eco.balance({ produced: { steel: 100, iron: 500, clothes: 300 }, consumed: { steel: 400, iron: 200, coal: 50 } });
+  const bal = eco.balance({ produced: { steel: 100, iron: 500, clothes: 300 }, consumed: { steel: 400, iron: 200, coal: 50 } }, undefined, eco.intermediateOf(model));
   assert.deepEqual(bal.deficits.map(r => r.good), ["steel", "coal"]);
   assert.deepEqual(bal.surpluses.map(r => r.good), ["iron"]);
   assert.deepEqual(bal.finals.map(r => r.good), ["clothes"]);
 });
 
 test("Ausgleichsplan: Engpaesse als Ziele, Ueberschuesse angerechnet, eigene Verfahren", () => {
-  const bal = eco.balance({ produced: { steel: 100, iron: 500 }, consumed: { steel: 400, iron: 200 } });
+  const bal = eco.balance({ produced: { steel: 100, iron: 500 }, consumed: { steel: 400, iron: 200 } }, undefined, eco.intermediateOf(model));
   const plan = eco.balancingPlan(model, bal, { building_steel_mill: ["pm_automation_disabled", "pm_bessemer_process"] });
   assert.deepEqual(plan.targets, [{ good: "steel", amount: 300 }]);
   assert.deepEqual(plan.available, { iron: 300 });
@@ -248,11 +261,11 @@ test("Staerkster Standort wird aus den Save-Gebaeuden gewaehlt (Standortbonus oh
 
 test("Preisreaktion nach Spielformel: mehr Angebot senkt, mehr Nachfrage hebt den Preis", () => {
   // Stahl: Grundpreis 50, heute 77,5 (+55 %) bei Verkauf 1000 -> Kauf ~ 1733
-  const p1 = eco.priceAfter(50, 77.5, 1000, 700, 0);
+  const p1 = eco.priceAfter(50, 77.5, 1000, 700, 0, eco.priceParams(model));
   assert.ok(p1 < 77.5 && p1 > 50, String(p1));
-  assert.ok(eco.priceAfter(50, 77.5, 1000, 0, 500) > 77.5);
-  assert.equal(eco.priceAfter(50, 50, 1000, 0, 0), 50, "ausgeglichen bleibt Grundpreis");
-  assert.equal(eco.priceAfter(50, 20, 1000, 5000, 0), 12.5, "Untergrenze -75 %");
+  assert.ok(eco.priceAfter(50, 77.5, 1000, 0, 500, eco.priceParams(model)) > 77.5);
+  assert.equal(eco.priceAfter(50, 50, 1000, 0, 0, eco.priceParams(model)), 50, "ausgeglichen bleibt Grundpreis");
+  assert.equal(eco.priceAfter(50, 20, 1000, 5000, 0, eco.priceParams(model)), 12.5, "Untergrenze -75 %");
 });
 
 test("Baum der Lieferkette: jede Ware haengt unter ihrem groessten echten Verbraucher", () => {
@@ -305,7 +318,7 @@ test("Defizit ausgleichen: krumme Engpaesse werden aufgerundet und nicht doppelt
   assert.equal(eco.deficitOf(flows, "steel"), 1343);
   assert.equal(eco.deficitOf({ produced: { steel: 0 }, consumed: { steel: 1343 } }, "steel"), 1343, "ganze Zahl bleibt");
   assert.equal(eco.deficitOf(flows, "iron"), 0, "Ueberschuss ist kein Defizit");
-  const balance = eco.balanceMap(flows);
+  const balance = eco.balanceMap(flows, eco.intermediateOf(model));
   const targets = [{ good: "steel", amount: eco.deficitOf(flows, "steel"), deficit: true }];
   const res = solve(model, { targets, scale: false, balance: eco.balanceWithoutDeficitTargets(balance, targets) });
   const plain = solve(model, { targets: [{ good: "steel", amount: 1343 }], scale: false, balance });

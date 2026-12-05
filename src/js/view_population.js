@@ -7,12 +7,13 @@
   const { t, num, getLang } = root.V3.i18n;
   const NS = "http://www.w3.org/2000/svg";
 
-  // Reihenfolge je Schicht so gewaehlt, dass sich die Aufstiegswege moeglichst wenig kreuzen
-  const ROWS = [
-    ["upper", ["aristocrats", "capitalists"]],
-    ["middle", ["farmers", "shopkeepers", "clergymen", "officers", "bureaucrats", "academics", "engineers"]],
-    ["lower", ["peasants", "slaves", "laborers", "soldiers", "machinists", "clerks"]],
-  ];
+  // Schicht je Beruf kommt aus den Spieldaten (pop_types: strata). Fest ist nur die Reihenfolge innerhalb einer Schicht,
+  // so gewaehlt, dass sich die Aufstiegswege moeglichst wenig kreuzen; unbekannte Berufe (Mods) stehen alphabetisch dahinter.
+  const LAYOUT = ["aristocrats", "capitalists", "farmers", "shopkeepers", "clergymen", "officers", "bureaucrats", "academics", "engineers",
+    "peasants", "slaves", "laborers", "soldiers", "machinists", "clerks"];
+  const STRATA = ["upper", "middle", "lower"];
+  const rowsOf = popTypes => STRATA.map(st => [st, Object.keys(popTypes).filter(k => popTypes[k].strata === st)
+    .sort((a, b) => ((LAYOUT.indexOf(a) + 1 || 99) - (LAYOUT.indexOf(b) + 1 || 99)) || a.localeCompare(b))]);
   const W = 1200, BW = 150, BH = 100, ROW_Y = { upper: 46, middle: 258, lower: 470 }, H = 630;
 
   function s(tag, attrs, ...kids) {
@@ -28,8 +29,9 @@
     const P = () => model.data.popTypes || {};
     const nameOf = k => { const p = P()[k]; return p ? (getLang() === "en" ? p.en : p.de) : k; };
     const dec = x => num(x, x % 1 ? 2 : 0).replace(/^-/, "−");
-    // Subsistenz: Kleinbauern arbeiten auf Subsistenzhoefen, deren "Stellen" (5000 je Stufe Ackerland) keine offenen Stellen sind
-    const SUBSISTENCE = new Set(["peasants"]);
+    // Subsistenz: Berufe, die nie arbeitslos werden (pop_types: unemployment = no, im Spiel die Kleinbauern). Sie arbeiten auf
+    // Subsistenzhoefen, deren "Stellen" (je Stufe Ackerland) keine offenen Stellen sind.
+    const subsistence = () => Object.keys(P()).filter(k => P()[k].unemployment === false);
     const short = v => (v >= 1e6 ? num(v / 1e6, v >= 1e7 ? 1 : 2) + " " + t("unitM") : v >= 1e3 ? num(v / 1e3, v >= 1e4 ? 0 : 1) + " " + t("unitK") : num(v, 0));
 
     /** Stellen je Beruf: Stufen x Arbeitsplaetze der genutzten Verfahren, ueber alle Gebaeude deines Landes. */
@@ -60,25 +62,26 @@
     function edges() {
       const out = [];
       for (const [target, p] of Object.entries(P())) for (const [src, f] of Object.entries(p.qual?.favored || {})) out.push({ src, target, f });
-      // Ohne Qualifikation: Gebaeude stellen Kleinbauern aus Subsistenzhoefen als Arbeiter ein (can_always_hire)
-      const dflt = model.data.defines?.defaultPopType || "laborers";
-      if (P()[dflt]?.canAlwaysHire && P().peasants) out.push({ src: "peasants", target: dflt, f: null, hire: true });
+      // Ohne Qualifikation: Gebaeude stellen Subsistenz-Berufe (Kleinbauern) als Standardberuf (Arbeiter) ein (can_always_hire)
+      const dflt = model.data.defines?.defaultPopType;
+      if (P()[dflt]?.canAlwaysHire) for (const src of subsistence()) out.push({ src, target: dflt, f: null, hire: true });
       return out;
     }
     /** Herkunft ohne Qualifikation (Spieldateien: can_always_hire, unemployment_wealth, DEFAULT_POP_TYPE). */
     function origins(k) {
       const p = P()[k], out = [];
       if (!p) return out;
-      if (k === "slaves") return [t("popOriginSlaves")];
+      if (p.wageWeight === 0) return [t("popOriginSlaves")]; // unbezahlt (Sklaven): entstehen nicht durch Einstellung
       if (p.canAlwaysHire) out.push(root.V3.i18n.STRINGS["popOriginHire_" + k] ? t("popOriginHire_" + k) : t("popOriginHire"));
       if (p.unemploymentWealth) out.push(t("popOriginDemotion", { w: dec(p.unemploymentWealth) }));
-      if ((model.data.defines?.defaultPopType || "laborers") === k) out.push(t("popOriginDefault"));
+      if (model.data.defines?.defaultPopType === k) out.push(t("popOriginDefault"));
       return out;
     }
 
     function chart(data, wf, jobs) {
       const pos = {};
-      for (const [stratum, list] of ROWS) {
+      const rows = rowsOf(P());
+      for (const [stratum, list] of rows) {
         const gap = (W - list.length * BW) / (list.length + 1);
         list.forEach((k, i) => { pos[k] = { x: gap + i * (BW + gap), y: ROW_Y[stratum], stratum }; });
       }
@@ -87,7 +90,7 @@
         ["normal", "hi"].map(id => s("marker", { id: "pop-arrow-" + id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" },
           s("path", { d: "M0,0 L10,5 L0,10 z", class: "arrow " + id })))));
       // Schicht-Baender
-      for (const [stratum] of ROWS) {
+      for (const [stratum] of rows) {
         const y = ROW_Y[stratum];
         svg.append(s("rect", { x: 4, y: y - 34, width: W - 8, height: BH + 52, rx: 8, class: "band band-" + stratum }));
         svg.append(s("text", { x: 16, y: y - 14, class: "band-label" }, t("strata_" + stratum)));
@@ -153,7 +156,7 @@
         const nm = nameOf(k);
         box.append(s("text", { x: p.x + (ic ? 44 : 10), y: p.y + 27, class: "box-title" + (nm.length > 12 ? " long" : "") }, nm));
         box.append(s("text", { x: p.x + 10, y: p.y + 56, class: "box-line" }, t("popWorkforceShort") + " " + short(w)));
-        const sub = SUBSISTENCE.has(k);
+        const sub = subsistence().includes(k);
         box.append(s("text", { x: p.x + 10, y: p.y + 73, class: "box-line" }, sub ? t("popSubsistence") : t("popJobsShort") + " " + short(j)));
         const gap = j - w;
         if (!sub && j > 0 && gap > Math.max(500, j * 0.05)) box.append(s("text", { x: p.x + 10, y: p.y + 91, class: "box-line warn" }, t("popMissing", { n: short(gap) })));
@@ -202,7 +205,7 @@
             q && data.popTypes?.[k]?.qualified !== undefined ? [row(t("popQualified"), num(data.popTypes[k].qualified, 0)),
               h("p", { class: "muted small" }, t("popQualifiedNote"))] : null,
             data.popTypes?.[k] ? row(t("popSize"), num(data.popTypes[k].size || 0, 0)) : null,
-            SUBSISTENCE.has(k) ? row(t("popJobs"), t("popSubsistence")) : row(t("popJobs"), num(jobs[k] || 0, 0)),
+            subsistence().includes(k) ? row(t("popJobs"), t("popSubsistence")) : row(t("popJobs"), num(jobs[k] || 0, 0)),
             h("h3", {}, t("popTraits")),
             row(t("popWageWeight"), dec(p.wageWeight)),
             p.literacyTarget ? row(t("popLiteracyTarget"), num(p.literacyTarget * 100, 0) + " %") : null,

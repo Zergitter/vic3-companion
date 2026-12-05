@@ -32,8 +32,19 @@
   /**
    * Durchsatz-Bestandteile eines Gebaeudes (Anteile, 0.1 = +10 %), ohne Skaleneffekt.
    */
+  /** Durchsatz aus der Forschung fuer einen Gebaeudetyp: allgemein, Gebaeudetyp und seine Gebaeudegruppen (samt Obergruppen). */
+  function techThroughput(model, research, buildingId) {
+    let s = techSum(model, research, "building_throughput_add") + techSum(model, research, buildingId + "_throughput_add");
+    const seen = new Set();
+    for (let g = model.buildings[buildingId]?.group; g && !seen.has(g); g = model.data.groupParents?.[g]) {
+      seen.add(g);
+      s += techSum(model, research, "building_group_" + g + "_throughput_add");
+    }
+    return s;
+  }
+
   function throughputParts(model, plan, research, buildingId) {
-    const tech = techSum(model, research, "building_throughput_add") + techSum(model, research, buildingId + "_throughput_add");
+    const tech = techThroughput(model, research, buildingId);
     const global = (Number(plan.throughput?.global) || 0) / 100;
     const own = (Number(plan.throughput?.buildings?.[buildingId]) || 0) / 100;
     // Landesbonus laut Save (Gesetze, Firmen, Ereignisse, Staatsmerkmale – gemessen, ohne Forschung und Skaleneffekt)
@@ -45,10 +56,19 @@
     return model.data.scale.cap + techSum(model, research, "building_economy_of_scale_level_cap_add");
   }
 
+  /**
+   * Skaleneffekt: ab ECONOMY_OF_SCALE_START_LEVEL Stufen bringt jede besetzte Stufe (anteilig) perLevel Durchsatz, bis zur
+   * Obergrenze (Grundwert + Forschung). Nur Gebaeude, deren Gruppe economy_of_scale hat (keine Subsistenz).
+   * Am Save gemessen: 0,79 besetzte Stufen -> +0,79 %, 1 -> +1 %, 1,92 -> +1,92 %.
+   */
+  function scaleOf(model, research, buildingId, levels, staffed = levels) {
+    const s = model.data.scale;
+    if (!model.buildings[buildingId]?.scale || !(levels >= (s.start ?? 1))) return 0;
+    return Math.min(scaleCap(model, research), Math.max(0, staffed)) * s.perLevel;
+  }
+
   function scaleBonus(model, plan, research, buildingId, levels) {
-    if (plan.scale === false || !model.buildings[buildingId].scale) return 0;
-    const { perLevel, start } = model.data.scale;
-    return Math.min(scaleCap(model, research), Math.max(0, levels - start)) * perLevel;
+    return plan.scale === false ? 0 : scaleOf(model, research, buildingId, levels);
   }
 
   /** Quelle einer Ware im Plan: Gebaeude-ID oder "market". */
@@ -356,7 +376,7 @@
     return hi;
   }
 
-  const api = { solve, chainTree, throughputParts, scaleBonus, scaleCap, sourceOf, methodsOf, techSum, minLevels };
+  const api = { solve, chainTree, throughputParts, techThroughput, scaleOf, scaleBonus, scaleCap, sourceOf, methodsOf, techSum, minLevels };
   root.V3 = root.V3 || {};
   root.V3.solver = api;
   if (typeof module === "object" && module.exports) module.exports = api;

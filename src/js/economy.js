@@ -5,12 +5,18 @@
 (function (root) {
   "use strict";
 
-  /* Ueberschuesse duerfen nur bei reinen Vorprodukten angerechnet werden: Waren, die (nach unserem Wissen) nur von
-     Gebaeuden verbraucht werden. Bevoelkerung (Konsum, Heizen) und Militaer verbrauchen andere Waren zusaetzlich –
-     deren Verbrauch steht nicht im Save, ein "Ueberschuss" laut Gebaeudebilanz waere dort nur scheinbar.
-     Bewusst vorsichtig gewaehlt; Engpaesse werden dagegen immer angerechnet. */
-  const INTERMEDIATE = new Set(["iron", "lead", "sulfur", "copper", "hardwood", "rubber", "dye", "silk",
-    "engines", "steel", "tools", "explosives", "fertilizer", "clippers", "steamers"]);
+  /* Ohne Bevoelkerungskonsum duerfen Ueberschuesse nur bei reinen Vorprodukten angerechnet werden: Waren, die in keinem
+     Beduerfnis der Pops vorkommen (common/pop_needs). Den Unterhalt des Militaers verbrauchen Logistikzentren und Werften;
+     er steht als Gebaeudeverbrauch im Save. Engpaesse werden immer angerechnet. */
+  const intermediateCache = new WeakMap();
+  function intermediateOf(model) {
+    if (!intermediateCache.has(model)) {
+      const consumer = new Set(Object.values(model.data.popNeeds || {}).flatMap(n => n.entries.map(e => e.goods)));
+      intermediateCache.set(model, g => !!model.goods[g] && !consumer.has(g));
+    }
+    return intermediateCache.get(model);
+  }
+  const NONE = () => false;
   const MIN_GAP = 1;        // kleinere Fehlbetraege (pro Woche) ignorieren
   const MIN_SHARE = 0.02;   // ... und solche unter 2 % des Verbrauchs
 
@@ -23,7 +29,7 @@
    * flows.pop (optional): geschaetzter Bevoelkerungskonsum je Ware; zaehlt dann zum Verbrauch. Mit Bevoelkerung sind auch
    * Ueberschuesse bei Konsumguetern aussagekraeftig (ohne sie waere jeder Konsumgut-Ueberschuss nur scheinbar).
    */
-  function balance(flows, isKnown = () => true) {
+  function balance(flows, isKnown = () => true, isIntermediate = NONE) {
     const pops = flows.pop || null;
     const goods = new Set([...Object.keys(flows.produced || {}), ...Object.keys(flows.consumed || {}), ...Object.keys(pops || {}), ...Object.keys(flows.trade || {})].filter(isKnown));
     const rows = [];
@@ -39,7 +45,7 @@
       let kind = "balanced";
       if (buy <= 0) kind = "final";
       else if (-net >= MIN_GAP && -net >= buy * MIN_SHARE) kind = "deficit";
-      else if (net >= MIN_GAP && net >= buy * MIN_SHARE) kind = INTERMEDIATE.has(good) || pops ? "surplus" : "final";
+      else if (net >= MIN_GAP && net >= buy * MIN_SHARE) kind = isIntermediate(good) || pops ? "surplus" : "final";
       rows.push({ good, produced, consumed, buildings, pop, trade, net, coverage: buy > 0 ? sell / buy : null, kind });
     }
     return {
@@ -143,17 +149,20 @@
    * Stufe bis zur Obergrenze) minus Forschungsboni. Was bleibt, sind Gesetze, Firmen, Ereignisse, Staatsmerkmale usw.
    * Gewichtet nach Stufen; min/max zeigen Unterschiede zwischen Staaten.
    */
+  const solverOf = () => root.V3?.solver || (typeof require === "function" ? require("./solver.js") : null);
+  /** Standortbonus eines Gebaeudes laut Save: Durchsatz minus 1 minus Skaleneffekt minus Forschung (null ohne Messwerte). */
+  function residualOf(model, b, research) {
+    if (!model.buildings[b.type] || b.throughput === null || b.throughput === undefined || b.staffed === null || !b.levels) return null;
+    const solver = solverOf();
+    return b.throughput - 1 - solver.scaleOf(model, research, b.type, b.levels, b.staffed) - solver.techThroughput(model, research, b.type);
+  }
+
   function measureCountryBonus(model, buildings, research) {
-    const solver = root.V3?.solver || (typeof require === "function" ? require("./solver.js") : null);
     research = new Set(research || []);
-    const cap = solver.scaleCap(model, research);
-    const per = model.data.scale.perLevel;
     const acc = {};
     for (const b of buildings || []) {
-      if (!model.buildings[b.type] || b.throughput === null || b.throughput === undefined || b.staffed === null || !b.levels) continue;
-      const scale = model.buildings[b.type].scale ? Math.min(cap, Math.max(0, b.staffed - model.data.scale.start)) * per : 0;
-      const tech = solver.techSum(model, research, "building_throughput_add") + solver.techSum(model, research, b.type + "_throughput_add");
-      const residual = b.throughput - 1 - scale - tech;
+      const residual = residualOf(model, b, research);
+      if (residual === null) continue;
       const a = (acc[b.type] = acc[b.type] || { sum: 0, levels: 0, min: Infinity, max: -Infinity, sites: 0 });
       a.sum += residual * b.levels; a.levels += b.levels; a.sites++;
       a.min = Math.min(a.min, residual); a.max = Math.max(a.max, residual);
@@ -171,26 +180,18 @@
    * {type: {state, stateName, levels, staffed, residual}}; residual = Standortbonus ohne Skaleneffekt und Forschung.
    */
   function bestSites(model, buildings, research) {
-    const solver = root.V3?.solver || (typeof require === "function" ? require("./solver.js") : null);
     research = new Set(research || []);
-    const cap = solver.scaleCap(model, research);
-    const per = model.data.scale.perLevel;
     const out = {};
     for (const b of buildings || []) {
-      const def = model.buildings[b.type];
-      if (!def || b.throughput === null || b.throughput === undefined || b.staffed === null || !b.levels) continue;
-      const scale = def.scale ? Math.min(cap, Math.max(0, b.staffed - model.data.scale.start)) * per : 0;
-      const tech = solver.techSum(model, research, "building_throughput_add") + solver.techSum(model, research, b.type + "_throughput_add");
+      const residual = residualOf(model, b, research);
+      if (residual === null) continue;
       const cand = { state: b.state, stateName: b.stateName, levels: b.levels, staffed: b.staffed,
-        residual: Math.round((b.throughput - 1 - scale - tech) * 1000) / 1000, current: b.throughput };
+        residual: Math.round(residual * 1000) / 1000, current: b.throughput };
       const prev = out[b.type];
       if (!prev || cand.current > prev.current || (cand.current === prev.current && cand.levels > prev.levels)) out[b.type] = cand;
     }
     return out;
   }
-
-  // Gebaeude, die Rohstoffvorkommen brauchen (Bergbau, Landwirtschaft, Plantagen, Forst, Oel, Fischerei, Walfang)
-  const RESOURCE_GROUP = /^bg_(.*mining|agriculture|plantations|logging|oil_extraction|fishing|whaling|rubber|ranching|livestock)/;
 
   /** Arbeitsplaetze je Stufe fuer eine Verfahrenskombination (aus den Spieldateien). */
   function jobsPerLevel(model, pms) {
@@ -206,14 +207,12 @@
    * (Vorkommen bekannt); Kartendaten mit Vorkommen sind nicht im Save.
    */
   function siteOptions(model, type, pms, x, ctx) {
-    const solver = root.V3?.solver || (typeof require === "function" ? require("./solver.js") : null);
+    const solver = solverOf();
     const def = model.buildings[type];
     if (!def || !ctx.population) return [];
     const research = new Set(ctx.research || []);
-    const cap = solver.scaleCap(model, research);
-    const per = model.data.scale.perLevel;
-    const tech = solver.techSum(model, research, "building_throughput_add") + solver.techSum(model, research, type + "_throughput_add");
-    const scale = n => (def.scale ? Math.min(cap, Math.max(0, n - model.data.scale.start)) * per : 0);
+    const tech = solver.techThroughput(model, research, type);
+    const scale = n => solver.scaleOf(model, research, type, n);
     const jobs = jobsPerLevel(model, pms);
     const states = model.data.states || null;
     // Vorkommen aus map_data/state_regions: gedeckelt (Minen, Holz, Fischerei), Ackerland (Hoefe, Plantagen) oder entdeckbar (Oel, Gummi, Gold)
@@ -225,8 +224,8 @@
       if (st.discover?.[type]) return { kind: "discover", cap: st.discover[type].amount, undiscovered: st.discover[type].undiscovered };
       return null;
     };
-    const depositBound = !!states && Object.values(states).some(st => st.capped?.[type] !== undefined || st.arableB?.includes(type) || st.discover?.[type]);
-    const resourceBound = depositBound || (!states && RESOURCE_GROUP.test(def.group || ""));
+    // Rohstoffgebaeude: Typen mit Vorkommen in den Kartendaten (gedeckelt, Ackerland oder entdeckbar)
+    const resourceBound = !!states && Object.values(states).some(st => st.capped?.[type] !== undefined || st.arableB?.includes(type) || st.discover?.[type]);
     // Staatsmerkmale (z. B. "Appalachian Coal" +10 % Kohleminen); abgeschaltet durch erforschte Technologien
     const groups = []; for (let g = def.group; g && !groups.includes(g); g = model.data.groupParents?.[g]) groups.push(g);
     const traitsOf = sn => (states?.[sn]?.traits || []).map(k => [k, model.data.stateTraits?.[k]])
@@ -287,27 +286,32 @@
   }
 
   /**
-   * Marktpreis-Reaktion nach der Spielformel (common/defines: PRICE_RANGE, BUY_SELL_DIFF_AT_MAX_FACTOR):
-   *   Preis = Grundpreis x (1 + E x clamp((Kauf - Verkauf) / ((F - 1) x min(Kauf, Verkauf)), -1, +1)),  E = 0.75, F = 2
-   * Aus dem heutigen Preis und dem heutigen Verkauf (Ausstoss der Gebaeude im Markt) wird der Kauf geschaetzt;
-   * dann der Preis nach zusaetzlichem Angebot dS und zusaetzlicher Nachfrage dB berechnet.
+   * Preisformel des Spiels (common/defines: PRICE_RANGE = E, BUY_SELL_DIFF_AT_MAX_FACTOR = F):
+   *   Preis = Grundpreis x (1 + E x clamp((Kauf - Verkauf) / ((F - 1) x min(Kauf, Verkauf)), -1, +1))
    */
-  // Spieldatei common/defines: PRICE_RANGE = 0.75, BUY_SELL_DIFF_AT_MAX_FACTOR = 2 (Hoechstpreis, wenn Kauf = 2 x Verkauf)
-  const PRICE_ELASTICITY = 0.75, DIFF_AT_MAX = 2;
-  function priceAfter(base, price, sell, dSell, dBuy, elasticity = PRICE_ELASTICITY, diffAtMax = DIFF_AT_MAX) {
+  function priceParams(model) {
+    const d = model.data.defines || {};
+    return { range: d.priceRange, k: Math.max(1e-6, d.buySellDiffAtMax - 1) };
+  }
+  /** Umkehrung: Verhaeltnis Kauf / Verkauf, das zu einem Preis gehoert (am Anschlag: das Grenzverhaeltnis). */
+  function buySellRatio(price, base, p) {
+    const x = Math.max(-1, Math.min(1, (price / base - 1) / p.range));
+    return x >= 0 ? 1 + p.k * x : 1 / (1 - p.k * x);
+  }
+  /**
+   * Preis nach dem Bau: Aus dem heutigen Preis und dem heutigen Verkauf (Ausstoss der Gebaeude im Markt) wird der Kauf
+   * geschaetzt, dann der Preis nach zusaetzlichem Angebot dSell und zusaetzlicher Nachfrage dBuy berechnet.
+   */
+  function priceAfter(base, price, sell, dSell, dBuy, p) {
     if (!(base > 0) || !(price > 0) || !(sell > 0)) return price || null;
-    const k = Math.max(1e-6, diffAtMax - 1);
-    const x = Math.max(-1, Math.min(1, (price / base - 1) / elasticity));
-    // x = (B - S) / ((F - 1) x min(B, S))  ->  B schaetzen
-    const buy = x >= 0 ? sell * (1 + k * x) : sell / (1 - k * x);
-    const B = Math.max(0, buy + dBuy), S = Math.max(0, sell + dSell);
+    const B = Math.max(0, sell * buySellRatio(price, base, p) + dBuy), S = Math.max(0, sell + dSell);
     const m = Math.min(B, S);
-    const x2 = m > 0 ? Math.max(-1, Math.min(1, (B - S) / (k * m))) : (B > S ? 1 : -1);
-    return Math.round(base * (1 + elasticity * x2) * 100) / 100;
+    const x2 = m > 0 ? Math.max(-1, Math.min(1, (B - S) / (p.k * m))) : (B > S ? 1 : -1);
+    return Math.round(base * (1 + p.range * x2) * 100) / 100;
   }
 
-  /** Bilanz je Ware fuer den Planer: Engpaesse immer, Ueberschuesse nur bei reinen Vorprodukten. */
-  function balanceMap(flows) {
+  /** Bilanz je Ware fuer den Planer: Engpaesse immer, Ueberschuesse bei reinen Vorprodukten oder mit Bevoelkerungskonsum (wie balance()). */
+  function balanceMap(flows, isIntermediate = NONE) {
     const out = {};
     for (const g of new Set([...Object.keys(flows?.produced || {}), ...Object.keys(flows?.consumed || {}), ...Object.keys(flows?.pop || {}), ...Object.keys(flows?.trade || {})])) {
       const consumed = (flows.consumed?.[g] || 0) + (flows.pop?.[g] || 0);
@@ -315,7 +319,7 @@
       const net = Math.round(((flows.produced?.[g] || 0) - consumed + tr) * 10) / 10;
       // dieselben Schwellen wie balance(): Kleinstbetraege (Rundung, Rauschen) sind weder Engpass noch Ueberschuss
       if (Math.abs(net) < MIN_GAP || Math.abs(net) < (consumed + Math.max(0, -tr)) * MIN_SHARE) { out[g] = 0; continue; }
-      out[g] = net < 0 || INTERMEDIATE.has(g) ? net : 0;
+      out[g] = net < 0 || isIntermediate(g) || flows.pop ? net : 0;
     }
     return out;
   }
@@ -330,7 +334,7 @@
   function popDemandRaw(model, wealth, supply) {
     const pk = model.data.buyPackages, needs = model.data.popNeeds;
     if (!pk || !needs || !wealth) return null;
-    const per = model.data.defines?.popSizePackage || 10000;
+    const per = model.data.defines.popSizePackage;
     const needValue = {};
     for (const [w, consumers] of Object.entries(wealth)) {
       for (const [need, v] of Object.entries(pk[w] || {})) needValue[need] = (needValue[need] || 0) + consumers / per * v;
@@ -375,14 +379,12 @@
     }
     if (!(dem > 0)) return null;
     const global = avail / dem;
-    const range = model.data.defines?.priceRange ?? PRICE_ELASTICITY, F = (model.data.defines?.buySellDiffAtMax ?? DIFF_AT_MAX) - 1;
+    const pp = priceParams(model);
     const perGood = {};
     for (const [g, d] of Object.entries(raw)) {
       const w = world.goods[g], base = model.goods[g]?.cost, p = worldPrices?.[g];
       if (!w || !base || !p || !(w.wp > 0) || !(d > 0)) continue;
-      const x = Math.max(-1, Math.min(1, (p / base - 1) / range));
-      const buy = x >= 0 ? w.wp * (1 + F * x) : w.wp / (1 - F * x);
-      const pops = buy - (w.wc || 0);
+      const pops = w.wp * buySellRatio(p, base, pp) - (w.wc || 0);
       if (pops > 0) perGood[g] = Math.max(global * 0.2, Math.min(global * 3, pops / d)); // Ausreisser begrenzen
     }
     return { global, perGood };
@@ -420,9 +422,7 @@
   function ordersFromPrice(model, good, P, D, price) {
     const base = model.goods[good]?.cost;
     if (!base || !(price > 0) || !(P > 0 || D > 0)) return null;
-    const range = model.data.defines?.priceRange ?? PRICE_ELASTICITY, k = (model.data.defines?.buySellDiffAtMax ?? DIFF_AT_MAX) - 1;
-    const x = Math.max(-1, Math.min(1, (price / base - 1) / range));
-    const ratio = x >= 0 ? 1 + k * x : 1 / (1 - k * x); // Kauf / Verkauf
+    const ratio = buySellRatio(price, base, priceParams(model)); // Kauf / Verkauf
     if (P >= 0.5 * D && P > 0) return { sell: P, buy: P * ratio, mode: "supply" };
     return { sell: D / ratio, buy: D, mode: "demand" };
   }
@@ -451,7 +451,7 @@
     return { produced: economy.produced || {}, consumed: economy.consumed || {}, pop: usePops && economy.popConsumed ? economy.popConsumed : null };
   }
 
-  const api = { ordersFromPrice, marketTrade, economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, INTERMEDIATE };
+  const api = { priceParams, buySellRatio, ordersFromPrice, marketTrade, economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, intermediateOf, residualOf };
   root.V3 = root.V3 || {};
   root.V3.economy = api;
   if (typeof module === "object" && module.exports) module.exports = api;

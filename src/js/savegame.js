@@ -233,6 +233,9 @@
   const BT = { EQ: 0x0001, OPEN: 0x0003, CLOSE: 0x0004, I32: 0x000c, U32: 0x0014, F32: 0x000d, BOOL: 0x000e,
     STR: 0x000f, USTR: 0x0017, FIX: 0x0167, U64: 0x029c, I64: 0x0317 };
   const TAG = /^[A-Z][A-Z0-9]{2}$/;
+  // Datumskodierung im Save: Stunden seit Jahr -5000, 365-Tage-Jahre; 1836.1.1 (Spielbeginn) = 59883360
+  const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const HOURS_1836 = 59883360, HOURS_YEAR = 8760;
 
   function createBinaryReader(d) {
     const N = d.length;
@@ -308,7 +311,6 @@
 
   /** Datumswert: Stunden seit Jahr -5000, 365-Tage-Jahre (1836.1.1 = 59883360). */
   function decodeDate(h) {
-    const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     const days = Math.floor(h / 24);
     const year = Math.floor(days / 365) - 5000;
     let doy = days % 365, m = 0;
@@ -591,7 +593,6 @@
     //     (76,1 statt 68,0 Mio) und ist bei anderen Laendern um bis zu Faktor 5 daneben -> nur Ersatz ohne Verlauf.
     let GDPK = null, gdpStep = null;
     if (FIN) {
-      const START = 59883360; // 1836.1.1 in Stunden
       const seriesOf = v => {
         if (!B.isOpen(v)) return null;
         for (const a of B.inner(v)) {
@@ -601,7 +602,7 @@
             const f = B.inner(b.v);
             const list = f.find(x => x.k !== null && B.isOpen(x.v) && B.inner(x.v).length >= 2 && B.inner(x.v).every(i => i.k === null && B.U(i.v) === BT.FIX));
             const ints = f.filter(x => x.k !== null && B.isNum(x.v)).map(x => B.num(x.v));
-            const date = ints.find(n => n >= START && n <= START + 8760 * 200);
+            const date = ints.find(n => n >= HOURS_1836 && n <= HOURS_1836 + HOURS_YEAR * 200);
             const count = ints.find(n => n !== date && n >= 0 && n < 100000);
             if (!list || count === undefined) continue;
             const vals = B.inner(list.v).map(i => B.fix(i.v)), n = vals.length;
@@ -634,7 +635,7 @@
           const s = f ? seriesOf(f.v) : null;
           if (!s || !s.ordered.length) { finance[e.id].gdp = null; continue; }
           if (gdpStep === null && s.date !== undefined && s.count > 0) {
-            const st = Math.round((s.date - START) / 24 / s.count);
+            const st = Math.round((s.date - HOURS_1836) / 24 / s.count);
             gdpStep = st >= 1 && st <= 31 ? st : 7;
           }
           const o = s.ordered, back = Math.round(364 / (gdpStep || 7));
@@ -943,8 +944,8 @@
 
     // 5f) Bevoelkerung je Staat: Pops mit Beruf (Zeichenkette), Ort (Staat), Arbeitskraeften und Beschaeftigung je Gebaeude.
     //     Arbeitskraefte/Beschaeftigte stehen im Festkomma-Container UNskaliert (Wert x 100000 = Personen).
-    const POP_TYPES = new Set(["peasants", "laborers", "farmers", "machinists", "engineers", "shopkeepers", "clerks", "bureaucrats",
-      "clergymen", "officers", "soldiers", "academics", "aristocrats", "capitalists", "slaves"]);
+    // Berufe aus den Spieldaten (common/pop_types); ohne sie werden keine Pops gelesen
+    const POP_TYPES = new Set(known.popTypes || []);
     const statePop = {};
     const popWealth = {}; // Land -> Wohlstandsstufe -> Verbraucher (Arbeitskraefte + 0,5 x Angehoerige)
     const popByType = {}; // Land -> Beruf -> { workforce, size, employed }
@@ -1068,7 +1069,7 @@
         //   Wert bei (fast) allen Pops ein Schluessel dieses Blocks in ihrem Staat ist.
         let K_CULT, K_NEEDS = null, needIdx = null;
         const stateNeeds = {};
-        if (known.popNeeds && known.buyPackages && known.goodsOrder) {
+        if (known.popNeeds && known.buyPackages && known.goodsOrder && known.popSizePackage && known.dependentRatio !== null) {
           const needsOf = v => {
             if (!B.isOpen(v)) return null;
             const cults = B.inner(v);
@@ -1154,7 +1155,7 @@
               const pk = known.buyPackages[wealth];
               if (list && pk) {
                 needsHit++;
-                const consumers = (wf + (known.dependentRatio ?? 0.5) * dep) * (known.consumptionMult?.[type] ?? 1) / known.popSizePackage;
+                const consumers = (wf + known.dependentRatio * dep) * (known.consumptionMult?.[type] ?? 1) / known.popSizePackage;
                 const into = (popGoods[states[loc]] = popGoods[states[loc]] || {});
                 list.forEach((w, i) => {
                   const need = needIdx[i], val = need && pk[need];
@@ -1170,9 +1171,9 @@
             }
             // Verbraucher je Land und Wohlstandsstufe: Arbeitskraefte voll, Angehoerige zur Haelfte (DEPENDENT_CONSUMPTION_RATIO)
             // Kleinbauern kaufen nur einen Bruchteil ihres Pakets am Markt (pop_types: consumption_mult 0,05)
-            if (loc !== null && wealth >= 1 && size > 0 && states[loc] !== undefined) {
+            if (loc !== null && wealth >= 1 && size > 0 && states[loc] !== undefined && known.dependentRatio !== null) {
               const c = (popWealth[states[loc]] = popWealth[states[loc]] || {});
-              c[wealth] = (c[wealth] || 0) + (wf + (known.dependentRatio ?? 0.5) * dep) * (known.consumptionMult?.[type] ?? 1);
+              c[wealth] = (c[wealth] || 0) + (wf + known.dependentRatio * dep) * (known.consumptionMult?.[type] ?? 1);
             }
             if (loc !== null && type && states[loc] !== undefined) {
               const byT = (popByType[states[loc]] = popByType[states[loc]] || {});
@@ -1186,10 +1187,12 @@
                 tt.qualified += v;
               }
             }
-            if (loc === null || !type || type === "slaves") continue;
-            const s = (statePop[loc] = statePop[loc] || { workforce: 0, unemployed: 0, peasants: 0 });
+            // Freie Arbeitskraefte je Staat: Arbeitslose (ohne Arbeitsplatz) + Subsistenz-Berufe (von Gebaeuden anwerbbar);
+            // unbezahlte Berufe (Sklaven) lassen sich nicht ueber den Lohn anwerben
+            if (loc === null || !type || known.unpaidTypes.has(type)) continue;
+            const s = (statePop[loc] = statePop[loc] || { workforce: 0, unemployed: 0, subsistence: 0 });
             s.workforce += wf;
-            if (type === "peasants") s.peasants += wf;
+            if (known.subsistenceTypes.has(type)) s.subsistence += wf;
             else if (wp === null) s.unemployed += wf;
           }
           const h4 = k => (k === undefined ? null : "0x" + k.toString(16).padStart(4, "0"));
@@ -1228,7 +1231,6 @@
     //     Ringspeicher aus Festkommawerten (Preise im Preisrahmen). Schreibposition = Zaehler mod Laenge.
     let priceHistory = null;
     if (known.goodsCost && known.goodsOrder) {
-      const START = 59883360; // 1836.1.1 in Stunden
       const tryHistory = v => {
         const kids = B.inner(v).filter(c => c.k !== null && B.isNum(c.k) && B.isOpen(c.v));
         if (kids.length < 30) return null;
@@ -1241,7 +1243,7 @@
           const f = B.inner(c.v);
           const list = f.find(x => x.k !== null && B.isOpen(x.v) && B.inner(x.v).length >= 12 && B.inner(x.v).every(i => i.k === null && B.U(i.v) === BT.FIX));
           const ints = f.filter(x => x.k !== null && B.isNum(x.v)).map(x => B.num(x.v));
-          const date = ints.find(n => n >= START && n <= START + 8760 * 200);
+          const date = ints.find(n => n >= HOURS_1836 && n <= HOURS_1836 + HOURS_YEAR * 200);
           const count = ints.find(n => n !== date && n >= 0 && n < 100000);
           if (!list || date === undefined || count === undefined) continue;
           const vals = B.inner(list.v).map(i => B.fix(i.v));
@@ -1251,7 +1253,7 @@
           if (med >= base * 0.24 && med <= base * 1.76) ok++;
           goods[g] = ordered.map(x => Math.round(x * 100) / 100);
           end = date;
-          if (count > 0) step = Math.round((date - START) / 24 / count);
+          if (count > 0) step = Math.round((date - HOURS_1836) / 24 / count);
         }
         // Abstand der Werte in Tagen (im Spiel woechentlich); Unplausibles faellt auf 7 zurueck
         return ok >= 30 ? { end: decodeDate(end), endHours: end, stepDays: step >= 1 && step <= 31 ? step : 7, goods } : null;
@@ -1450,7 +1452,7 @@
           else if (!playerTag && TAG.test(s) && Object.values(countries).includes(s)) playerTag = s;
         } else if (!date && B.isNum(f.v)) {
           const h = B.num(f.v);
-          if (h >= 59883360 && h <= 59883360 + 8760 * 160) date = decodeDate(h);
+          if (h >= HOURS_1836 && h <= HOURS_1836 + HOURS_YEAR * 160) date = decodeDate(h);
         }
       }
     };
@@ -1624,7 +1626,7 @@
       const p = norm.statePop?.[st];
       if (!p) continue;
       population[st] = { stateName: norm.stateNames?.[st] || null, workforce: Math.round(p.workforce),
-        unemployed: Math.round(p.unemployed), peasants: Math.round(p.peasants), available: Math.round(p.unemployed + p.peasants) };
+        unemployed: Math.round(p.unemployed), subsistence: Math.round(p.subsistence || 0), available: Math.round(p.unemployed + (p.subsistence || 0)) };
     }
     let finance = null;
     if (norm.finance && Object.keys(norm.finance).length) {
@@ -1786,6 +1788,35 @@
     return Object.entries(levels).sort((a, b) => b[1] - a[1]).map(([tag, lv]) => ({ tag, levels: lv }));
   }
 
+  /**
+   * Was der Leser aus den Spieldaten wissen muss (data/gamedata.json): Namen von Gebaeuden, Verfahren, Technologien,
+   * Laendern, Warennummern und -preise, Berufe, Beduerfnisse, Kaufpakete und Defines. Eine Quelle fuer App und Tests.
+   */
+  function knownFromData(data) {
+    const methods = data.methods || {};
+    return {
+      buildings: new Set(Object.keys(data.buildings || {})), methods: new Set(Object.keys(methods)), techs: new Set(Object.keys(data.techs || {})),
+      names: new Map(Object.entries(data.countries || {}).flatMap(([tag, c]) => [[String(c.de).toLowerCase(), tag], [String(c.en).toLowerCase(), tag]])),
+      goodsOrder: data.goodsOrder || null,
+      goodsCost: Object.fromEntries(Object.entries(data.goods || {}).map(([g, x]) => [g, x.cost || 0])),
+      outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(methods[pm]?.out || {}))),
+      baseOutput: pms => {
+        const o = {};
+        for (const pm of pms) for (const [g, v] of Object.entries(methods[pm]?.out || {})) o[g] = (o[g] || 0) + v;
+        return o;
+      },
+      popTypes: Object.keys(data.popTypes || {}),
+      // Subsistenz-Berufe (koennen nicht arbeitslos werden: Kleinbauern) und unbezahlte (Lohngewicht 0: Sklaven)
+      subsistenceTypes: Object.keys(data.popTypes || {}).filter(k => data.popTypes[k].unemployment === false),
+      unpaidTypes: Object.keys(data.popTypes || {}).filter(k => data.popTypes[k].wageWeight === 0),
+      consumptionMult: Object.fromEntries(Object.entries(data.popTypes || {}).map(([k, p]) => [k, p.consumptionMult ?? 1])),
+      dependentRatio: data.defines?.dependentConsumptionRatio,
+      popNeeds: data.popNeeds ? Object.fromEntries(Object.entries(data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])) : null,
+      buyPackages: data.buyPackages || null,
+      popSizePackage: data.defines?.popSizePackage,
+    };
+  }
+
   const ANY = () => true;
   function knownSets(known) {
     const wrap = (set, re) => (set ? (s => set.has(s)) : (s => re.test(s)));
@@ -1799,10 +1830,12 @@
       outputsOf: known?.outputsOf || null, // PM-Liste -> Set der Erzeugnisse
       baseOutput: known?.baseOutput || null, // PM-Liste -> {Ware: Grundausstoss je Stufe}
       consumptionMult: known?.consumptionMult || null, // Beruf -> Anteil des Kaufpakets, der am Markt gekauft wird
-      dependentRatio: known?.dependentRatio ?? 0.5,
+      dependentRatio: known?.dependentRatio ?? null, // common/defines: DEPENDENT_CONSUMPTION_RATIO
+      popTypes: known?.popTypes || null, // Liste der Berufe (Schluessel aus common/pop_types)
+      subsistenceTypes: new Set(known?.subsistenceTypes || []), unpaidTypes: new Set(known?.unpaidTypes || []),
       popNeeds: known?.popNeeds || null, // Beduerfnis -> Liste der Waren (Zuordnung der pop_needs-Eintraege im Save)
       buyPackages: known?.buyPackages || null, // Wohlstand -> {Beduerfnis: Wert je popSizePackage Verbraucher}
-      popSizePackage: known?.popSizePackage || 10000,
+      popSizePackage: known?.popSizePackage ?? null, // common/defines: POP_SIZE_PACKAGE
     };
   }
 
@@ -1838,7 +1871,7 @@
     };
   }
 
-  const api = { read, extractBody, parse, analyzeText, analyzeBinary, createBinaryReader, decodeDate, looksBinary, zipEntries, findZipStart, readHeader };
+  const api = { read, knownFromData, extractBody, parse, analyzeText, analyzeBinary, createBinaryReader, decodeDate, looksBinary, zipEntries, findZipStart, readHeader };
   root.V3 = root.V3 || {};
   root.V3.savegame = api;
   if (typeof module === "object" && module.exports) module.exports = api;

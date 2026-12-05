@@ -1,7 +1,7 @@
 /* Ansicht "Spiele": neues Spiel je Land, gespeicherte Plaene, Sicherung, Spielstand einlesen. */
 (function (root) {
   "use strict";
-  const { h, toast, confirmButton } = root.V3.ui;
+  const { h, toast, confirmButton, fold } = root.V3.ui;
   const { t, n, num } = root.V3.i18n;
   const { newProfile } = root.V3.store;
 
@@ -23,7 +23,6 @@
     const BRAVE_FLAG = "brave://flags/#file-system-access-api";
 
     // ---- Laenderauswahl mit Suche (Name deutsch/englisch oder Kuerzel, ohne Ruecksicht auf Akzente) ----
-    const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const countryOf = tag => (Object.hasOwn(model.data.countries, tag) ? model.data.countries[tag] : null);
     const countryName = tag => { const c = countryOf(tag); return c ? n(c) : /^D\d\d$/.test(tag) ? t("dynamicCountry", { tag }) : tag; };
     const matches = (q, tag) => { const c = countryOf(tag); return !q || [tag, c && n(c), c?.en, c?.de].some(x => x && fold(x).includes(q)); };
@@ -129,22 +128,7 @@
     }
 
     function getKnown() {
-      return known || (known = { buildings: new Set(Object.keys(model.buildings)), methods: new Set(Object.keys(model.methods)),
-          techs: new Set(Object.keys(model.techs)),
-          names: new Map(Object.entries(model.data.countries).flatMap(([tag, c]) => [[c.de.toLowerCase(), tag], [c.en.toLowerCase(), tag]])),
-          goodsOrder: model.data.goodsOrder,
-          consumptionMult: Object.fromEntries(Object.entries(model.data.popTypes || {}).map(([k, p]) => [k, p.consumptionMult ?? 1])),
-          dependentRatio: model.data.defines?.dependentConsumptionRatio ?? 0.5,
-          popNeeds: model.data.popNeeds ? Object.fromEntries(Object.entries(model.data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])) : null,
-          buyPackages: model.data.buyPackages || null,
-          popSizePackage: model.data.defines?.popSizePackage || 10000,
-          goodsCost: Object.fromEntries(Object.entries(model.goods).map(([g, x]) => [g, x.cost || 0])),
-          outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(model.methods[pm]?.out || {}))),
-          baseOutput: pms => {
-            const o = {};
-            for (const pm of pms) for (const [g, v] of Object.entries(model.methods[pm]?.out || {})) o[g] = (o[g] || 0) + v;
-            return o;
-          } });
+      return known || (known = root.V3.savegame.knownFromData(model.data));
     }
     async function parseFile(file, preferTag) {
       const bytes = new Uint8Array(await file.arrayBuffer());
@@ -189,12 +173,19 @@
 
     // ---- Verlauf fuer die Boerse ----
     const dateKey = d => { const [y, m, dd] = String(d || "0.0.0").split(".").map(Number); return y * 10000 + (m || 0) * 100 + (dd || 0); };
-    /** Kurs, Angebot und Nachfrage deines Markts (und beobachteter fremder Maerkte) zu einem Save. */
+    /**
+     * Kurs, Angebot und Nachfrage deines Markts (und beobachteter fremder Maerkte) zu einem Save. Wie im Marktfenster des
+     * Spiels zaehlen Einfuhren zum Angebot und Ausfuhren zur Nachfrage (Handel der Handelszentren, seit 1.15 im Save).
+     */
     function snapshotOf(r, watch) {
       const snap = { date: r.date, price: {}, supply: {}, demand: {} };
-      for (const [g, w] of Object.entries(r.world?.goods || {})) {
+      const tr = r.savedTrade?.market || {}; // negativ = Einfuhr
+      const goods = r.world?.goods || {};
+      for (const g of new Set([...Object.keys(goods), ...Object.keys(tr)])) {
+        const w = goods[g] || {};
         if (Number.isFinite(w.price)) snap.price[g] = w.price;
-        snap.supply[g] = w.mp; snap.demand[g] = w.mc;
+        snap.supply[g] = (w.mp || 0) + Math.max(0, -(tr[g] || 0));
+        snap.demand[g] = (w.mc || 0) + Math.max(0, tr[g] || 0);
       }
       const others = Object.fromEntries((r.world?.markets || []).filter(m => watch.includes(m.leader))
         .map(m => [m.leader, { price: m.prices, supply: m.supply, demand: m.demand }]));

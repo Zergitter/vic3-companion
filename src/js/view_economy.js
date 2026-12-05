@@ -1,7 +1,7 @@
 /* Ansicht "Wirtschaft": Engpaesse, Ueberschuesse, bessere Verfahren und ein Ausgleichsplan – aus dem Spielstand. */
 (function (root) {
   "use strict";
-  const { h, icon, goodChip, toast } = root.V3.ui;
+  const { h, icon, goodChip, toast, fold, countryName, sortTh } = root.V3.ui;
   const { t, n, num, pct } = root.V3.i18n;
   const { solve } = root.V3.solver;
   const eco = root.V3.economy;
@@ -164,7 +164,6 @@
           h("div", { class: "fin-budget-grid" }, side(own.incomeItems, "finIncomeItems", "pos"), side(own.expenseItems, "finExpenseItems", "neg")),
           h("p", { class: "muted small" }, t("finBudgetNote")));
       })() : null;
-      const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const q = fold(finQuery.trim());
       const rows = list.filter(f => !q || fold(f.tag).includes(q) || fold(cName(f.tag)).includes(q))
         .sort((a, b) => {
@@ -173,10 +172,7 @@
         });
       const cols = [["name", t("finCountry")], ["gdp", t("finGdp")], ["reserves", t("finReserves")], ["debt", t("finDebt")],
         ["income", t("finIncome")], ["expenses", t("finExpenses")], ["balance", t("finBalance")]];
-      const th = ([key, label]) => h("th", { class: (key === "name" ? "" : "num ") + "sortable", "aria-sort": finSort.key === key ? (finSort.dir < 0 ? "descending" : "ascending") : null },
-        h("button", { type: "button", class: "link", "data-key": "fin-sort-" + key,
-          onclick: () => { finSort = finSort.key === key ? { key, dir: -finSort.dir } : { key, dir: key === "name" ? 1 : -1 }; app.rerender(); } },
-          label + (finSort.key === key ? (finSort.dir < 0 ? " ▾" : " ▴") : "")));
+      const th = ([key, label]) => sortTh(finSort, key, label, s => { finSort = s; app.rerender(); }, { prefix: "fin-sort-" });
       const swatch = tag => { const c = model.data.countries[tag]?.color || store.state.countryColors?.[tag];
         return h("span", { class: "swatch", style: Array.isArray(c) ? "background:rgb(" + c.join(" ") + ")" : null, "aria-hidden": "true" }); };
       return h("div", {},
@@ -199,7 +195,7 @@
               h("td", { class: "num" }, money(f.expenses)),
               h("td", { class: "num " + (f.balance < 0 ? "neg" : f.balance > 0 ? "pos" : "") }, (f.balance > 0 ? "+" : "") + money(f.balance)))))))));
     }
-    const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
+    const cName = tag => countryName(model, tag);
     const sign = v => (v > 0 ? "+" : "") + num(v, 0);
 
     /** Weltmarkt: Gebaeudebilanz aller Laender, dein Markt und wer Ueberschuss bzw. Engpass hat. */
@@ -377,7 +373,7 @@
           [["country", t("ecoScopeCountry")], ["market", t("ecoScopeMarket", { n: members.length })]].map(([id, label]) =>
             h("button", { type: "button", class: scope === id ? "on" : null, "aria-pressed": String(scope === id), "data-key": "scope-" + id,
               title: id === "market" ? members.map(cName).join(", ") : null, onclick: () => { scope = id; app.rerender(); } }, label))) : null;
-        const bal = eco.balance(flows, g => !!model.goods[g]);
+        const bal = eco.balance(flows, g => !!model.goods[g], eco.intermediateOf(model));
         const plan = eco.balancingPlan(model, bal, profile.plan.pms);
         const res = plan.targets.length ? solve(model, plan, profile.research) : null;
         const notProducible = bal.deficits.filter(r => !(model.producers[r.good] || []).length);

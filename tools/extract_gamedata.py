@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parents[1]
 # Ein Durchlauf: zuerst Zeichenketten (duerfen # enthalten), dann Kommentare, Klammern, Operatoren, Woerter
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|#[^\n]*|[{}]|[<>!?=]=|[<>=]|[^\s{}="#<>!?]+')
 OPERATORS = ("=", "?=", "<=", ">=", "<", ">", "!=", "==")
-NO_SCALE_GROUPS = {"bg_infrastructure", "bg_construction", "bg_manufacturing_infrastructure"}
 
 
 # ---------- Paradox-Skript ----------
@@ -180,6 +179,27 @@ def extract(game, version, previous):
                         "laws": values(get(body, "unlocking_laws")),
                         "blockingLaws": values(get(body, "disallowing_laws"))}
 
+    # Skaleneffekt je Gebaeudegruppe (common/building_groups): economy_of_scale = yes/no, an Untergruppen vererbt;
+    # laut Spiel nur fuer Nicht-Subsistenzgebaeude (am Save geprueft: Subsistenzhoefe haben keinen Skaleneffekt)
+    groups_raw = read_folder(common / "building_groups") if (common / "building_groups").exists() else None
+
+    def group_chain(g):
+        seen = []
+        while g and g not in seen and groups_raw is not None:
+            seen.append(g)
+            g = get(groups_raw.get(g, []), "parent_group")
+        return seen
+
+    def has_scale(g):
+        chain = group_chain(g)
+        if any("subsistence" in x for x in chain):
+            return False
+        for x in chain:
+            v = get(groups_raw.get(x, []), "economy_of_scale")
+            if v in ("yes", "no"):
+                return v == "yes"
+        return False
+
     buildings = {}
     for key, body in buildings_raw.items():
         if get(body, "unique") == "yes":
@@ -195,7 +215,7 @@ def extract(game, version, previous):
             continue  # Regierung, Militaer, Kolonien u. a. ohne Warenausstoss
         old = previous.get("buildings", {}).get(key, {})
         buildings[key] = {**names(key, old), "tech": values(get(body, "unlocking_technologies")), "groups": groups,
-                          "scale": old.get("scale", get(body, "building_group") not in NO_SCALE_GROUPS),
+                          "scale": has_scale(get(body, "building_group", "")) if groups_raw is not None else old.get("scale", True),
                           "group": get(body, "building_group", ""),
                           # Subsistenzbetriebe, Goldfelder u. a. entstehen nicht durch Bau -> keine Quelle im Planer
                           **({"buildable": False} if get(body, "buildable") == "no" else {}),
@@ -246,10 +266,16 @@ def extract(game, version, previous):
 
 
 # ---------- Staaten, Staatsmerkmale, Konstanten ----------
-# Ohne common/building_groups: bekannte Untergruppe (Merkmale fuer bg_agriculture gelten auch fuer Grundnahrungs-Hoefe)
-GROUP_PARENT_FALLBACK = {"bg_staple_crops": "bg_agriculture"}
 DEFINES = {"PRICE_RANGE": "priceRange", "BUY_SELL_DIFF_AT_MAX_FACTOR": "buySellDiffAtMax", "POP_SIZE_PACKAGE": "popSizePackage",
-           "GOODS_SHORTAGE_PENALTY_THRESHOLD": "shortagePenaltyThreshold", "ECONOMY_OF_SCALE_START_LEVEL": "economyOfScaleStartLevel"}
+           "MIN_GOODS_PRICE": "minGoodsPrice", "DEPENDENT_CONSUMPTION_RATIO": "dependentConsumptionRatio",
+           "QUALIFICATIONS_UPDATE_FACTOR": "qualificationsUpdateFactor", "EMPLOYMENT_PROPORTIONALITY_LIMIT": "employmentProportionalityLimit",
+           "GOODS_SHORTAGE_PENALTY_THRESHOLD": "shortagePenaltyThreshold", "GOODS_SHORTAGE_PENALTY_MIN": "shortagePenaltyMin",
+           "GOODS_SHORTAGE_PENALTY_MAX": "shortagePenaltyMax", "GOODS_SHORTAGE_PENALTY_MISSING_INPUTS": "shortagePenaltyMissingInputs",
+           "ECONOMY_OF_SCALE_START_LEVEL": "economyOfScaleStartLevel"}
+# Grundwerte jedes Landes/Staats aus common/static_modifiers (Block base_values), die der Atlas nutzt
+BASE_VALUES = {"building_economy_of_scale_level_cap_add": "economyOfScaleCap", "state_market_access_price_impact": "marketAccessPriceImpact",
+               "country_loan_interest_rate_add": "loanInterestRate", "country_max_weekly_construction_progress_add": "maxWeeklyConstructionProgress",
+               "state_literacy_growth_add": "literacyGrowth"}
 
 
 def find(roots, rel):
@@ -315,10 +341,8 @@ def extract_world(roots, buildings, previous, de=None, en=None):
                 states[key] = entry
         out["states"] = states
     folder = find(roots, "common/building_groups")
-    parents = dict(GROUP_PARENT_FALLBACK)
-    if folder:
-        parents = {k: get(v, "parent_group") for k, v in read_folder(folder).items() if get(v, "parent_group")}
-    out["groupParents"] = parents
+    out["groupParents"] = ({k: get(v, "parent_group") for k, v in read_folder(folder).items() if get(v, "parent_group")}
+                           if folder else previous.get("groupParents", {}))
     # Bevoelkerungsbedarf: Kaufpakete je Wohlstandsstufe (Bedarf je 10.000 Pops und Woche) und welche Waren ein Bedarf deckt
     folder = find(roots, "common/buy_packages")
     if folder:
@@ -355,6 +379,18 @@ def extract_world(roots, buildings, previous, de=None, en=None):
         for path in sorted(folder.glob("*.txt")):
             walk(parse(path.read_text(encoding="utf-8-sig")))
         out["defines"] = found
+    # Grundwerte und Skaleneffekt (common/static_modifiers): Obergrenze aus base_values, Bonus je Stufe aus economy_of_scale;
+    # ab ECONOMY_OF_SCALE_START_LEVEL Stufen zaehlt jede besetzte Stufe (anteilig) – am Save gemessen.
+    folder = find(roots, "common/static_modifiers")
+    if folder:
+        mods = read_folder(folder)
+        base = {k: num(v) for k, v in mods.get("base_values", []) if k in BASE_VALUES}
+        out["baseValues"] = {BASE_VALUES[k]: v for k, v in base.items()}
+        per = num(get(mods.get("economy_of_scale", []), "building_throughput_add"), None)
+        cap = out["baseValues"].get("economyOfScaleCap")
+        if per is not None and cap is not None:
+            start = out.get("defines", previous.get("defines", {})).get("economyOfScaleStartLevel", 1)
+            out["scale"] = {"cap": cap, "perLevel": per, "start": start}
     return out
 
 

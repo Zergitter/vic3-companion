@@ -6,7 +6,7 @@
    Je Bereich: meistgefragte Waren, Kerzenchart (gruen steigend, rot fallend) mit Angebot/Nachfrage, Kurszettel. */
 (function (root) {
   "use strict";
-  const { h, icon } = root.V3.ui;
+  const { h, icon, fold, countryName } = root.V3.ui;
   const { t, n, num } = root.V3.i18n;
   const { candleChart, toCandles, sparkline } = root.V3.chart;
 
@@ -19,7 +19,7 @@
     const state = { scope: "market", range: 52, query: "", foreign: null, selected: { market: null, world: null, foreign: null } };
     // Aufleuchten der Karten: je Bereich die zuletzt gezeigte Rangliste (Ware -> Kurs) und ihr Datenstand
     const seen = { market: null, world: null, foreign: null };
-    const cName = tag => (Object.hasOwn(model.data.countries, tag) ? n(model.data.countries[tag]) : tag);
+    const cName = tag => countryName(model, tag);
     /** Fremde Maerkte (ohne deinen), nach Wert der Nachfrage sortiert. */
     function foreignMarkets(data) {
       const value = m => Object.entries(m.demand || {}).reduce((a, [g, v]) => a + v * (m.prices?.[g] || model.goods[g]?.cost || 0), 0);
@@ -209,7 +209,6 @@
     }
 
     function ticker(list, scope) {
-      const fold = v => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
       const q = fold(state.query.trim());
       const shown = list.filter(x => !q || fold(n(model.goods[x.g])).includes(q) || fold(model.goods[x.g].en).includes(q) || fold(model.goods[x.g].de).includes(q) || x.g.includes(q))
         .sort((a, b) => b.value - a.value || n(model.goods[a.g]).localeCompare(n(model.goods[b.g])));

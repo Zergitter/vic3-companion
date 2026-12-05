@@ -66,7 +66,7 @@
     function effectivePlan(plan) {
       if (!saveMode()) return plan;
       return { ...plan, existing: {},
-        balance: plan.useCurrent !== false ? eco.balanceWithoutDeficitTargets(eco.balanceMap(eco.economyFlows(store.profile.economy, plan.usePops !== false)), plan.targets) : undefined,
+        balance: plan.useCurrent !== false ? eco.balanceWithoutDeficitTargets(eco.balanceMap(eco.economyFlows(store.profile.economy, plan.usePops !== false), eco.intermediateOf(model)), plan.targets) : undefined,
         countryBonus: plan.useCountryBonus !== false ? plan.countryBonus || {} : {},
         // Neubau als Ausbau des staerksten Standorts (Skaleneffekt aus alten + neuen Stufen, Mehrertrag der alten Stufen)
         sites: plan.expandSites !== false ? siteMap() : {} };
@@ -251,6 +251,7 @@
     function computePricesAfter(res) {
       const out = {};
       const world = store.profile.economy?.world?.goods || {};
+      const pp = eco.priceParams(model);
       for (const r of res.rows) {
         const w = world[r.good];
         const p0 = w?.price;
@@ -260,8 +261,7 @@
         // Ziele, die ein Defizit aus dem Save decken, sind schon heute Nachfrage im Markt -> nicht doppelt zaehlen
         const deficitTarget = (store.plan.targets || []).filter(tg => tg.deficit && tg.good === r.good).reduce((a, tg) => a + (Number(tg.amount) || 0), 0);
         const dBuy = Math.max(0, r.need - deficitTarget);
-        const d = model.data.defines || {};
-        out[r.good] = eco.priceAfter(model.goods[r.good]?.cost, p0, w.mp, dSell, dBuy, d.priceRange ?? 0.75, d.buySellDiffAtMax ?? 2);
+        out[r.good] = eco.priceAfter(model.goods[r.good]?.cost, p0, w.mp, dSell, dBuy, pp);
       }
       return out;
     }
@@ -269,7 +269,8 @@
       const p0 = priceNow(row.good), p1 = priceNew(row.good);
       if (!saveMode() || !p0) return null;
       const base = model.goods[row.good]?.cost;
-      return h("span", { class: "tp", title: t("priceAfterTitle", { base: num(base || 0, 0) }) },
+      const pp = eco.priceParams(model);
+      return h("span", { class: "tp", title: t("priceAfterTitle", { base: num(base || 0, 0), e: num(pp.range, 2), pct: num(pp.range * 100, 0) }) },
         t("priceRow", { p0: num(p0, 1) }) + (p1 && Math.abs(p1 - p0) >= 0.05 ? " → £" + num(p1, 1) : ""));
     }
     function marginInfo(row) {

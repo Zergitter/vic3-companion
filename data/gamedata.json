@@ -1,4 +1,11 @@
 {
+ "baseValues": {
+  "economyOfScaleCap": 20.0,
+  "literacyGrowth": 0.002,
+  "loanInterestRate": 0.2,
+  "marketAccessPriceImpact": 0.75,
+  "maxWeeklyConstructionProgress": 10.0
+ },
  "buildings": {
   "building_arms_industry": {
    "de": "Waffenfabriken",
@@ -1576,7 +1583,7 @@
      ]
     }
    ],
-   "scale": true,
+   "scale": false,
    "tech": []
   },
   "building_subsistence_fishing_village": {
@@ -1615,7 +1622,7 @@
      ]
     }
    ],
-   "scale": true,
+   "scale": false,
    "tech": []
   },
   "building_subsistence_orchard": {
@@ -1654,7 +1661,7 @@
      ]
     }
    ],
-   "scale": true,
+   "scale": false,
    "tech": []
   },
   "building_subsistence_pasture": {
@@ -1693,7 +1700,7 @@
      ]
     }
    ],
-   "scale": true,
+   "scale": false,
    "tech": []
   },
   "building_subsistence_rice_farm": {
@@ -1732,7 +1739,7 @@
      ]
     }
    ],
-   "scale": true,
+   "scale": false,
    "tech": []
   },
   "building_sugar_plantation": {
@@ -17791,9 +17798,16 @@
  "defines": {
   "buySellDiffAtMax": 2.0,
   "defaultPopType": "laborers",
+  "dependentConsumptionRatio": 0.5,
   "economyOfScaleStartLevel": 1.0,
+  "employmentProportionalityLimit": 0.1,
+  "minGoodsPrice": 1.0,
   "popSizePackage": 10000.0,
   "priceRange": 0.75,
+  "qualificationsUpdateFactor": 0.0003,
+  "shortagePenaltyMax": 0.5,
+  "shortagePenaltyMin": 0.05,
+  "shortagePenaltyMissingInputs": 0.75,
   "shortagePenaltyThreshold": 0.5
  },
  "goods": {
@@ -30110,7 +30124,7 @@
  "scale": {
   "cap": 20.0,
   "perLevel": 0.01,
-  "start": 0
+  "start": 1.0
  },
  "shipGroups": {
   "ship_group_capital_ships": {

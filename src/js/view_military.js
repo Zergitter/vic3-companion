@@ -1,8 +1,8 @@
 /* Wirtschaft -> Armee / Flotte: Verbaende deines Landes mit Art und Anzahl der Einheiten, dazu alle Laender im Vergleich. */
 (function (root) {
   "use strict";
-  const { h, iconSrc } = root.V3.ui;
-  const { t, n, num, getLang } = root.V3.i18n;
+  const { h, iconSrc, fold, countryName, sortTh } = root.V3.ui;
+  const { t, num, getLang } = root.V3.i18n;
   const U = root.V3.units;
 
   root.V3.military = function createMilitary(app) {
@@ -12,7 +12,7 @@
     let query = "";
     let matrix = "groups"; // Laendervergleich: "groups" (je Gattung) oder "types" (je Einheiten-/Schiffstyp)
     let picked = null; // Land, dessen Verbaende oben stehen (null = dein Land); gilt fuer Armee und Flotte
-    const cName = tag => (model.data.countries[tag] ? n(model.data.countries[tag]) : tag);
+    const cName = tag => countryName(model, tag);
     const sum = m => Object.values(m || {}).reduce((a, v) => a + v, 0);
 
     /** Gestapelter Balken je Gattung (feste Farbe je Gattung, 2px Luecke, Tooltip je Abschnitt). */
@@ -115,15 +115,11 @@
       const byGroupOf = new Map(withAny.map(c => [c.tag, groupsOf(c[mapKey] || {}, kind)]));
       const valOf = (c, key) => key.startsWith("t:") ? (c[mapKey]?.[key.slice(2)] || 0)
         : key.startsWith("g:") ? (byGroupOf.get(c.tag)?.[key.slice(2)] || 0) : (c[key] || 0);
-      const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const q = fold(query.trim());
       const all = withAny.filter(c => !q || fold(c.tag).includes(q) || fold(cName(c.tag)).includes(q))
         .sort((a, b) => sort.key === "name" ? sort.dir * cName(a.tag).localeCompare(cName(b.tag)) : sort.dir * (valOf(a, sort.key) - valOf(b, sort.key)));
-      const th = (key, label, extra = {}, cls = "") => h("th", { class: (key === "name" ? "" : "num ") + "sortable" + (cls ? " " + cls : ""),
-        "aria-sort": sort.key === key ? (sort.dir < 0 ? "descending" : "ascending") : null, ...extra },
-        h("button", { type: "button", class: "link", "data-key": "mil-sort-" + key,
-          onclick: () => { sorts[kind] = sort.key === key ? { key, dir: -sort.dir } : { key, dir: key === "name" ? 1 : -1 }; app.rerender(); } },
-          label, sort.key === key ? (sort.dir < 0 ? " ▾" : " ▴") : ""));
+      const th = (key, label, extra = {}, cls = "") => sortTh(sort, key, label, s => { sorts[kind] = s; app.rerender(); },
+        { prefix: "mil-sort-", cls, attrs: extra });
       const ranked = withAny.slice().sort((a, b) => b[totalKey] - a[totalKey]);
       const own = ranked.findIndex(c => c.tag === data.country);
       // Zwei Sichten: Gattungen (kompakt, mit Balken fuer Staerke und Mischung) oder jeder einzelne Typ
