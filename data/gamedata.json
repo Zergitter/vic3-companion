@@ -17790,6 +17790,7 @@
  },
  "defines": {
   "buySellDiffAtMax": 2.0,
+  "defaultPopType": "laborers",
   "economyOfScaleStartLevel": 1.0,
   "popSizePackage": 10000.0,
   "priceRange": 0.75,
@@ -29625,6 +29626,7 @@
  },
  "popTypes": {
   "academics": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Akademiker",
    "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Akademiker werden. Das Potenzial erhöht sich durch bessere Alphabetisierung und größeren Wohlstand. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Büroangestellte und Aristokraten haben es besonders leicht, Akademiker zu werden.",
@@ -29659,10 +29661,12 @@
    },
    "strata": "middle",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 4.0,
    "workingAdultRatio": null
   },
   "aristocrats": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Aristokraten",
    "descDe": "Nur Pops mit einem angemessenen Wohlstand können Aristokraten werden. Das Potenzial erhöht sich durch größeren Wohlstand und in geringerem Maße auch durch bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Offiziere und Bürokraten haben es besonders leicht, Aristokraten zu werden.",
@@ -29699,10 +29703,12 @@
    },
    "strata": "upper",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 5.0,
    "workingAdultRatio": 0.2
   },
   "bureaucrats": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Bürokraten",
    "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Bürokraten werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Haben sie sowohl eine Kultur als auch eine Religion mit hoher Akzeptanz, geht es hingegen schneller. Büroangestellte und Kleriker haben es besonders leicht, Bürokraten zu werden.",
@@ -29749,10 +29755,12 @@
    },
    "strata": "middle",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 4.0,
    "workingAdultRatio": null
   },
   "capitalists": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Kapitalisten",
    "descDe": "Nur Pops mit einem angemessenen Wohlstand können Kapitalisten werden. Das Potenzial erhöht sich durch größeren Wohlstand und bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Verkäufer und Ingenieure haben es besonders leicht, Kapitalisten zu werden.",
@@ -29787,10 +29795,12 @@
    },
    "strata": "upper",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 5.0,
    "workingAdultRatio": null
   },
   "clergymen": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Kleriker",
    "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Kleriker werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Haben sie eine Religion mit hoher Akzeptanz, geht es hingegen schneller. Akademiker und Aristokraten haben es besonders leicht, Kleriker zu werden.",
@@ -29837,10 +29847,12 @@
    },
    "strata": "middle",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 3.0,
    "workingAdultRatio": null
   },
   "clerks": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Büroangestellte",
    "descDe": "Alle Pops können Büroangestellte werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Arbeiter haben es besonders leicht, Büroangestellte zu werden.",
@@ -29861,10 +29873,12 @@
    },
    "strata": "lower",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 1.5,
    "workingAdultRatio": null
   },
   "engineers": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Ingenieure",
    "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Ingenieure werden. Das Potenzial erhöht sich durch größeren Wohlstand und bessere Alphabetisierung. Büroangestellte und Maschinisten haben es besonders leicht, Ingenieure zu werden.",
@@ -29892,10 +29906,12 @@
    },
    "strata": "middle",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 3.0,
    "workingAdultRatio": null
   },
   "farmers": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Landwirte",
    "descDe": "Alle Pops können Landwirte werden. Das Potenzial erhöht sich durch größeren Wohlstand. Bauern und Arbeiter haben es besonders leicht, Landwirte zu werden.",
@@ -29917,10 +29933,12 @@
    },
    "strata": "middle",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 2.0,
    "workingAdultRatio": null
   },
   "laborers": {
+   "canAlwaysHire": true,
    "consumptionMult": 1.0,
    "de": "Arbeiter",
    "educationAccess": 0.0,
@@ -29930,10 +29948,12 @@
    "qual": null,
    "strata": "lower",
    "unemployment": true,
+   "unemploymentWealth": 10.0,
    "wageWeight": 1.0,
    "workingAdultRatio": null
   },
   "machinists": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Maschinisten",
    "descDe": "Pops mit minimaler Alphabetisierung können Maschinisten werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Arbeiter haben es besonders leicht, Maschinisten zu werden.",
@@ -29954,10 +29974,12 @@
    },
    "strata": "lower",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 1.5,
    "workingAdultRatio": null
   },
   "officers": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Offiziere",
    "descDe": "Nur Soldaten oder Pops einer Kultur mit hoher Akzeptanz können Offiziere werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Aristokraten haben es besonders leicht, Offiziere zu werden.",
@@ -30008,10 +30030,12 @@
    },
    "strata": "middle",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 5.0,
    "workingAdultRatio": null
   },
   "peasants": {
+   "canAlwaysHire": true,
    "consumptionMult": 0.05,
    "de": "Bauern",
    "educationAccess": 0.0,
@@ -30021,10 +30045,12 @@
    "qual": null,
    "strata": "lower",
    "unemployment": false,
+   "unemploymentWealth": null,
    "wageWeight": 0.2,
    "workingAdultRatio": null
   },
   "shopkeepers": {
+   "canAlwaysHire": false,
    "consumptionMult": 1.0,
    "de": "Verkäufer",
    "descDe": "Pops mit gewissem Wohlstand können Verkäufer werden. Das Potenzial erhöht sich durch höheren Wohlstand. Büroangestellte und Landwirte haben es besonders leicht, Verkäufer zu werden.",
@@ -30046,10 +30072,12 @@
    },
    "strata": "middle",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 3.0,
    "workingAdultRatio": null
   },
   "slaves": {
+   "canAlwaysHire": true,
    "consumptionMult": 1.0,
    "de": "Sklaven",
    "educationAccess": 0.0,
@@ -30059,10 +30087,12 @@
    "qual": null,
    "strata": "lower",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 0.0,
    "workingAdultRatio": 0.5
   },
   "soldiers": {
+   "canAlwaysHire": true,
    "consumptionMult": 1.0,
    "de": "Soldaten",
    "educationAccess": 0.0,
@@ -30072,6 +30102,7 @@
    "qual": null,
    "strata": "lower",
    "unemployment": true,
+   "unemploymentWealth": null,
    "wageWeight": 1.5,
    "workingAdultRatio": null
   }

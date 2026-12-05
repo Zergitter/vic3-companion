@@ -676,3 +676,6 @@ html[data-theme="modern"] .down, html[data-theme="victorian"] .down { color: #ef
 .mil-world tr.picked td:first-child { box-shadow: inset 2px 0 0 var(--gold), inset 0 1px 0 var(--gold), inset 0 -1px 0 var(--gold); }
 .mil-pick { color: var(--text); text-align: left; }
 @media (max-width: 820px) { .mil-types th:nth-child(2), .mil-types td:nth-child(2) { display: none; } .mil-track { width: 80px; } }
+.pop-chart .edge.hire { stroke-dasharray: 5 4; }
+.pop-chart .edge-tag.demote { stroke: var(--muted); }
+.pop-chart .edge-tag.demote.on { stroke: var(--gold); }

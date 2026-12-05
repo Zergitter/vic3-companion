@@ -350,6 +350,8 @@ def extract_world(roots, buildings, previous, de=None, en=None):
                     walk(v)
                 elif k in DEFINES:
                     found[DEFINES[k]] = num(v)
+                elif k == "DEFAULT_POP_TYPE":  # Beruf fuer Zuwanderer und neu erzeugte Pops
+                    found["defaultPopType"] = v
         for path in sorted(folder.glob("*.txt")):
             walk(parse(path.read_text(encoding="utf-8-sig")))
         out["defines"] = found
@@ -531,6 +533,9 @@ def extract_people(roots, de, en):
                      "workingAdultRatio": num(get(body, "working_adult_ratio", 0)) or None,
                      "consumptionMult": num(get(body, "consumption_mult", 1)),
                      "unemployment": get(body, "unemployment") == "yes", "icon": icon_id("p_", get(body, "texture")),
+                     # ohne Qualifikation einstellbar; Arbeitslose mit Wohlstand <= unemploymentWealth wechseln in diesen Beruf
+                     "canAlwaysHire": get(body, "can_always_hire") == "yes",
+                     "unemploymentWealth": num(get(body, "unemployment_wealth")) if get(body, "unemployment_wealth") else None,
                      "qual": qualification(q, de, en) if isinstance(q, list) and q else None}
             if desc:
                 entry["descDe"], entry["descEn"] = loc_clean(de.get(desc), de), loc_clean(en.get(desc), en)

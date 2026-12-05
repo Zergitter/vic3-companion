@@ -238,6 +238,15 @@ function ensureFixture() {
     assert.match(det, /Alphabetisierung > 20 %/);
     assert.match(det, /Maschinisten ×5/);
     assert.ok(await page.locator(".pop-edges .edge.hi").count() >= 3, "Wege von und nach Ingenieuren hervorgehoben");
+    // Arbeiter: Herkunft ohne Qualifikation (Einstellung aus Kleinbauern, Abstieg, Zuwanderer)
+    await page.locator('.pop-box[data-pop="laborers"]').click();
+    const lab = await page.locator(".pop-detail").innerText();
+    assert.match(lab, /Herkunft/);
+    assert.match(lab, /meist Kleinbauern/);
+    assert.match(lab, /Wohlstand auf 10 oder darunter/);
+    assert.match(lab, /Zuwanderer/);
+    assert.equal(await page.locator('.pop-edges .edge.hire.hi[data-edge="peasants>laborers"]').count(), 1, "gestrichelter Pfeil Kleinbauern -> Arbeiter");
+    await page.locator('.pop-box[data-pop="engineers"]').click();
     await page.locator('[data-key="pop-go-machinists"]').click();
     assert.match(await page.locator(".pop-detail h2").innerText(), /Maschinisten/);
     await shot("42_Bevoelkerung");

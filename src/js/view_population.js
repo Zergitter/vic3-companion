@@ -60,6 +60,19 @@
     function edges() {
       const out = [];
       for (const [target, p] of Object.entries(P())) for (const [src, f] of Object.entries(p.qual?.favored || {})) out.push({ src, target, f });
+      // Ohne Qualifikation: Gebaeude stellen Kleinbauern aus Subsistenzhoefen als Arbeiter ein (can_always_hire)
+      const dflt = model.data.defines?.defaultPopType || "laborers";
+      if (P()[dflt]?.canAlwaysHire && P().peasants) out.push({ src: "peasants", target: dflt, f: null, hire: true });
+      return out;
+    }
+    /** Herkunft ohne Qualifikation (Spieldateien: can_always_hire, unemployment_wealth, DEFAULT_POP_TYPE). */
+    function origins(k) {
+      const p = P()[k], out = [];
+      if (!p) return out;
+      if (k === "slaves") return [t("popOriginSlaves")];
+      if (p.canAlwaysHire) out.push(root.V3.i18n.STRINGS["popOriginHire_" + k] ? t("popOriginHire_" + k) : t("popOriginHire"));
+      if (p.unemploymentWealth) out.push(t("popOriginDemotion", { w: dec(p.unemploymentWealth) }));
+      if ((model.data.defines?.defaultPopType || "laborers") === k) out.push(t("popOriginDefault"));
       return out;
     }
 
@@ -105,17 +118,29 @@
         if (e.kind === "same") { const dip = 26 + Math.abs(x2 - x1) * 0.06; d = `M${x1},${y1} C${x1},${y1 + dip} ${x2},${y2 + dip} ${x2},${y2 + 2}`; }
         else { const my = (y1 + y2) / 2; d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2 + (e.sb === "bottom" ? 2 : -2)}`; }
         const on = selected && (e.src === selected || e.target === selected);
-        const path = s("path", { d, class: "edge" + (on ? " hi" : "") + (selected && !on ? " dim" : ""), "marker-end": "url(#pop-arrow-" + (on ? "hi" : "normal") + ")",
+        const path = s("path", { d, class: "edge" + (e.hire ? " hire" : "") + (on ? " hi" : "") + (selected && !on ? " dim" : ""), "marker-end": "url(#pop-arrow-" + (on ? "hi" : "normal") + ")",
           "data-edge": e.src + ">" + e.target });
-        path.append(s("title", {}, nameOf(e.src) + " → " + nameOf(e.target) + ": ×" + dec(e.f)));
+        path.append(s("title", {}, nameOf(e.src) + " → " + nameOf(e.target) + ": " + (e.hire ? t("popHireEdge") : "×" + dec(e.f))));
         g.append(path);
         if (on) {
+          const label = e.hire ? t("popHireEdge") : "×" + dec(e.f), tw = e.hire ? 8 + label.length * 6.4 : 32;
           const lx = (x1 + x2) / 2, ly = e.kind === "same" ? y1 + 22 + Math.abs(x2 - x1) * 0.045 : (y1 + y2) / 2;
-          g.append(s("rect", { x: lx - 16, y: ly - 10, width: 32, height: 18, rx: 4, class: "edge-tag" }));
-          g.append(s("text", { x: lx, y: ly + 3, "text-anchor": "middle", class: "edge-label" }, "×" + dec(e.f)));
+          g.append(s("rect", { x: lx - tw / 2, y: ly - 10, width: tw, height: 18, rx: 4, class: "edge-tag" }));
+          g.append(s("text", { x: lx, y: ly + 3, "text-anchor": "middle", class: "edge-label" }, label));
         }
       }
       svg.append(g);
+      // Abstieg: Arbeitslose aller Berufe mit niedrigem Wohlstand wechseln in diesen Beruf (gestrichelter Pfeil von oben)
+      for (const [k, p] of Object.entries(pos)) {
+        const uw = P()[k]?.unemploymentWealth;
+        if (!uw) continue;
+        const cx = p.x + BW * 0.5, on = selected === k;
+        const label = t("popDemotionMark", { w: dec(uw) }), tw = 12 + label.length * 6.2;
+        svg.append(s("path", { d: `M${cx},${p.y - 40} L${cx},${p.y - 2}`, class: "edge hire" + (on ? " hi" : "") + (selected && !on ? " dim" : ""),
+          "marker-end": "url(#pop-arrow-" + (on ? "hi" : "normal") + ")" }, s("title", {}, t("popOriginDemotion", { w: dec(uw) }))));
+        svg.append(s("rect", { x: cx - tw / 2, y: p.y - 58, width: tw, height: 18, rx: 4, class: "edge-tag demote" + (on ? " on" : "") }));
+        svg.append(s("text", { x: cx, y: p.y - 45, "text-anchor": "middle", class: "edge-label" }, label));
+      }
       // Kaesten je Beruf
       for (const [k, p] of Object.entries(pos)) {
         const w = wf[k] || 0, j = jobs[k] || 0;
@@ -166,8 +191,9 @@
               q.serfs !== null && q.serfs !== undefined ? row(t("popSerfs"), "×" + dec(q.serfs)) : null,
               h("p", { class: "muted small" }, t("popQualNote")),
             ] : h("p", {}, t("popAlways")),
+            origins(k).length ? row(t("popOrigin"), h("ul", { class: "plain" }, origins(k).map(x => h("li", {}, x)))) : null,
             into.length ? row(t("popLeadsTo"), into.map(e => h("button", { type: "button", class: "chip-btn", "data-key": "pop-go-" + e.target,
-              onclick: () => { selected = e.target; app.rerender(); } }, nameOf(e.target) + " ×" + dec(e.f)))) : null),
+              onclick: () => { selected = e.target; app.rerender(); } }, nameOf(e.target) + " " + (e.hire ? "(" + t("popHireEdge") + ")" : "×" + dec(e.f))))) : null),
           h("div", {},
             h("h3", {}, t("popInCountry")),
             row(t("popWorkforce"), num(wf[k] || 0, 0)),
