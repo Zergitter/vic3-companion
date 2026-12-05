@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 # Spielstaende: echte nie einchecken; tests/fixture_*.v3 erzeugt der Oberflaechentest selbst
 *.v3
+# Bildschirmfotos (Oberflaechentest, echte Partien) werden nie veroeffentlicht
+Abnahme/
 # Anweisungen und Notizen fuer Claude-Sitzungen bleiben lokal
 docs/UEBERGABE*.md
 UEBERGABE*.md

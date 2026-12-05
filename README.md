@@ -109,7 +109,6 @@ Unter **Spiele → Savegame einlesen** wählst du eine `.v3`-Datei, z. B. `Dokum
 Produktionsatlas.html     fertige App (eine Datei, offline)
 LICENSE · NOTICE          Unlicense für den eigenen Code; Spielinhalte ausgenommen
 LEGAL.md                  Rechtliches: Marken, Spielinhalte, Datenschutz, Entfernung auf Anfrage
-Abnahme/                  Screenshots aus dem automatischen Oberflächentest
 src/                      Quellcode: index.html, css/app.css, js/*.js
 data/gamedata.json        alle Spieldaten in einem Modell (aus den Spieldateien, © Paradox)
 data/icons/               Spielsymbole (WebP, © Paradox)
@@ -153,7 +152,7 @@ node tests/e2e.js
 
 Mit einem echten Spielstand zusätzlich: `V3_REAL_SAVE="<Pfad>.v3" V3_REAL_TAG=USA node --test tests/*.test.js`.
 
-Der letzte Test braucht Playwright mit Chromium und erzeugt nebenbei die Bilder in `Abnahme/`.
+Der letzte Test braucht Playwright mit Chromium und erzeugt nebenbei Bildschirmfotos in `Abnahme/`. Die bleiben lokal und werden nicht eingecheckt.
 
 ### Neue Spielversion
 
