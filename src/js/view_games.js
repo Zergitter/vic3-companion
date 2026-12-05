@@ -187,8 +187,11 @@
         snap.supply[g] = (w.mp || 0) + Math.max(0, -(tr[g] || 0));
         snap.demand[g] = (w.mc || 0) + Math.max(0, tr[g] || 0);
       }
+      const withTrade = (m, base, sign) => { const out = { ...(base || {}) };
+        for (const [g, v] of Object.entries(m.trade || {})) if (sign * v > 0) out[g] = (out[g] || 0) + Math.abs(v);
+        return out; };
       const others = Object.fromEntries((r.world?.markets || []).filter(m => watch.includes(m.leader))
-        .map(m => [m.leader, { price: m.prices, supply: m.supply, demand: m.demand }]));
+        .map(m => [m.leader, { price: m.prices, supply: withTrade(m, m.supply, -1), demand: withTrade(m, m.demand, 1) }]));
       if (Object.keys(others).length) snap.markets = others;
       return snap;
     }

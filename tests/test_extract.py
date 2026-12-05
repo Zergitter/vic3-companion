@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import extract_gamedata as ex  # noqa: E402
 
 FILES = {
-    "common/goods/00_goods.txt": 'iron = { cost = 40 category = industrial }\ncoal = { cost = 30 }\nsteel = { cost = 50 }\ntools = { cost = 40 }\n',
+    "common/goods/00_goods.txt": 'iron = { cost = 40 category = industrial traded_quantity = 5 }\ncoal = { cost = 30 }\nsteel = { cost = 50 }\ntools = { cost = 40 }\n',
     "common/production_methods/steel.txt": """
 # Kommentar
 pm_blister_steel_process = {
@@ -25,6 +25,7 @@ pm_bessemer_process = {
 }
 pm_automation_disabled = { }
 pm_picks = { building_modifiers = { workforce_scaled = { goods_input_tools_add = 5 goods_output_iron_add = 20 } } }
+pm_trade_quantity_high = { building_modifiers = { workforce_scaled = { goods_input_tools_add = 5 } } state_modifiers = { unscaled = { state_trade_quantity_mult = 0.5 } } }
 """,
     "common/production_method_groups/pmg.txt": """
 pmg_base_building_steel_mill = { production_methods = { pm_blister_steel_process pm_bessemer_process } }
@@ -79,6 +80,11 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(pm["out"], {"steel": 65.0})
         self.assertEqual(pm["tech"], ["steelworking"])
         self.assertEqual(pm["de"], "Zementstahl-Verfahren")
+        # Handel: Menge je Einheit Handelskapazitaet je Ware und Aenderung durch das Verfahren des Handelszentrums
+        self.assertEqual(self.data["methods"]["pm_trade_quantity_high"]["tradeQuantityMult"], 0.5)
+        self.assertNotIn("tradeQuantityMult", pm)
+        self.assertEqual(self.data["goods"]["iron"]["tradedQuantity"], 5.0)
+        self.assertNotIn("tradedQuantity", self.data["goods"]["coal"])
 
     def test_buildings(self):
         b = self.data["buildings"]

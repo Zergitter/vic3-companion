@@ -47,6 +47,9 @@
       return data.popMarket || {};
     }
 
+    // Handel der Handelszentren (negativ = Einfuhr): Einfuhr zaehlt zum Angebot, Ausfuhr zur Nachfrage (wie im Marktfenster)
+    const imp = (tr, g) => Math.max(0, -(tr?.[g] || 0)), exp = (tr, g) => Math.max(0, tr?.[g] || 0);
+
     function closes(data, scope, g) {
       if (scope === "foreign") {
         const tag = state.foreign;
@@ -54,7 +57,8 @@
           .map(s => ({ x: dayOf(s.date), y: s.markets[tag].price[g], supply: s.markets[tag].supply?.[g] || 0, demand: s.markets[tag].demand?.[g] || 0 }));
         const cur = marketOfTag(data, tag);
         const d = dayOf(data.date);
-        if (cur && Number.isFinite(cur.prices?.[g]) && !pts.some(p => p.x === d)) pts.push({ x: d, y: cur.prices[g], supply: cur.supply?.[g] || 0, demand: cur.demand?.[g] || 0 });
+        if (cur && Number.isFinite(cur.prices?.[g]) && !pts.some(p => p.x === d)) pts.push({ x: d, y: cur.prices[g],
+          supply: (cur.supply?.[g] || 0) + imp(cur.trade, g), demand: (cur.demand?.[g] || 0) + exp(cur.trade, g) });
         return pts.sort((a, b) => a.x - b.x);
       }
       if (scope === "world") {
@@ -96,9 +100,12 @@
           ch = at > 0 ? pct(series[at].y, series[at - 1].y) : null;
           chLabel = at > 0 ? t("exSincePrev", { date: dateOf(series[at - 1].x) }) : "";
         }
-        const supply = scope === "foreign" ? fm.supply?.[g] ?? 0 : scope === "world" ? w.wp ?? null : w.mp ?? null;
+        // Weltmarkt: Handel zwischen Maerkten gleicht sich weltweit aus und zaehlt nicht
+        const tr = scope === "foreign" ? fm.trade : scope === "world" ? null : data.savedTrade?.market;
+        const made = scope === "foreign" ? fm.supply?.[g] ?? 0 : scope === "world" ? w.wp ?? null : w.mp ?? null;
+        const supply = made === null && !imp(tr, g) ? null : (made || 0) + imp(tr, g);
         const bld = scope === "foreign" ? fm.demand?.[g] ?? 0 : scope === "world" ? w.wc ?? null : w.mc ?? null;
-        const demand = bld === null && !pop[g] ? null : (bld || 0) + (pop[g] || 0);
+        const demand = bld === null && !pop[g] && !exp(tr, g) ? null : (bld || 0) + (pop[g] || 0) + exp(tr, g);
         return { g, price, ch, chLabel, own, ch52: scope === "world" && series.length > 1 ? pct(price, series[0].y) : null,
           series, supply, demand, value: (demand || 0) * (price || 0) };
       });

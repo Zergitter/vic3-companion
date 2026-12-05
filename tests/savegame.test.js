@@ -149,10 +149,14 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(expenseItems.length, 22);
     assert.equal(incomeItems.reduce((a, v) => a + v, 0), 200000, "Posten ergeben die Einnahmen");
     assert.equal(fin.AUS.expenseItems[10], Math.round(300000 * 0.05 / 52), "Zinsposten (Platz 10)");
-    // Handel der Handelszentren je Staat (negativ = Einfuhr); der Preisbericht gleicher Form gewinnt nicht
+    // Handel der Handelszentren je Staat (negativ = Einfuhr); der Preisbericht gleicher Form gewinnt nicht.
+    // Gespeichert in Kapazitaetseinheiten: Menge = Wert x gehandelte Menge der Ware x (1 + Verfahren des Handelszentrums)
     assert.equal(res.diag.found.trade.token, hex(tokens.get("trade")));
-    assert.deepEqual(res.savedTrade, { country: { steel: -45, tools: 12 }, market: { steel: -45, tools: 12 } });
-    assert.deepEqual(res.forCountry("AUS").savedTrade.country, { steel: 30 });
+    assert.equal(res.diag.found.trade.units, "quantity");
+    const q = g => data.goods[g].tradedQuantity;
+    const pruTrade = { steel: -40 * q("steel") * 1.5 - 5 * q("steel"), tools: 12 * q("tools") * 1.5 }; // Staat 1 mit Handelszentrum "hoch"
+    assert.deepEqual(res.savedTrade, { country: pruTrade, market: pruTrade });
+    assert.deepEqual(res.forCountry("AUS").savedTrade.country, { steel: 30 * q("steel") });
     assert.equal(fin.AUS.gdp, 22000000);
     assert.equal(fin.AUS.gdpChange, null, "zu kurzer Verlauf");
     assert.equal(fin.BAV.gdp, null, "ohne Verlauf kein geratenes BIP");

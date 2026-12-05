@@ -64,13 +64,13 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   - Kauf- und Verkaufsaufträge stehen nicht im Save, weder als Summe noch aufgeschlüsselt.
   - Gespeichert sind die Ein- und Ausgänge jedes Gebäudes; die Verkaufsaufträge der Gebäude stimmen damit überein (Glas 1811 im Save, 1810 im Spiel).
   - Gespeichert sind außerdem Kurse je Markt (nicht für jeden Markt) und der Weltmarkt-Verlauf: 52 Wochen im Ringspeicher.
-  - **Handel der Handelszentren** steht je Staat und Ware im Save (`trade/goods/<Ware>/value`, Menge pro Woche): negativ = Einfuhr, positiv = Ausfuhr [TXT]. Probe: Tee ohne eigene Herstellung hat bei den USA (1864) −51.
+  - **Handel der Handelszentren** steht je Staat und Ware im Save (`trade/goods/<Ware>/value`): negativ = Einfuhr, positiv = Ausfuhr [TXT]. Der Wert zählt in Einheiten der Handelskapazität: **Menge pro Woche = Wert × `traded_quantity` der Ware × (1 + `state_trade_quantity_mult`)** [SD, SAVE]. Der Modifikator kommt vom Verfahren des Handelszentrums im Staat (begrenzt −0,5, normal 0, hoch +0,5, sehr hoch +1,0). Probe USA 1869: Opium 157 × 5 × 1,5 = 1178, im Marktfenster 1,16 Tsd. Verkaufsaufträge bei Herstellung 0.
   - Je Staat stehen `infrastructure` und `infrastructure_usage`; daraus folgt der Marktzugang [TXT].
   - Je Staat und Bedürfnis stehen die Gewichte der Waren im Kaufpaket (`pop_needs/…/weights`) [TXT], nicht aber die gekauften Mengen.
 - **Handel im Atlas**:
   - Seit 1.15 liest der Atlas den Handel direkt aus dem Save (eigenes Land und ganzer Markt) [TXT].
   - Nur bei älteren Saves rechnet er ihn aus dem Kurs zurück: Reicht die eigene Herstellung für mindestens die Hälfte der Nachfrage, gilt Verkauf = Herstellung, sonst Kauf = Nachfrage. Gegen das Markt-Fenster meist innerhalb von 10–20 %.
-  - Der frühere Ausreißer Stahl (Atlas +47, Spiel −130 im Save von 1871) ist erklärt: Stahl wird über Handelszentren eingeführt (USA 1864: 169 pro Woche), das konnte die Rückrechnung aus dem Kurs nicht sehen.
+  - **Geprüft** (USA 1869, eigener Markt): Verkauf = Herstellung + Einfuhr, Kauf = Gebäude + Bevölkerung (Kaufgewichte) + Ausfuhr ergibt bei 43 von 44 Waren das Kauf/Verkauf-Verhältnis, das der Kurs vorgibt (±20 %, meist auf zwei Stellen genau). Ausnahme: Gold (fester Preis, keine Käufer). Der frühere Ausreißer Stahl (Atlas +47, Spiel −130 im Save von 1871) und die scheinbar unbekannten Käufer von Werkzeug, Blei, Sprengstoff und Munition waren Ein- und Ausfuhren.
 - **Handel in 1.15** [SD]:
   - Gehandelt wird über Handelszentren und Welthandels-Knoten (bis 4 je Marktgebiet).
   - Knoten-Wertung je Staat:
@@ -313,7 +313,7 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   - Aufteilung auf die Waren eines Bedürfnisses: Die tatsächlichen Gewichte stehen im Save je Staat und **Kultur** (`states/…/pop_needs/<Kultur>/pop_need_entry_data`, 15 Einträge = 15 Bedürfnisse, Zuordnung über die Warenmenge; Reihenfolge: einfache Kleidung, einfache Gegenstände, Grundnahrung, Heizung, Hausrat, Standardkleidung, Dienstleistungen, Rauschmittel, Luxusgetränke, Mobilität, Kommunikation, Luxusnahrung, Luxusgegenstände, Freizeit, Genussmittel). Anteil = Gewicht ÷ Summe der Gewichte des Bedürfnisses.
   - Menge = Wert × Anteil / Grundpreis.
   - **Geprüft** (USA 1864, eigener Markt): Ohne jede Eichung trifft das bei 20 von 30 Waren die aus Kurs und gespeichertem Handel zurückgerechnete Nachfrage auf ±20 %, darunter Lebensmittel 2954 / 2918, Dienstleistungen 2104 / 2102, Holz 870 / 856, Wein 42 / 43. Die frühere Schätzung über Angebotsanteile lag bei Luxusgütern bis zum 5- bis 9-Fachen daneben.
-  - Rest: Werkzeug, Gold, Blei, Sprengstoff, Munition, Dünger haben laut Kurs weitere Käufer, die weder Pops noch gespeicherter Gebäudeverbrauch sind [?]. Bei Tee und Kaffee hinken die Gewichte dem Angebot hinterher.
+  - Rest: Bei Tee und Kaffee hinken die Gewichte dem Angebot hinterher. Werkzeug, Blei, Sprengstoff und Munition kaufen Pops nicht; ihre zusätzliche Nachfrage ist Ausfuhr (siehe Abschnitt 2).
 - **Geburten und Sterbefälle je Monat** nach Lebensstandard (stückweise linear) [SD]:
 
   | Lebensstandard | 0 | 5 | 10 | 15 | 20 | ≥25 |

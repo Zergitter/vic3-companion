@@ -904,8 +904,11 @@
     }
 
     // 5e) Handel der Handelszentren je Staat (seit 1.15; am Klartext-Save 1.15.3 geprueft): Block im Staatseintrag
-    //     { goods={ <Ware>={ value=<Menge pro Woche> prestige_goods={0 0 0} } } }. Negativ = Einfuhr, positiv = Ausfuhr
+    //     { goods={ <Ware>={ value=<Handelsvolumen> prestige_goods={0 0 0} } } }. Negativ = Einfuhr, positiv = Ausfuhr
     //     (Ware ohne eigene Herstellung -> immer negativ). Preisberichte haben dieselbe Form, aber nur positive Preise.
+    //     Der Wert zaehlt in Einheiten der Handelskapazitaet: Menge pro Woche = Wert x gehandelte Menge der Ware
+    //     (goods: traded_quantity) x (1 + state_trade_quantity_mult des Verfahrens im Handelszentrum des Staats).
+    //     Probe USA 1869: Opium 157 x 5 x 1,5 = 1178, im Marktfenster 1,16 Tsd. Verkaufsauftraege bei Herstellung 0.
     const stateTrade = {};
     let K_TRADE = null;
     if (known.goodsOrder) {
@@ -934,12 +937,21 @@
         if (Object.values(m).some(x => x < 0)) neg.add(B.U(f.k));
       }
       K_TRADE = [...cand].filter(([k]) => neg.has(k)).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      // Verfahrens-Modifikator je Staat aus dem Handelszentrum dort (ein Handelszentrum je Staat)
+      const qMult = {};
+      for (const b of buildings) {
+        const m = b.pms.reduce((a, pm) => a + (known.tradeQuantityMult?.[pm] || 0), 0);
+        if (m) qMult[b.state] = m;
+      }
+      const tq = known.tradedQuantity;
       if (K_TRADE !== null) for (const e of sdb.entries) {
         const f = fieldsOf(e.v).find(x => B.U(x.k) === K_TRADE);
         const m = f ? tradeOf(f.v) : null;
-        if (m) stateTrade[e.id] = m;
+        if (!m) continue;
+        stateTrade[e.id] = tq ? Object.fromEntries(Object.entries(m).map(([g, v]) => [g, v * (tq[g] ?? 1) * (1 + (qMult[e.id] || 0))])) : m;
       }
-      diag.found.trade = K_TRADE === null ? null : { token: "0x" + K_TRADE.toString(16).padStart(4, "0"), states: Object.keys(stateTrade).length };
+      diag.found.trade = K_TRADE === null ? null : { token: "0x" + K_TRADE.toString(16).padStart(4, "0"), states: Object.keys(stateTrade).length,
+        units: tq ? "quantity" : "capacity", statesWithMethodMult: Object.keys(qMult).length };
     }
 
     // 5f) Bevoelkerung je Staat: Pops mit Beruf (Zeichenkette), Ort (Staat), Arbeitskraeften und Beschaeftigung je Gebaeude.
@@ -1690,16 +1702,30 @@
     const members = market === null ? [] : Object.keys(norm.marketOf).filter(c => norm.marketOf[c] === market);
     const goods = {};
     const r1 = x => Math.round(x * 10) / 10;
+    // Je Land: Herstellung und Gebaeudeverbrauch, dazu der Konsum der Bevoelkerung (aus den Kaufgewichten im Save).
+    // Ueberschuss/Engpass je Land = Herstellung - Gebaeude - Bevoelkerung (ohne Handel: wer koennte liefern, wer braucht Zufuhr)
     for (const [c, e] of Object.entries(per)) {
       const inMarket = members.includes(String(c));
-      for (const g of new Set([...Object.keys(e.p), ...Object.keys(e.c)])) {
-        const s = (goods[g] = goods[g] || { wp: 0, wc: 0, mp: 0, mc: 0, net: [] });
-        const p = e.p[g] || 0, q = e.c[g] || 0;
-        s.wp += p; s.wc += q;
-        if (inMarket) { s.mp += p; s.mc += q; }
-        if (norm.countries[c] && Math.abs(p - q) >= 1) s.net.push([norm.countries[c], p - q, p]);
+      const pg = norm.popGoods?.[c] || {};
+      for (const g of new Set([...Object.keys(e.p), ...Object.keys(e.c), ...Object.keys(pg)])) {
+        const s = (goods[g] = goods[g] || { wp: 0, wc: 0, wpop: 0, mp: 0, mc: 0, mpop: 0, net: [] });
+        const p = e.p[g] || 0, q = e.c[g] || 0, pop = pg[g] || 0;
+        s.wp += p; s.wc += q; s.wpop += pop;
+        if (inMarket) { s.mp += p; s.mc += q; s.mpop += pop; }
+        if (norm.countries[c] && Math.abs(p - q - pop) >= 1) s.net.push([norm.countries[c], p - q - pop, p]);
       }
     }
+    // Handel eines Markts mit anderen Maerkten (Handelszentren der Mitglieder; negativ = Einfuhr)
+    const tradeOfMarket = ids => {
+      const set = new Set(ids.map(String)), out = {};
+      for (const [st, m] of Object.entries(norm.stateTrade || {})) {
+        if (!set.has(String(norm.states[st]))) continue;
+        for (const [g, v] of Object.entries(m)) out[g] = (out[g] || 0) + v;
+      }
+      return Object.fromEntries(Object.entries(out).filter(([, v]) => Math.abs(v) >= 0.05).map(([g, v]) => [g, Math.round(v * 10) / 10]));
+    };
+    const mtrade = tradeOfMarket(members);
+    for (const g of Object.keys(mtrade)) goods[g] = goods[g] || { wp: 0, wc: 0, wpop: 0, mp: 0, mc: 0, mpop: 0, net: [] };
     // Gespeicherter Marktpreis (Karte eines Marktmitglieds) geht vor. Fehlt er (z. B. grosse Maerkte wie der britische),
     // wird geschaetzt: gespeicherter Weltmarkt-Kurs x (Umsatz/Menge im Markt) / (Umsatz/Menge weltweit). Die Verzerrung
     // der Umsatz-Schaetzung kuerzt sich so heraus.
@@ -1719,6 +1745,7 @@
     for (const [g, s] of Object.entries(goods)) {
       const byNet = s.net.slice().sort((a, b) => b[1] - a[1]);
       out[g] = { wp: r1(s.wp), wc: r1(s.wc), mp: r1(s.mp), mc: r1(s.mc),
+        ...(norm.popGoods ? { wpop: r1(s.wpop), mpop: r1(s.mpop) } : {}), ...(mtrade[g] ? { mtrade: r1(mtrade[g]) } : {}),
         price: stored?.[g] ?? (market !== null ? estimate(market, g) : null) ?? median(priceSamples[g]?.m || []),
         priceSource: stored?.[g] !== undefined ? "market" : "estimate",
         // Schaetzung aus Umsatz/Menge (fuer Verhaeltnisse wie lokaler Preis / Marktpreis; absolut ungenau)
@@ -1770,7 +1797,7 @@
         if (!Object.keys(prices).length) continue;
         markets.push({ id: Number(m), leader: norm.countries[head], members: tags, own: String(m) === String(market),
           prices, estimated: !leader, supply: round(sup), demand: round(dem), popWealth: popWealth ? sumWealth(cs) : null,
-          popGoods: popGoods ? sumGoods(cs) : null });
+          popGoods: popGoods ? sumGoods(cs) : null, trade: tradeOfMarket(cs) });
       }
     }
     return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length, markets, popWealth, popGoods };
@@ -1799,6 +1826,9 @@
       names: new Map(Object.entries(data.countries || {}).flatMap(([tag, c]) => [[String(c.de).toLowerCase(), tag], [String(c.en).toLowerCase(), tag]])),
       goodsOrder: data.goodsOrder || null,
       goodsCost: Object.fromEntries(Object.entries(data.goods || {}).map(([g, x]) => [g, x.cost || 0])),
+      // Handel: Menge je Einheit Handelskapazitaet je Ware und Aenderung durch das Verfahren des Handelszentrums
+      tradedQuantity: Object.fromEntries(Object.entries(data.goods || {}).filter(([, x]) => x.tradedQuantity).map(([g, x]) => [g, x.tradedQuantity])),
+      tradeQuantityMult: Object.fromEntries(Object.entries(methods).filter(([, m]) => m.tradeQuantityMult).map(([k, m]) => [k, m.tradeQuantityMult])),
       outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(methods[pm]?.out || {}))),
       baseOutput: pms => {
         const o = {};
@@ -1827,6 +1857,8 @@
       names: known?.names || null, // Map: Landesname (klein) -> Kuerzel
       goodsOrder: known?.goodsOrder || null, // Warennummer -> Warencode
       goodsCost: known?.goodsCost || null, // Warencode -> Grundpreis
+      tradedQuantity: known?.tradedQuantity && Object.keys(known.tradedQuantity).length ? known.tradedQuantity : null, // Ware -> Menge je Kapazitaet
+      tradeQuantityMult: known?.tradeQuantityMult || null, // Verfahren -> Aenderung der gehandelten Menge
       outputsOf: known?.outputsOf || null, // PM-Liste -> Set der Erzeugnisse
       baseOutput: known?.baseOutput || null, // PM-Liste -> {Ware: Grundausstoss je Stufe}
       consumptionMult: known?.consumptionMult || null, // Beruf -> Anteil des Kaufpakets, der am Markt gekauft wird

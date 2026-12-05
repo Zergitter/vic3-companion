@@ -202,9 +202,16 @@
     function worldSection(data) {
       const w = data.world;
       if (!w) return h("p", { class: "muted" }, t("bldReload"));
-      const rows = Object.entries(w.goods).filter(([g, s]) => model.goods[g] && (worldAll || s.wc > 0))
-        .map(([g, s]) => ({ g, ...s, wn: s.wp - s.wc, mn: s.mp - s.mc }))
-        .sort((a, b) => a.wn / Math.max(1, a.wc) - b.wn / Math.max(1, b.wc));
+      // Verbrauch = Gebaeude + Bevoelkerung (abschaltbar wie in der Uebersicht); dein Markt zusaetzlich mit Handel (+ Einfuhr)
+      const pops = store.profile.plan.usePops !== false && Object.values(w.goods).some(s => s.wpop !== undefined);
+      const trade = Object.values(w.goods).some(s => s.mtrade);
+      const rows = Object.entries(w.goods)
+        .map(([g, s]) => {
+          const wcons = s.wc + (pops ? s.wpop || 0 : 0), mcons = s.mc + (pops ? s.mpop || 0 : 0), mt = -(s.mtrade || 0);
+          return { g, ...s, wcons, mcons, mt, wn: s.wp - wcons, mn: s.mp - mcons + mt };
+        })
+        .filter(r => model.goods[r.g] && (worldAll || r.wcons > 0))
+        .sort((a, b) => a.wn / Math.max(1, a.wcons) - b.wn / Math.max(1, b.wcons));
       const own = data.produced || {};
       const countryList = list => h("div", { class: "flow" }, list.slice(0, 3).map(([tag, v]) =>
         h("span", { class: "chip", title: cName(tag) }, h("span", {}, tag), h("b", { class: v < 0 ? "neg" : "pos" }, sign(v)))));
@@ -215,17 +222,19 @@
           onchange: e => { worldAll = e.target.checked; app.rerender(); } }), t("worldAll")),
         h("div", { class: "scroll card" }, h("table", { class: "eco-table world" },
           h("thead", {},
-            h("tr", {}, h("th", {}, ""), h("th", { colspan: 3, class: "grp" }, t("worldWorld")), h("th", { colspan: 3, class: "grp" }, t("worldYourMarket")),
+            h("tr", {}, h("th", {}, ""), h("th", { colspan: 3, class: "grp" }, t("worldWorld")), h("th", { colspan: trade ? 4 : 3, class: "grp" }, t("worldYourMarket")),
               h("th", { colspan: 2, class: "grp" }, ""), h("th", { colspan: 2, class: "grp" }, t("worldWho"))),
             h("tr", {}, h("th", {}, t("good")),
-              h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")), h("th", { class: "num" }, t("worldBalance")),
-              h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")), h("th", { class: "num" }, t("worldBalance")),
+              h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num", title: pops ? t("worldConsPopsTitle") : null }, t(pops ? "worldConsumed" : "ecoConsumed")), h("th", { class: "num" }, t("worldBalance")),
+              h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num", title: pops ? t("worldConsPopsTitle") : null }, t(pops ? "worldConsumed" : "ecoConsumed")),
+              trade ? h("th", { class: "num", title: t("tradeColTitle") }, t("tradeCol")) : null, h("th", { class: "num" }, t("worldBalance")),
               h("th", { class: "num" }, t("worldShare")), h("th", { class: "num" }, t("price")), h("th", {}, t("worldSurplus")), h("th", {}, t("worldShortage")))),
           h("tbody", {}, rows.map(r => h("tr", {},
             h("td", {}, goodChip(model, r.g, undefined)),
-            h("td", { class: "num" }, num(r.wp, 0)), h("td", { class: "num" }, num(r.wc, 0)),
+            h("td", { class: "num" }, num(r.wp, 0)), h("td", { class: "num" }, num(r.wcons, 0)),
             h("td", { class: "num " + (r.wn < 0 ? "neg" : "pos") }, sign(r.wn)),
-            h("td", { class: "num" }, num(r.mp, 0)), h("td", { class: "num" }, num(r.mc, 0)),
+            h("td", { class: "num" }, num(r.mp, 0)), h("td", { class: "num" }, num(r.mcons, 0)),
+            trade ? h("td", { class: "num muted" }, r.mt ? sign(r.mt) : "–") : null,
             h("td", { class: "num " + (r.mn < 0 ? "neg" : "pos") }, sign(r.mn)),
             h("td", { class: "num" }, r.wp ? num(100 * (own[r.g] || 0) / r.wp, 1) + " %" : "–"),
             priceCell(r.g),

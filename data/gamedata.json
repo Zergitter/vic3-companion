@@ -17817,7 +17817,8 @@
    "de": "Flugzeuge",
    "en": "Aeroplanes",
    "group": "military",
-   "icon": "g_aeroplanes"
+   "icon": "g_aeroplanes",
+   "tradedQuantity": 3.0
   },
   "ammunition": {
    "category": "military",
@@ -17825,7 +17826,8 @@
    "de": "Munition",
    "en": "Ammunition",
    "group": "military",
-   "icon": "g_ammunition"
+   "icon": "g_ammunition",
+   "tradedQuantity": 5.0
   },
   "artillery": {
    "category": "military",
@@ -17833,7 +17835,8 @@
    "de": "Artillerie",
    "en": "Artillery",
    "group": "military",
-   "icon": "g_artillery"
+   "icon": "g_artillery",
+   "tradedQuantity": 3.5
   },
   "automobiles": {
    "category": "luxury",
@@ -17841,7 +17844,8 @@
    "de": "Automobile",
    "en": "Automobiles",
    "group": "industry",
-   "icon": "g_automobiles"
+   "icon": "g_automobiles",
+   "tradedQuantity": 3.0
   },
   "clippers": {
    "category": "industrial",
@@ -17849,7 +17853,8 @@
    "de": "Klipper",
    "en": "Clippers",
    "group": "industry",
-   "icon": "g_clippers"
+   "icon": "g_clippers",
+   "tradedQuantity": 3.5
   },
   "clothes": {
    "category": "staple",
@@ -17857,7 +17862,8 @@
    "de": "Kleidung",
    "en": "Clothes",
    "group": "industry",
-   "icon": "g_clothes"
+   "icon": "g_clothes",
+   "tradedQuantity": 8.0
   },
   "coal": {
    "category": "industrial",
@@ -17865,7 +17871,8 @@
    "de": "Kohle",
    "en": "Coal",
    "group": "mine",
-   "icon": "g_coal"
+   "icon": "g_coal",
+   "tradedQuantity": 7.0
   },
   "coffee": {
    "category": "luxury",
@@ -17873,7 +17880,8 @@
    "de": "Kaffee",
    "en": "Coffee",
    "group": "agri",
-   "icon": "g_coffee"
+   "icon": "g_coffee",
+   "tradedQuantity": 5.0
   },
   "construction": {
    "de": "Baukapazität",
@@ -17887,7 +17895,8 @@
    "de": "Kupfer",
    "en": "Copper",
    "group": "mine",
-   "icon": "g_copper"
+   "icon": "g_copper",
+   "tradedQuantity": 5.0
   },
   "dye": {
    "category": "industrial",
@@ -17895,7 +17904,8 @@
    "de": "Färbemittel",
    "en": "Dye",
    "group": "agri",
-   "icon": "g_dye"
+   "icon": "g_dye",
+   "tradedQuantity": 5.0
   },
   "electricity": {
    "category": "staple",
@@ -17911,7 +17921,8 @@
    "de": "Motoren",
    "en": "Engines",
    "group": "industry",
-   "icon": "g_engines"
+   "icon": "g_engines",
+   "tradedQuantity": 4.0
   },
   "explosives": {
    "category": "industrial",
@@ -17919,7 +17930,8 @@
    "de": "Sprengstoffe",
    "en": "Explosives",
    "group": "industry",
-   "icon": "g_explosives"
+   "icon": "g_explosives",
+   "tradedQuantity": 4.0
   },
   "fabric": {
    "category": "staple",
@@ -17927,7 +17939,8 @@
    "de": "Tuch",
    "en": "Fabric",
    "group": "agri",
-   "icon": "g_fabric"
+   "icon": "g_fabric",
+   "tradedQuantity": 10.0
   },
   "fertilizer": {
    "category": "industrial",
@@ -17935,14 +17948,16 @@
    "de": "Dünger",
    "en": "Fertilizer",
    "group": "industry",
-   "icon": "g_fertilizer"
+   "icon": "g_fertilizer",
+   "tradedQuantity": 7.0
   },
   "fine_art": {
    "category": "luxury",
    "cost": 200.0,
    "de": "Kunstwerke",
    "en": "Fine Art",
-   "group": "industry"
+   "group": "industry",
+   "tradedQuantity": 1.5
   },
   "fish": {
    "category": "staple",
@@ -17950,7 +17965,8 @@
    "de": "Fisch",
    "en": "Fish",
    "group": "agri",
-   "icon": "g_fish"
+   "icon": "g_fish",
+   "tradedQuantity": 12.0
   },
   "fruit": {
    "category": "luxury",
@@ -17958,7 +17974,8 @@
    "de": "Obst",
    "en": "Fruit",
    "group": "agri",
-   "icon": "g_fruit"
+   "icon": "g_fruit",
+   "tradedQuantity": 8.0
   },
   "furniture": {
    "category": "staple",
@@ -17966,7 +17983,8 @@
    "de": "Möbel",
    "en": "Furniture",
    "group": "industry",
-   "icon": "g_furniture"
+   "icon": "g_furniture",
+   "tradedQuantity": 8.0
   },
   "glass": {
    "category": "industrial",
@@ -17974,7 +17992,8 @@
    "de": "Glas",
    "en": "Glass",
    "group": "industry",
-   "icon": "g_glass"
+   "icon": "g_glass",
+   "tradedQuantity": 5.0
   },
   "gold": {
    "category": "luxury",
@@ -17990,7 +18009,8 @@
    "de": "Getreide",
    "en": "Grain",
    "group": "agri",
-   "icon": "g_grain"
+   "icon": "g_grain",
+   "tradedQuantity": 12.0
   },
   "groceries": {
    "category": "staple",
@@ -17998,7 +18018,8 @@
    "de": "Lebensmittel",
    "en": "Groceries",
    "group": "industry",
-   "icon": "g_groceries"
+   "icon": "g_groceries",
+   "tradedQuantity": 9.0
   },
   "hardwood": {
    "category": "industrial",
@@ -18006,7 +18027,8 @@
    "de": "Hartholz",
    "en": "Hardwood",
    "group": "forest",
-   "icon": "g_hardwood"
+   "icon": "g_hardwood",
+   "tradedQuantity": 5.0
   },
   "iron": {
    "category": "industrial",
@@ -18014,14 +18036,16 @@
    "de": "Eisen",
    "en": "Iron",
    "group": "mine",
-   "icon": "g_iron"
+   "icon": "g_iron",
+   "tradedQuantity": 5.0
   },
   "ironclads": {
    "category": "military",
    "cost": 80.0,
    "de": "Panzerschiffe",
    "en": "Ironclads",
-   "group": "military"
+   "group": "military",
+   "tradedQuantity": 3.5
   },
   "lead": {
    "category": "industrial",
@@ -18029,7 +18053,8 @@
    "de": "Blei",
    "en": "Lead",
    "group": "mine",
-   "icon": "g_lead"
+   "icon": "g_lead",
+   "tradedQuantity": 5.0
   },
   "liquor": {
    "category": "luxury",
@@ -18037,7 +18062,8 @@
    "de": "Spirituosen",
    "en": "Liquor",
    "group": "industry",
-   "icon": "g_liquor"
+   "icon": "g_liquor",
+   "tradedQuantity": 8.0
   },
   "luxury_clothes": {
    "category": "luxury",
@@ -18045,7 +18071,8 @@
    "de": "Luxuskleidung",
    "en": "Luxury Clothes",
    "group": "industry",
-   "icon": "g_luxury_clothes"
+   "icon": "g_luxury_clothes",
+   "tradedQuantity": 4.0
   },
   "luxury_furniture": {
    "category": "luxury",
@@ -18053,14 +18080,16 @@
    "de": "Luxusmöbel",
    "en": "Luxury Furniture",
    "group": "industry",
-   "icon": "g_luxury_furniture"
+   "icon": "g_luxury_furniture",
+   "tradedQuantity": 4.0
   },
   "manowars": {
    "category": "military",
    "cost": 70.0,
    "de": "Kriegssegelschiffe",
    "en": "Man-o-Wars",
-   "group": "military"
+   "group": "military",
+   "tradedQuantity": 3.5
   },
   "meat": {
    "category": "luxury",
@@ -18068,7 +18097,8 @@
    "de": "Fleisch",
    "en": "Meat",
    "group": "agri",
-   "icon": "g_meat"
+   "icon": "g_meat",
+   "tradedQuantity": 8.0
   },
   "merchant_marine": {
    "category": "staple",
@@ -18076,7 +18106,8 @@
    "de": "Handelsmarine",
    "en": "Merchant Marine",
    "group": "infra",
-   "icon": "g_merchant_marine"
+   "icon": "g_merchant_marine",
+   "tradedQuantity": 4.0
   },
   "oil": {
    "category": "industrial",
@@ -18084,7 +18115,8 @@
    "de": "Öl",
    "en": "Oil",
    "group": "mine",
-   "icon": "g_oil"
+   "icon": "g_oil",
+   "tradedQuantity": 6.0
   },
   "opium": {
    "category": "luxury",
@@ -18092,7 +18124,8 @@
    "de": "Opium",
    "en": "Opium",
    "group": "agri",
-   "icon": "g_opium"
+   "icon": "g_opium",
+   "tradedQuantity": 5.0
   },
   "paper": {
    "category": "staple",
@@ -18100,7 +18133,8 @@
    "de": "Papier",
    "en": "Paper",
    "group": "industry",
-   "icon": "g_paper"
+   "icon": "g_paper",
+   "tradedQuantity": 7.0
   },
   "porcelain": {
    "category": "luxury",
@@ -18108,7 +18142,8 @@
    "de": "Porzellan",
    "en": "Porcelain",
    "group": "industry",
-   "icon": "g_porcelain"
+   "icon": "g_porcelain",
+   "tradedQuantity": 3.5
   },
   "radios": {
    "category": "luxury",
@@ -18116,7 +18151,8 @@
    "de": "Funkempfänger",
    "en": "Radios",
    "group": "industry",
-   "icon": "g_radios"
+   "icon": "g_radios",
+   "tradedQuantity": 3.5
   },
   "rubber": {
    "category": "industrial",
@@ -18124,7 +18160,8 @@
    "de": "Gummi",
    "en": "Rubber",
    "group": "agri",
-   "icon": "g_rubber"
+   "icon": "g_rubber",
+   "tradedQuantity": 5.0
   },
   "services": {
    "category": "staple",
@@ -18140,7 +18177,8 @@
    "de": "Seide",
    "en": "Silk",
    "group": "agri",
-   "icon": "g_silk"
+   "icon": "g_silk",
+   "tradedQuantity": 5.0
   },
   "small_arms": {
    "category": "military",
@@ -18148,7 +18186,8 @@
    "de": "Handfeuerwaffen",
    "en": "Small Arms",
    "group": "military",
-   "icon": "g_small_arms"
+   "icon": "g_small_arms",
+   "tradedQuantity": 4.0
   },
   "steamers": {
    "category": "industrial",
@@ -18156,7 +18195,8 @@
    "de": "Dampfer",
    "en": "Steamers",
    "group": "industry",
-   "icon": "g_steamers"
+   "icon": "g_steamers",
+   "tradedQuantity": 3.5
   },
   "steel": {
    "category": "industrial",
@@ -18164,7 +18204,8 @@
    "de": "Stahl",
    "en": "Steel",
    "group": "industry",
-   "icon": "g_steel"
+   "icon": "g_steel",
+   "tradedQuantity": 4.0
   },
   "sugar": {
    "category": "luxury",
@@ -18172,7 +18213,8 @@
    "de": "Zucker",
    "en": "Sugar",
    "group": "agri",
-   "icon": "g_sugar"
+   "icon": "g_sugar",
+   "tradedQuantity": 8.0
   },
   "sulfur": {
    "category": "industrial",
@@ -18180,7 +18222,8 @@
    "de": "Schwefel",
    "en": "Sulfur",
    "group": "mine",
-   "icon": "g_sulfur"
+   "icon": "g_sulfur",
+   "tradedQuantity": 4.0
   },
   "tanks": {
    "category": "military",
@@ -18188,7 +18231,8 @@
    "de": "Panzer",
    "en": "Tanks",
    "group": "military",
-   "icon": "g_tanks"
+   "icon": "g_tanks",
+   "tradedQuantity": 3.0
   },
   "tea": {
    "category": "luxury",
@@ -18196,7 +18240,8 @@
    "de": "Tee",
    "en": "Tea",
    "group": "agri",
-   "icon": "g_tea"
+   "icon": "g_tea",
+   "tradedQuantity": 5.0
   },
   "telephones": {
    "category": "luxury",
@@ -18204,7 +18249,8 @@
    "de": "Telefone",
    "en": "Telephones",
    "group": "industry",
-   "icon": "g_telephones"
+   "icon": "g_telephones",
+   "tradedQuantity": 4.0
   },
   "tobacco": {
    "category": "luxury",
@@ -18212,7 +18258,8 @@
    "de": "Tabak",
    "en": "Tobacco",
    "group": "agri",
-   "icon": "g_tobacco"
+   "icon": "g_tobacco",
+   "tradedQuantity": 5.0
   },
   "tools": {
    "category": "industrial",
@@ -18220,7 +18267,8 @@
    "de": "Werkzeuge",
    "en": "Tools",
    "group": "industry",
-   "icon": "g_tools"
+   "icon": "g_tools",
+   "tradedQuantity": 5.0
   },
   "transportation": {
    "category": "staple",
@@ -18236,7 +18284,8 @@
    "de": "Wein",
    "en": "Wine",
    "group": "agri",
-   "icon": "g_wine"
+   "icon": "g_wine",
+   "tradedQuantity": 5.0
   },
   "wood": {
    "category": "staple",
@@ -18244,7 +18293,8 @@
    "de": "Holz",
    "en": "Wood",
    "group": "forest",
-   "icon": "g_wood"
+   "icon": "g_wood",
+   "tradedQuantity": 10.0
   }
  },
  "goodsOrder": [
@@ -28049,7 +28099,8 @@
    "principles": [],
    "tech": [
     "hydraulic_cranes"
-   ]
+   ],
+   "tradeQuantityMult": 0.5
   },
   "pm_trade_center_trade_quantity_limited": {
    "blockingLaws": [],
@@ -28064,7 +28115,8 @@
    "needsAny": [],
    "out": {},
    "principles": [],
-   "tech": []
+   "tech": [],
+   "tradeQuantityMult": -0.5
   },
   "pm_trade_center_trade_quantity_normal": {
    "blockingLaws": [],
@@ -28096,7 +28148,8 @@
    "principles": [],
    "tech": [
     "floating_harbor"
-   ]
+   ],
+   "tradeQuantityMult": 1.0
   },
   "pm_traditional_art": {
    "blockingLaws": [],

@@ -70,7 +70,7 @@ Die gekauften Mengen speichert das Spiel nicht, wohl aber alles, woraus sie folg
 ### Handel und Aufträge (Mein Markt)
 
 Kauf- und Verkaufsaufträge speichert das Spiel nicht, weder die Summen noch die Aufschlüsselung. Genau gespeichert sind die Ein- und Ausgänge jedes Gebäudes; die Verkaufsaufträge der Gebäude stimmen damit überein (Glas 1811 im Save, 1810 im Spiel).
-- **Handel aus dem Save (seit 1.15):** Ein- und Ausfuhren der Handelszentren stehen je Staat und Ware im Spielstand. Der Atlas liest sie für dein Land und deinen ganzen Markt; die Spalte „Handel“ zeigt + Einfuhr, − Ausfuhr pro Woche.
+- **Handel aus dem Save (seit 1.15):** Ein- und Ausfuhren der Handelszentren stehen je Staat und Ware im Spielstand, gezählt in Einheiten der Handelskapazität. Der Atlas rechnet sie in Mengen um (× gehandelte Menge der Ware × Verfahren des Handelszentrums) und zeigt sie für dein Land, deinen Markt, fremde Märkte und in der Börse; die Spalte „Handel“ zeigt + Einfuhr, − Ausfuhr pro Woche. Geprüft: Mit Handel und Bevölkerungskonsum trifft die Marktbilanz bei 43 von 44 Waren das Verhältnis, das der Kurs vorgibt.
 - **Handel aus dem Kurs (ältere Saves):** Der Marktpreis zeigt das Verhältnis von Kauf- zu Verkaufsaufträgen (Preisformel oben). Reicht die eigene Herstellung (mindestens die Hälfte der Nachfrage), gilt Verkauf = Herstellung, und der Kauf folgt aus dem Kurs. Sonst gilt Kauf = Nachfrage (Gebäude + Bevölkerung), und der Verkauf samt Importen folgt aus dem Kurs. Nur mit gespeichertem Marktpreis; dort steht „≈“ vor dem Wert.
 - **Gegenprobe der Kurs-Rechnung** mit dem Markt-Fenster im Spiel (Amerika, Save vom 1.2.1871), Saldo Verkauf − Kauf, Atlas / Spiel: Glas −533 / −650, Kleidung −400 / −410, Fleisch −273 / −270, Holz −206 / −240, Lebensmittel −190 / −210. Der Ausreißer Stahl (+47 / −130) kam von der Einfuhr über Handelszentren, die die Kurs-Rechnung nicht sieht; mit dem Handel aus dem Save entfällt er.
 
@@ -181,7 +181,6 @@ Danach die ausgegebenen Zähler (vorher/jetzt) prüfen und die Tests laufen lass
 
 - **Spielstände:** Geprüft an rund 60 echten 1.15.3-Spielständen (manuell gespeichert und Autosaves, Spieljahre 1837 bis 1922) und einem Klartext-Save aus dem Debug-Modus. Die Feldbedeutungen erkennt der Atlas aus dem Inhalt; jede Erkennung ist gegen den Klartext-Save desselben Spielstands geprüft. Neue Spielversionen können das ändern. Saves aus 1.11 werden gelesen, die Gegenprobe der besetzten Stufen passt dort aber nur zu 43–76 %.
 - **Verbrauch der Bevölkerung** steht nicht als Menge im Save; der Atlas rechnet ihn aus Pops, Kaufpaketen und den Kaufgewichten (siehe oben). Abgeschaltet zeigt er Engpässe nur bei Waren, die Gebäude verbrauchen.
-- **Weitere Käufer:** Werkzeug, Gold, Blei, Sprengstoff, Munition und Dünger haben laut Kurs Käufer, die weder Pops noch gespeicherter Gebäudeverbrauch sind. Die Bilanz unterschätzt dort die Nachfrage.
 - **Waren-Multiplikatoren einzelner Staaten** (z. B. Wein +7 %) und Mangelstrafen bildet der Planer bei neuen Stufen nicht ab.
 - **Vorkommen:** Aus den Spieldateien kommen gedeckelte Vorkommen und Ackerland je Staat. Wie viel von Öl, Gummi und Gold im Spiel schon entdeckt oder erschöpft ist, liest der Atlas nicht.
 - **Warenmarge:** ohne Löhne.

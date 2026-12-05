@@ -139,6 +139,9 @@ function gamestate(scale = 1, opts = {}) {
     ["production_methods", list(str("pm_bessemer_process"), str("pm_automation_disabled"))], ["employed_levels", fix(40)],
     ["input_goods", flow({ iron: 2400, coal: 1200 })], ["output_goods", flow({ steel: 3600 })])]);
   buildings.push([id++, tok("none")]); // geloeschter Eintrag
+  // Handelszentrum in Staat 1 mit Verfahren "hohe Handelsmenge" (+50 % gehandelte Menge je Kapazitaet)
+  buildings.push([id++, obj(["building", str("building_trade_center")], ["state", u32(1)], ["levels", i32(5)],
+    ["production_methods", list(str("pm_trade_center_trade_quantity_high"))])]);
   // Verwaiste Eintraege ohne Staat (0xFFFFFFFF), wie sie echte Saves zu Dutzenden enthalten
   for (const type of ["building_iron_mine", "building_logging_camp"]) buildings.push([id++, obj(["building", str(type)], ["state", u32(0xFFFFFFFF)], ["levels", i32(1)], ["built_date", i32(hours(1836, 1, 1))])]);
   const characters = [];

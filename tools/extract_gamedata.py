@@ -151,6 +151,8 @@ def extract(game, version, previous):
         category = get(body, "category", "")
         group = old.get("group") or ("military" if category == "military" else "industry")
         goods[key] = {**names(key, old), "group": group, "category": category, "cost": float(get(body, "cost", 0) or 0),
+                      # Menge je Einheit Handelskapazitaet (Handel der Handelszentren steht im Save in diesen Einheiten)
+                      **({"tradedQuantity": float(get(body, "traded_quantity"))} if get(body, "traded_quantity") else {}),
                       **({"icon": old["icon"]} if "icon" in old else {})}
     # Bauleistung ist im Spiel ein Landesmodifikator, keine Ware – fuer den Planer als Pseudo-Ware "construction" fuehren
     if "construction" in previous.get("goods", {}):
@@ -171,7 +173,11 @@ def extract(game, version, previous):
         for mk, mv in get(get(body, "country_modifiers", []), "workforce_scaled", []) or []:
             if mk == "country_construction_add" and "construction" in goods:
                 out["construction"] = float(mv)
+        # Handelszentren: Verfahren aendern die gehandelte Menge je Kapazitaet im Staat (state_trade_quantity_mult)
+        trade_mult = sum(float(mv) for scope in ("unscaled", "workforce_scaled", "level_scaled")
+                         for mk, mv in get(get(body, "state_modifiers", []), scope, []) or [] if mk == "state_trade_quantity_mult")
         methods[key] = {**names(key, previous.get("methods", {}).get(key)), "in": inp, "out": out, "jobs": jobs,
+                        **({"tradeQuantityMult": trade_mult} if trade_mult else {}),
                         "tech": values(get(body, "unlocking_technologies")),
                         "needsAny": values(get(body, "unlocking_production_methods")),
                         "blocks": values(get(body, "disallowing_production_methods")),
