@@ -133,6 +133,7 @@
           techs: new Set(Object.keys(model.techs)),
           names: new Map(Object.entries(model.data.countries).flatMap(([tag, c]) => [[c.de.toLowerCase(), tag], [c.en.toLowerCase(), tag]])),
           goodsOrder: model.data.goodsOrder,
+          consumptionMult: Object.fromEntries(Object.entries(model.data.popTypes || {}).map(([k, p]) => [k, p.consumptionMult ?? 1])),
           goodsCost: Object.fromEntries(Object.entries(model.goods).map(([g, x]) => [g, x.cost || 0])),
           outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(model.methods[pm]?.out || {}))),
           baseOutput: pms => {
@@ -322,7 +323,7 @@
         if (history.length && popMarket) history[history.findIndex(s => s.date === r.date)].pop = popMarket;
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
           population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch, worldHist,
-          popConsumed, popMarket, popWorld, popFactor,
+          popConsumed, popMarket, popWorld, popFactor, military: r.military || null, popTypes: r.popTypes || null,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
             throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;

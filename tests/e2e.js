@@ -228,6 +228,45 @@ function ensureFixture() {
     await page.locator('[data-key="fin-search"]').fill("bay");
     assert.equal(await page.locator(".eco-table.fin tbody tr").count(), 1);
     await shot("32_Staatsfinanzen");
+    // Bevoelkerung: Flowchart aller Berufe nach Schicht, Details mit Voraussetzung und Aufstiegswegen
+    await page.getByRole("button", { name: "Bevölkerung", exact: true }).click();
+    assert.equal(await page.locator(".pop-box").count(), 15, "alle Berufe");
+    assert.ok(await page.locator(".pop-edges .edge").count() >= 15, "Aufstiegswege");
+    await page.locator('.pop-box[data-pop="engineers"]').click();
+    const det = await page.locator(".pop-detail").innerText();
+    assert.match(det, /Alphabetisierung > 20 %/);
+    assert.match(det, /Maschinisten ×5/);
+    assert.ok(await page.locator(".pop-edges .edge.hi").count() >= 3, "Wege von und nach Ingenieuren hervorgehoben");
+    await page.locator('[data-key="pop-go-machinists"]').click();
+    assert.match(await page.locator(".pop-detail h2").innerText(), /Maschinisten/);
+    await shot("42_Bevoelkerung");
+        // Armee und Flotte: Verbaende mit Art und Anzahl der Einheiten, Befehlshaber, alle Laender im Vergleich
+    await page.getByRole("button", { name: "Armee", exact: true }).click();
+    assert.match(await page.locator(".fin-tiles").innerText(), /Armeen\s*2/);
+    assert.match(await page.locator(".fin-tiles").innerText(), /Bataillone\s*5/);
+    const army1 = page.locator(".mil-card").first();
+    assert.match(await army1.innerText(), /Armee 1\s*5\s*Bataillone/);
+    assert.match(await army1.innerText(), /Befehlshaber: Name1 Nachname1/);
+    assert.match(await army1.innerText(), /Linieninfanterie\s*3/);
+    assert.match(await army1.innerText(), /Husaren\s*2/);
+    assert.equal(await army1.locator(".mil-stack .seg-part").count(), 2, "Infanterie und Kavallerie");
+    assert.match(await page.locator(".mil-card").nth(1).innerText(), /Keine Einheiten zugeteilt/);
+    assert.equal(await page.locator(".mil-world tbody tr").first().getAttribute("data-tag"), "PRU", "nach Bataillonen sortiert");
+    // Laendervergleich nur mit Armeen, eine Spalte je Einheitentyp
+    const typeCols = await page.locator(".mil-world thead th[data-type]").allInnerTexts();
+    assert.deepEqual(typeCols.map(x => x.trim()), ["Uneinheitliche Infanterie", "Linieninfanterie", "Husaren"]);
+    assert.match(await page.locator('.mil-world tbody tr[data-tag="PRU"]').innerText(), /2\s+5\s+–\s+3\s+2/);
+    await page.locator('[data-key="mil-sort-t:combat_unit_type_irregular_infantry"]').click();
+    assert.equal(await page.locator(".mil-world tbody tr").first().getAttribute("data-tag"), "AUS", "nach irregulaerer Infanterie sortiert");
+    await shot("38_Armee");
+    await page.getByRole("button", { name: "Flotte", exact: true }).click();
+    assert.match(await page.locator(".fin-tiles").innerText(), /Schiffe\s*3/);
+    assert.match(await page.locator(".mil-card").first().innerText(), /Fregatte\s*2/);
+    assert.match(await page.locator(".mil-card").first().innerText(), /Linienschiff\s*1/);
+    assert.match(await page.locator(".mil-card").first().innerText(), /Ohne Befehlshaber/);
+    assert.equal(await page.locator(".mil-world tbody tr").count(), 1, "nur Laender mit Flotte");
+    assert.deepEqual((await page.locator(".mil-world thead th[data-type]").allInnerTexts()).map(x => x.trim()), ["Linienschiff", "Fregatte"]);
+    await shot("39_Flotte");
     // Boerse: Bereich "Dein Markt" (Kerze je Save) und "Weltmarkt" (Kerzen aus dem Kursverlauf im Save)
     await page.getByRole("button", { name: "Börse" }).click();
     assert.ok(await page.locator(".ex-top .ex-card").count() >= 1, "meistgefragte Waren");

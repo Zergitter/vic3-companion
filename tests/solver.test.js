@@ -421,3 +421,43 @@ test("Bevoelkerungskonsum je Ware am Weltmarkt-Kurs geeicht (Preisformel rueckwa
   // Fisch: Kurs +37,5 % -> x = 0,5 -> Nachfrage = 100 x 1,5 = 150 (ohne Gebaeude) -> Bevoelkerung 150
   assert.ok(Math.abs(d.fish - 150) < 0.2, "Fisch " + d.fish);
 });
+
+test("Handel aus dem Kurs: Exportware (Herstellung reicht) und Importware (Nachfrage ueberwiegt)", () => {
+  const eco = require("../src/js/economy.js");
+  // Glas (Grundpreis 40) bei 50,8: x = 0,36 -> Kauf = 1,36 x Verkauf. Herstellung 1811, Verbrauch 2240.
+  const glass = eco.ordersFromPrice(model, "glass", 1811, 2240, 50.8);
+  assert.equal(glass.mode, "supply");
+  assert.equal(glass.sell, 1811);
+  assert.ok(Math.abs(glass.buy - 1811 * 1.36) < 0.01);
+  // Kaffee (Grundpreis 50) bei 52: kaum Herstellung, also Kauf = Nachfrage, Verkauf (inkl. Importe) aus dem Kurs
+  const coffee = eco.ordersFromPrice(model, "coffee", 10, 603, 52);
+  assert.equal(coffee.mode, "demand");
+  assert.equal(coffee.buy, 603);
+  assert.ok(Math.abs(coffee.sell - 603 / (1 + 0.04 / 0.75)) < 0.01);
+  // Handel = (Verkauf - Kauf) - (Herstellung - Verbrauch); nur mit gespeichertem Marktpreis
+  const goods = { glass: { mp: 1811, mc: 2000, price: 50.8, priceSource: "market" }, coffee: { mp: 10, mc: 3, price: 52, priceSource: "market" },
+    steel: { mp: 4800, mc: 4700, price: 60, priceSource: "estimate" } };
+  const tr = eco.marketTrade(model, goods, { glass: 240, coffee: 600 });
+  assert.ok(Math.abs(tr.glass - (2240 - 1811 * 1.36)) < 0.1, "Glas: zusaetzliche Kaufauftraege = Exporte");
+  assert.ok(tr.coffee > 0, "Kaffee wird importiert");
+  assert.equal(tr.steel, undefined, "geschaetzter Preis: kein erfundener Handel");
+  const bal = eco.balance({ produced: { glass: 1811 }, consumed: { glass: 2000 }, pop: { glass: 240 }, trade: { glass: tr.glass } });
+  const row = bal.rows.find(r => r.good === "glass");
+  assert.ok(Math.abs(row.net - (1811 - 1811 * 1.36)) < 0.1, "Saldo = Verkauf - Kauf");
+  assert.equal(eco.deficitOf({ produced: { glass: 1811 }, consumed: { glass: 2000 }, pop: { glass: 240 }, trade: { glass: tr.glass } }, "glass"), Math.ceil(1811 * 0.36 - 1e-9));
+});
+
+test("Einheitentypen: Namen und Gattungen aus den Spieldaten, Unbekanntes aus dem Schluessel", () => {
+  const U = require("../src/js/units.js");
+  assert.deepEqual([U.info("combat_unit_type_hussars", "de", data).name, U.info("combat_unit_type_hussars", "de", data).group], ["Husaren", "cavalry"]);
+  assert.equal(U.info("combat_unit_type_irregular_infantry", "de", data).name, "Uneinheitliche Infanterie");
+  assert.equal(U.info("combat_unit_type_mid_tier_marines", "en", data).name, "Landing Marines");
+  assert.equal(U.info("ship_type_troop_ship", "de", data).name, "Eisentruppentransporter");
+  assert.equal(U.info("ship_type_troop_ship", "de", data).group, "cruisers", "Gruppe laut ship_types");
+  assert.equal(U.info("ship_type_ship_of_the_line", "de", data).stats.hp, 1600);
+  assert.equal(U.groupName("army", "marines", "de", data), "Seesoldaten");
+  const unknown = U.info("combat_unit_type_rocket_infantry", "de", data);
+  assert.deepEqual([unknown.name, unknown.group, unknown.color], ["Rocket infantry", "infantry", U.COLORS[0]]);
+  assert.equal(U.info("ship_type_battlecruiser").group, "capital");
+  assert.equal(U.info("combat_unit_type_mystery").group, "other");
+});

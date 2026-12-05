@@ -115,10 +115,24 @@ function gamestate(scale = 1, opts = {}) {
     ["input_goods", flow({ iron: 2400, coal: 1200 })], ["output_goods", flow({ steel: 3600 })])]);
   buildings.push([id++, tok("none")]); // geloeschter Eintrag
   const characters = [];
-  for (let c = 0; c < 1000 * scale; c++) characters.push([c, obj(["first_name", str("Name" + c)], ["country", u32(c % 2 ? 7 : 8)], ["culture", tok("north_german")], ["birth", i32(hours(1800, 1, 1))])]);
-  // Staatsfinanzen wie im echten Spielstand: Reserven ODER Schulden, Vorwochenwert (Schulden - Reserven),
-  // Einnahmen- (16) und Ausgabenposten (22) je Woche, BIP; dazu Stoerfelder
-  const posts = (n, total) => list(...Array.from({ length: n }, (_, i) => fix(i === 0 ? total : 0)));
+  for (let c = 0; c < 1000 * scale; c++) characters.push([c, obj(["first_name", str("Name" + c)], ["last_name", str("Nachname" + c)], ["country", u32(c % 2 ? 7 : 8)], ["culture", tok("north_german")], ["birth", i32(hours(1800, 1, 1))],
+    ...(c === 1 ? [["formation", u32(100)]] : []))]);
+  // Militaer wie im echten Spielstand: Bataillone (Typ, Land, Verband), Verbaende (Land, Art), Schiffe (Flotte, Entwurf)
+  // und Entwuerfe verschachtelt unter den Schiffsklassen. Preussen: Armee 100 (3 Linieninfanterie, 2 Husaren), leere
+  // Armee 103, Flotte 101 (2 Fregatten, 1 Linienschiff); Oesterreich: Armee 102 (4 Bataillone).
+  const unitList = [["combat_unit_type_line_infantry", 7, 100], ["combat_unit_type_line_infantry", 7, 100], ["combat_unit_type_hussars", 7, 100],
+    ["combat_unit_type_line_infantry", 7, 100], ["combat_unit_type_hussars", 7, 100],
+    ...Array.from({ length: 4 }, () => ["combat_unit_type_irregular_infantry", 8, 102])];
+  const units = unitList.map(([type, c, f], i) => [i, obj(["experience", fix(0.002)], ["type", str(type)], ["country", u32(c)], ["culture", u32(3)], ["formation", u32(f)], ["number", i32(i + 1)])]);
+  const formation = (c, kind, comp) => obj(["country", u32(c)], ["hq", u32(5)], ["formation_kind", tok(kind)], ["name", str("")],
+    ...(comp ? [["composition", obj(...comp.map((x, i) => [i, str(x)]))]] : []), ["supply", fix(100)]);
+  const formations = [[100, formation(7, "army_formation", ["combat_unit_type_line_infantry"])], [101, formation(7, "fleet_formation")],
+    [102, formation(8, "army_formation", ["combat_unit_type_irregular_infantry"])], [103, formation(7, "army_formation", ["combat_unit_type_hussars"])]];
+  const ships = [[0, 101, 5], [1, 101, 5], [2, 101, 6]].map(([i, f, dsg]) => [i, obj(["ship_name", obj(["key", str("shipname_fallback")])], ["fleet", u32(f)], ["design", u32(dsg)], ["crew", fix(770)], ["condition", fix(80)])]);
+  // Staatsfinanzen wie im echten Spielstand: Reserven ODER Schulden, Vermoegen der naechsten Woche (Reserven - Schulden
+  // + Wochensaldo), Einnahmen- (16) und Ausgabenposten (22) je Woche mit Zinsposten (Platz 10) nur bei Schulden, BIP
+  const posts = (n, total, extra = {}) => list(...Array.from({ length: n }, (_, i) =>
+    fix(i === 0 ? total - Object.values(extra).reduce((a, v) => a + v, 0) : extra[i] || 0)));
   // Marktpreise des Marktfuehrers: Grundpreis x 1,1, Eisen 30,5
   const goodsCost = JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "../data/gamedata.json"), "utf8")).goods;
   const pricesWith = iron => Object.fromEntries(ORDER.filter(g => goodsCost[g]?.cost).map(g => [g, g === "iron" ? iron : goodsCost[g].cost * 1.1]));
@@ -126,14 +140,18 @@ function gamestate(scale = 1, opts = {}) {
     ...(withPrices ? [["market_prices", flow(pricesWith(withPrices))]] : []),
     ["avg_sol", fix(9.5)], ["gdp", fix(gdp)], ...(reserves ? [["gold_reserves", fix(reserves)]] : []), ...(debt !== undefined ? [["principal", fix(debt)]] : []),
     ["credit", fix(gdp / 10)], ["net_history", obj(["samples", list(fix(1), fix(2))], ["value", fix(prev)])],
-    ["income_items", posts(16, income)], ["expense_items", posts(22, expenses)]);
+    ["income_items", posts(16, income)], ["expense_items", posts(22, expenses, debt ? { 10: Math.round(debt * 0.05 / 52) } : {})]);
+  // BIP-Verlauf wie im echten Spielstand: {Takt, Groesse, {0={Datum, Anzahl, Wochenwerte}}}; das "gdp"-Feld im Finanzblock
+  // weicht davon ab (im echten Save +12 %) und darf nicht gewinnen. 60 Wochen ab 1836.1.1 -> woechentlich.
+  const gdpHist = vals => obj(["sample_days", i32(28)], ["size", i32(5214)], ["series", obj([0, obj(
+    ["last_date", i32(hours(1836, 1, 1) + vals.length * 7 * 24)], ["samples", i32(vals.length)], ["values", list(...vals.map(fix))])])]);
   const countries = [
-    [7, obj(["definition", str("PRU"), ], ["money", fix(10000.5)], ["capital", u32(1)], ["market", u32(0)], ["budget", obj(["weekly_income", list(fix(1), fix(2))])], ["color", tok("rgb")], ["color_values", obj(["r", i32(1)])],
-      ["finances", fin({ gdp: 30000000, reserves: 500000, debt: 0, prev: -520000, income: 200000, expenses: 220000, withPrices: opts.iron ?? 30.5 })])],
-    [8, obj(["definition", str("AUS")], ["money", fix(500)], ["capital", u32(0)], ["market", u32(1)],
-      ["finances", fin({ gdp: 25000000, debt: 300000, prev: 290000, income: 150000, expenses: 160000, withPrices: 36 })])],
+    [7, obj(["definition", str("PRU"), ], ["gdp_history", gdpHist(Array.from({ length: 60 }, (_, i) => 21100000 + i * 100000))], ["money", fix(10000.5)], ["capital", u32(1)], ["market", u32(0)], ["budget", obj(["weekly_income", list(fix(1), fix(2))])], ["color", tok("rgb")], ["color_values", obj(["r", i32(1)])],
+      ["finances", fin({ gdp: 30000000, reserves: 500000, debt: 0, prev: 480000, income: 200000, expenses: 220000, withPrices: opts.iron ?? 30.5 })])],
+    [8, obj(["definition", str("AUS")], ["gdp_history", gdpHist([20000000, 21000000, 22000000])], ["money", fix(500)], ["capital", u32(0)], ["market", u32(1)],
+      ["finances", fin({ gdp: 25000000, debt: 300000, prev: -310000, income: 150000, expenses: 160000, withPrices: 36 })])],
     [9, obj(["definition", str("BAV")], ["capital", u32(5)], ["market", u32(0)],
-      ["finances", fin({ gdp: 6000000, reserves: 80000, debt: 0, prev: -75000, income: 40000, expenses: 35000 })])],
+      ["finances", fin({ gdp: 6000000, reserves: 80000, debt: 0, prev: 85000, income: 40000, expenses: 35000 })])],
   ];
   return [
     ["meta_data", obj(["save_game_version", i32(3)], ["version", str("1.15.3")], ["game_date", i32(hours(Y, M, D))],
@@ -157,6 +175,12 @@ function gamestate(scale = 1, opts = {}) {
       [3, obj(["country", u32(9)], ["acquired_technologies", list(str("enclosure"))])],
     )])],
     ["building_manager", obj(["database", { t: "obj", pairs: buildings }])],
+    ["combat_units", obj(["database", obj(...units)])],
+    ["military_formations", obj(["database", obj(...formations)])],
+    ["ships", obj(["database", obj(...ships)])],
+    ["ship_classes", obj(["database", obj([0, obj(["type", str("ship_type_frigate")], ["country", u32(7)], ["variants", list(str("default"))], ["year", i32(1836)])])],
+      ["designs", obj(["database", obj([5, obj(["spec", obj(["type", str("ship_type_frigate")], ["mods", list(str("ship_mod_a"))])])],
+        [6, obj(["spec", obj(["type", str("ship_type_ship_of_the_line")], ["mods", list(str("ship_mod_b"))])])])])])],
     ["market_manager", obj(["database", obj([0, obj(["owner", u32(7)], ["prices_dirty", bool(false)])], [1, obj(["owner", u32(8)])])],
       // Kursverlauf des Weltmarkts: 12 Wochenwerte je Ware im Ringspeicher; 734 Wochen seit 1836 -> Schreibposition 2
       ["world_market", obj(["history", obj(["sample_days", i32(28)], ["size", i32(12)], ["goods", { t: "obj", pairs: ORDER.map((g, i) => [i, obj(

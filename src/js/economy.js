@@ -25,19 +25,22 @@
    */
   function balance(flows, isKnown = () => true) {
     const pops = flows.pop || null;
-    const goods = new Set([...Object.keys(flows.produced || {}), ...Object.keys(flows.consumed || {}), ...Object.keys(pops || {})].filter(isKnown));
+    const goods = new Set([...Object.keys(flows.produced || {}), ...Object.keys(flows.consumed || {}), ...Object.keys(pops || {}), ...Object.keys(flows.trade || {})].filter(isKnown));
     const rows = [];
     for (const good of goods) {
       const produced = flows.produced?.[good] || 0;
       const pop = pops?.[good] || 0;
       const buildings = flows.consumed?.[good] || 0;
       const consumed = buildings + pop;
-      const net = produced - consumed;
+      // Handel (nur Marktsicht): Importe zaehlen zum Angebot, Exporte zur Nachfrage
+      const trade = flows.trade?.[good] || 0;
+      const net = produced - consumed + trade;
+      const sell = produced + Math.max(0, trade), buy = consumed + Math.max(0, -trade);
       let kind = "balanced";
-      if (consumed <= 0) kind = "final";
-      else if (-net >= MIN_GAP && -net >= consumed * MIN_SHARE) kind = "deficit";
-      else if (net >= MIN_GAP && net >= consumed * MIN_SHARE) kind = INTERMEDIATE.has(good) || pops ? "surplus" : "final";
-      rows.push({ good, produced, consumed, buildings, pop, net, coverage: consumed > 0 ? produced / consumed : null, kind });
+      if (buy <= 0) kind = "final";
+      else if (-net >= MIN_GAP && -net >= buy * MIN_SHARE) kind = "deficit";
+      else if (net >= MIN_GAP && net >= buy * MIN_SHARE) kind = INTERMEDIATE.has(good) || pops ? "surplus" : "final";
+      rows.push({ good, produced, consumed, buildings, pop, trade, net, coverage: buy > 0 ? sell / buy : null, kind });
     }
     return {
       rows,
@@ -306,11 +309,12 @@
   /** Bilanz je Ware fuer den Planer: Engpaesse immer, Ueberschuesse nur bei reinen Vorprodukten. */
   function balanceMap(flows) {
     const out = {};
-    for (const g of new Set([...Object.keys(flows?.produced || {}), ...Object.keys(flows?.consumed || {}), ...Object.keys(flows?.pop || {})])) {
+    for (const g of new Set([...Object.keys(flows?.produced || {}), ...Object.keys(flows?.consumed || {}), ...Object.keys(flows?.pop || {}), ...Object.keys(flows?.trade || {})])) {
       const consumed = (flows.consumed?.[g] || 0) + (flows.pop?.[g] || 0);
-      const net = Math.round(((flows.produced?.[g] || 0) - consumed) * 10) / 10;
+      const tr = flows.trade?.[g] || 0;
+      const net = Math.round(((flows.produced?.[g] || 0) - consumed + tr) * 10) / 10;
       // dieselben Schwellen wie balance(): Kleinstbetraege (Rundung, Rauschen) sind weder Engpass noch Ueberschuss
-      if (Math.abs(net) < MIN_GAP || Math.abs(net) < consumed * MIN_SHARE) { out[g] = 0; continue; }
+      if (Math.abs(net) < MIN_GAP || Math.abs(net) < (consumed + Math.max(0, -tr)) * MIN_SHARE) { out[g] = 0; continue; }
       out[g] = net < 0 || INTERMEDIATE.has(g) ? net : 0;
     }
     return out;
@@ -406,13 +410,48 @@
     return out;
   }
 
+  /**
+   * Verkaufs- und Kaufauftraege eines Markts inklusive Handel, aus dem Kurs zurueckgerechnet (Preisformel):
+   *   Kurs = Grundpreis x (1 + 0,75 x (Kauf - Verkauf) / ((F - 1) x min(Kauf, Verkauf)))
+   * Ueberwiegt die eigene Herstellung (P >= 0,5 x geschaetzte Nachfrage D), gilt Verkauf = P und der Kauf folgt aus dem Kurs
+   * (deckt Exporte ab); sonst (Importware) gilt Kauf = D und der Verkauf folgt aus dem Kurs (deckt Importe ab).
+   * Gegen das Markt-Fenster im Spiel geprueft: Saldo meist innerhalb von 10-20 % statt Abweichungen bis zum Siebenfachen.
+   */
+  function ordersFromPrice(model, good, P, D, price) {
+    const base = model.goods[good]?.cost;
+    if (!base || !(price > 0) || !(P > 0 || D > 0)) return null;
+    const range = model.data.defines?.priceRange ?? PRICE_ELASTICITY, k = (model.data.defines?.buySellDiffAtMax ?? DIFF_AT_MAX) - 1;
+    const x = Math.max(-1, Math.min(1, (price / base - 1) / range));
+    const ratio = x >= 0 ? 1 + k * x : 1 / (1 - k * x); // Kauf / Verkauf
+    if (P >= 0.5 * D && P > 0) return { sell: P, buy: P * ratio, mode: "supply" };
+    return { sell: D / ratio, buy: D, mode: "demand" };
+  }
+
+  /**
+   * Handel je Ware im eigenen Markt, aus dem Kurs: (Verkauf - Kauf) - (Herstellung - Verbrauch).
+   * Plus = Importe, Minus = Exporte bzw. Nachfrage, die das Modell nicht kennt. Nur mit gespeichertem Marktpreis
+   * (geschaetzte Preise liegen bis 25 % daneben und wuerden den Handel erfinden).
+   */
+  function marketTrade(model, goods, pop) {
+    const trade = {};
+    for (const [g, w] of Object.entries(goods || {})) {
+      if (w.priceSource !== "market") continue;
+      const P = w.mp || 0, C = (w.mc || 0) + (pop?.[g] || 0);
+      const o = ordersFromPrice(model, g, P, C, w.price);
+      if (!o) continue;
+      const tr = Math.round(((o.sell - o.buy) - (P - C)) * 10) / 10;
+      if (tr) trade[g] = tr;
+    }
+    return trade;
+  }
+
   /** Warenfluesse deines Landes aus dem Save; mit usePops (Standard) samt geschaetztem Bevoelkerungskonsum. */
   function economyFlows(economy, usePops = true) {
     if (!economy) return null;
     return { produced: economy.produced || {}, consumed: economy.consumed || {}, pop: usePops && economy.popConsumed ? economy.popConsumed : null };
   }
 
-  const api = { economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, INTERMEDIATE };
+  const api = { ordersFromPrice, marketTrade, economyFlows, popDemandRaw, popCalibration, popDemand, deficitOf, balanceWithoutDeficitTargets, priceAfter, jobsPerLevel, siteOptions, bestSites, lawAllowed, lawBlockers, balance, upgrades, balancingPlan, primaryGood, measureCountryBonus, balanceMap, INTERMEDIATE };
   root.V3 = root.V3 || {};
   root.V3.economy = api;
   if (typeof module === "object" && module.exports) module.exports = api;

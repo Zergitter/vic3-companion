@@ -11,7 +11,7 @@
 **Eigener Code: gemeinfrei.** Quellcode, Tests, Werkzeuge und Dokumentation dieses Projekts stehen unter der [Unlicense](LICENSE). Du darfst alles ohne Bedingung nutzen, ändern und weitergeben, auch ohne Namensnennung.
 
 **Spielinhalte: nicht von der Lizenz erfasst.** Folgende Teile stammen aus Victoria 3 und gehören Paradox Interactive AB:
-- `data/icons/` (Symbole von Waren und Gebäuden),
+- `data/icons/` (Symbole von Waren, Gebäuden und Technologien, Einheiten-Illustrationen, Schiffs-Silhouetten und Pop-Symbole),
 - `data/gamedata.json` (Namen, Zahlen und Texte, die aus einer rechtmäßig erworbenen Installation ausgelesen wurden),
 - die Kopien davon in `Produktionsatlas.html`.
 
@@ -40,7 +40,7 @@ Mit `tools/extract_gamedata.py` lassen sich die Daten aus der eigenen Installati
 **Own code: public domain.** The source code, tests, tools and documentation of this project are released under [The Unlicense](LICENSE). No conditions, no attribution required.
 
 **Game content: not covered by the license.** These parts come from Victoria 3 and belong to Paradox Interactive AB:
-- `data/icons/` (goods and building icons),
+- `data/icons/` (goods, building and technology icons, unit illustrations, ship silhouettes and pop icons),
 - `data/gamedata.json` (names, numbers and texts read from a lawfully owned installation),
 - the copies of both embedded in `Produktionsatlas.html`.
 

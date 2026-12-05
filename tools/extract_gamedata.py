@@ -53,6 +53,9 @@ def parse(text):
                 items.append((None, block()))
                 continue
             if pos + 1 < len(tokens) and tokens[pos + 1] in OPERATORS:
+                op = tokens[pos + 1]
+                if op in ("<", ">", "<=", ">=", "!=", "=="):
+                    tok += op  # Vergleich im Schluessel behalten (z. B. "wealth>="), "=" und "?=" bleiben unsichtbar
                 pos += 2
                 if tokens[pos] == "{":
                     pos += 1
@@ -353,6 +356,214 @@ def extract_world(roots, buildings, previous, de=None, en=None):
     return out
 
 
+def loc_clean(text, loc, pop=None):
+    """Lokalisierungstext fuer die Anzeige: Begriffe [concept_x], Gesetzesnamen und (falls bekannt) den Beruf einsetzen,
+    Symbole (@x!) und uebrige dynamische Teile entfernen."""
+    if not text:
+        return text
+    text = re.sub(r"\[concept_(\w+)\]", lambda m: loc.get("concept_" + m[1], m[1]), text)
+    text = re.sub(r"\[GetLawType\('(\w+)'\)\.GetName\]", lambda m: loc.get(m[1], m[1]), text)
+    if pop:
+        text = text.replace("[Pop.GetPopType.GetName]", pop)
+    else:  # Beruf unbekannt (gilt fuer jeden Pop): "durch Zugehoerigkeit zu X unter Y" -> "unter Y"
+        text = re.sub(r"durch Zugehörigkeit zu „\[Pop\.GetPopType\.GetName\]“ unter", "unter", text)
+        text = re.sub(r"from being \[Pop\.GetPopType\.GetName\] under", "under", text)
+    text = text.replace("[Nbsp]", " ")
+    text = re.sub(r"@\w+!", "", text)
+    text = re.sub(r"\s*\(?\[[^\]]*\]\)?", "", text)
+    text = re.sub(r"#\w+\s?|#!", "", text)
+    return re.sub(r"\s{2,}", " ", text).strip()
+
+
+# ---------- Pop-Typen: Schicht, Aufstiegsformel (qualifications) ----------
+SV_OPS = {"add": "+", "subtract": "−", "multiply": "×", "divide": "÷"}
+SV_VARS = {"literacy_rate": "{literacy}", "wealth": "{wealth}"}
+
+
+def sv_expr(items):
+    """Script-Value-Block -> (Text, Rang); Rang 1 = Summe, 2 = Produkt, 3 = Atom. Bedingungen (if/else) werden uebergangen."""
+    expr, rank = None, 3
+
+    def term(v):
+        if isinstance(v, list):
+            return sv_expr(v)
+        return (SV_VARS.get(v, v), 3)
+
+    for k, v in items:
+        if k is None or k in ("desc", "if", "else_if", "else", "limit"):
+            continue
+        if k == "value":
+            expr, rank = term(v)
+        elif k in SV_OPS:
+            t, tr = term(v)
+            if t is None:
+                continue
+            if expr is None:
+                expr, rank = (t, tr) if k == "add" else ("0 " + SV_OPS[k] + " " + t, 1)
+                continue
+            if k in ("multiply", "divide"):
+                left = "(" + expr + ")" if rank == 1 else expr
+                right = "(" + t + ")" if tr < 3 else t
+                expr, rank = left + " " + SV_OPS[k] + " " + right, 2
+            else:
+                right = "(" + t + ")" if (k == "subtract" and tr == 1) else t
+                expr, rank = expr + " " + SV_OPS[k] + " " + right, 1
+        elif k == "min" and isinstance(v, str):
+            expr, rank = "max(" + (expr or "0") + "; " + v + ")", 3
+        elif k == "max" and isinstance(v, str):
+            expr, rank = "min(" + (expr or "0") + "; " + v + ")", 3
+    return expr, rank
+
+
+def pop_types_only(limit):
+    """Bedingung besteht nur aus Pop-Typen (auch per OR) -> Liste der Typen, sonst None."""
+    out = []
+    for k, v in limit:
+        if k == "is_pop_type":
+            out.append(v)
+        elif k == "OR" and isinstance(v, list):
+            sub = pop_types_only(v)
+            if sub is None:
+                return None
+            out += sub
+        else:
+            return None
+    return out or None
+
+
+def cond_atoms(limit):
+    """Bedingungen einer Grenze als einfache Atome fuer die Anzeige."""
+    atoms = []
+    for k, v in limit:
+        if k in ("literacy_rate>", "literacy_rate>="):
+            atoms.append({"var": "literacy", "op": k[len("literacy_rate"):], "value": float(v)})
+        elif k in ("wealth>", "wealth>="):
+            atoms.append({"var": "wealth", "op": k[len("wealth"):], "value": float(v)})
+        elif k == "is_peasant_under_serfdom" and v == "no":
+            continue
+        elif k == "OR" and isinstance(v, list):
+            atoms.append({"or": cond_atoms(v)})
+        elif k == "is_pop_type":
+            atoms.append({"popType": v})
+        elif k == "state" and isinstance(v, list) and get(v, "state_cultural_acceptance"):
+            atoms.append({"acceptedCulture": True})
+        else:
+            atoms.append({"raw": k + ("=" + v if isinstance(v, str) else "")})
+    return atoms
+
+
+def qualification(items, loc_de, loc_en):
+    """Aufstiegsformel eines Pop-Typs: Voraussetzungen, Formel, bevorzugte Herkunft, Auf- und Abschlaege, Abbau."""
+    out = {"requires": [], "formula": None, "favored": {}, "factors": [], "decay": None, "serfs": None}
+    body = items
+    first = items[0] if items else (None, None)
+    if first[0] == "if" and isinstance(first[1], list) and get(first[1], "limit") is not None:
+        limit = get(first[1], "limit")
+        out["requires"] = cond_atoms(limit)
+        body = first[1]
+        for k, v in items[1:]:
+            if k in ("else_if", "else") and isinstance(v, list):
+                lim = get(v, "limit") or []
+                val = get(v, "value")
+                n = get(val, "value") if isinstance(val, list) else val
+                try:
+                    n = float(n)
+                except (TypeError, ValueError):
+                    continue
+                if any(a == "is_peasant_under_serfdom" for a, _ in lim):
+                    out["serfs"] = n
+                elif k == "else":
+                    out["decay"] = n
+    out["formula"] = sv_expr(body)[0]
+    # Auf- und Abschlaege (if-Bloecke mit multiply) im Rumpf
+    for k, v in body:
+        if k not in ("if", "else_if") or not isinstance(v, list):
+            continue
+        limit, mult = get(v, "limit") or [], get(v, "multiply")
+        if mult is None:
+            continue
+        factor = get(mult, "value") if isinstance(mult, list) else mult
+        try:
+            factor = float(factor)
+        except (TypeError, ValueError):
+            continue
+        types = pop_types_only(limit)
+        if types:
+            for t in types:
+                out["favored"][t] = factor
+            continue
+        desc = get(mult, "desc") if isinstance(mult, list) else None
+        if any(a == "is_peasant_under_serfdom" for a, b in limit):  # Leibeigenschaft steht getrennt (serfs)
+            out["serfs"] = factor if out["serfs"] is None else out["serfs"]
+            continue
+        pt = next((b for a, b in limit if a == "is_pop_type"), None)
+        name = lambda loc: loc_clean(loc.get(pt + "_no_icon") or loc.get(pt), loc) if pt else None
+        out["factors"].append({"factor": factor, "de": loc_clean(loc_de.get(desc, ""), loc_de, name(loc_de)) or None,
+                               "en": loc_clean(loc_en.get(desc, ""), loc_en, name(loc_en)) or None, "key": desc})
+    return out
+
+
+def icon_id(prefix, path):
+    """Symbol-Kennung fuer ein Spielbild, z. B. ("u_", "gfx/unit_illustrations/infantry_eu_line.dds") -> "u_infantry_eu_line"."""
+    return prefix + Path(path).stem if path else None
+
+
+def extract_people(roots, de, en):
+    """Pop-Typen (Schicht, Aufstiegsformel), Einheiten- und Schiffstypen mit Namen aus der Lokalisierung."""
+    out = {}
+    folder = find(roots, "common/pop_types")
+    classes = find(roots, "common/social_classes")
+    if folder:
+        strata = {}
+        if classes:
+            for key, body in read_folder(classes).items():
+                if get(body, "social_hierarchy") in (None, "default_social_hierarchy") and get(body, "strata"):
+                    for p in values(get(body, "allowed_professions")):
+                        strata[p] = get(body, "strata")
+        pops = {}
+        for key, body in read_folder(folder).items():
+            q = get(body, "qualifications")
+            desc = get(body, "qualifications_growth_desc")
+            nm = lambda loc: loc_clean(loc.get(key + "_no_icon") or loc.get(key) or pretty(key, ""), loc)
+            entry = {"de": nm(de), "en": nm(en), "strata": strata.get(key),
+                     "wageWeight": num(get(body, "wage_weight", 0)), "literacyTarget": num(get(body, "literacy_target", 0)),
+                     "educationAccess": num(get(body, "education_access", 0)),
+                     "workingAdultRatio": num(get(body, "working_adult_ratio", 0)) or None,
+                     "consumptionMult": num(get(body, "consumption_mult", 1)),
+                     "unemployment": get(body, "unemployment") == "yes", "icon": icon_id("p_", get(body, "texture")),
+                     "qual": qualification(q, de, en) if isinstance(q, list) and q else None}
+            if desc:
+                entry["descDe"], entry["descEn"] = loc_clean(de.get(desc), de), loc_clean(en.get(desc), en)
+            pops[key] = entry
+        out["popTypes"] = pops
+    folder = find(roots, "common/combat_unit_types")
+    if folder:
+        units = {}
+        for key, body in read_folder(folder).items():
+            bm = get(body, "battle_modifier") or []
+            # Standardbild = Illustration ohne Bedingung (die uebrigen gelten fuer bestimmte Kulturen)
+            images = [get(v, "texture") for k, v in body if k == "combat_unit_image" and isinstance(v, list) and get(v, "trigger") is None]
+            units[key] = {"icon": icon_id("u_", images[-1] if images else None),"de": loc_clean(de.get(key), de) or pretty(key, "combat_unit_type_"), "en": loc_clean(en.get(key), en) or pretty(key, "combat_unit_type_"),
+                          "group": get(body, "group"), "offense": num(get(bm, "unit_offense_add", 0)), "defense": num(get(bm, "unit_defense_add", 0)),
+                          "manpower": num(get(body, "max_manpower", 0))}
+        out["unitTypes"] = units
+        out["unitGroups"] = {g: {"de": loc_clean(de.get(g), de) or pretty(g, "combat_unit_group_"), "en": loc_clean(en.get(g), en) or pretty(g, "combat_unit_group_")}
+                             for g in dict.fromkeys(u["group"] for u in units.values() if u["group"])}
+    folder = find(roots, "common/ship_types")
+    if folder:
+        ships = {}
+        for key, body in read_folder(folder).items():
+            mod = get(body, "modifier") or []
+            ships[key] = {"icon": icon_id("s_", get(body, "profile_texture")), "groupIcon": icon_id("sg_", get(body, "icon")),"de": loc_clean(de.get(key), de) or pretty(key, "ship_type_"), "en": loc_clean(en.get(key), en) or pretty(key, "ship_type_"),
+                          "group": get(body, "ship_group"), "hp": num(get(mod, "ship_hit_points_max_add", 0)), "crew": num(get(mod, "ship_crew_max_add", 0)),
+                          "armor": num(get(mod, "ship_armor_add", 0)), "hullDamage": num(get(mod, "ship_hull_damage_add", 0)),
+                          "speed": num(get(mod, "ship_movement_speed_add", 0))}
+        out["shipTypes"] = ships
+        out["shipGroups"] = {g: {"de": loc_clean(de.get(g), de) or pretty(g, "ship_group_"), "en": loc_clean(en.get(g), en) or pretty(g, "ship_group_")}
+                             for g in dict.fromkeys(u["group"] for u in ships.values() if u["group"])}
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("game", type=Path, nargs="+", help="Ordner 'game' der Victoria-3-Installation (weitere Ordner: Teilkopien, z. B. map_data)")
@@ -361,10 +572,11 @@ def main():
     args = ap.parse_args()
     previous = json.loads((ROOT / "data/gamedata.json").read_text(encoding="utf-8"))
     data = extract(args.game[0], args.version, previous)
-    data.update(extract_world(args.game, data["buildings"], previous,
-                              localization(args.game[0], "german"), localization(args.game[0], "english")))
+    de, en = localization(args.game[0], "german"), localization(args.game[0], "english")
+    data.update(extract_world(args.game, data["buildings"], previous, de, en))
+    data.update(extract_people(args.game, de, en))
     args.out.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    for part in ("goods", "buildings", "methods", "techs", "states", "stateTraits"):
+    for part in ("goods", "buildings", "methods", "techs", "states", "stateTraits", "popTypes", "unitTypes", "shipTypes"):
         print(f"{part}: vorher {len(previous.get(part, {}))}, jetzt {len(data.get(part, {}))}")
     print("defines:", data.get("defines"))
 

@@ -102,6 +102,8 @@
     let worldAll = false;
     let finSort = { key: "gdp", dir: -1 }, finQuery = "";
     const exchange = root.V3.exchange(app);
+    const military = root.V3.military(app);
+    const population = root.V3.population(app);
     /** Geldbetraege kompakt: £7,73 Mio, £54,9 Tsd (EN: £7.73 M, £54.9 k). */
     function money(v) {
       if (v === null || v === undefined || !Number.isFinite(v)) return "–";
@@ -117,7 +119,7 @@
       if (!list) return h("p", { class: "muted" }, data.world ? t("finReload") : t("bldReload"));
       if (!list.length) return h("p", { class: "muted" }, t("finNoData"));
       const own = list.find(f => f.tag === data.country);
-      const byGdp = list.slice().sort((a, b) => (b.gdp || 0) - (a.gdp || 0));
+      const byGdp = list.filter(f => f.gdp > 0).sort((a, b) => b.gdp - a.gdp);
       const members = new Set(data.world?.marketMembers || []);
       const tile = (label, value, sub, cls) => h("div", { class: "fin-tile card" }, h("small", { class: "muted" }, label),
         h("span", { class: "big " + (cls || "") }, value), sub ? h("small", { class: "muted" }, sub) : null);
@@ -135,7 +137,10 @@
         }
         tiles = h("div", { class: "fin-tiles" },
           own.debt > 0 ? tile(t("finDebt"), money(own.debt), ofGdp(own.debt), "neg") : tile(t("finReserves"), money(own.reserves), ofGdp(own.reserves)),
-          tile(t("finGdp"), money(own.gdp), t("finRank", { rank: byGdp.indexOf(own) + 1, n: list.length })),
+          tile(t("finGdp"), money(own.gdp), [byGdp.includes(own) ? t("finRank", { rank: byGdp.indexOf(own) + 1, n: byGdp.length }) : null,
+            own.gdpChange !== null && own.gdpChange !== undefined && own.gdp > own.gdpChange
+              ? t("finGdpYear", { v: (own.gdpChange >= 0 ? "+" : "") + money(own.gdpChange), p: (own.gdpChange >= 0 ? "+" : "−") + num(Math.abs(100 * own.gdpChange / (own.gdp - own.gdpChange)), 1) + " %" }) : null]
+            .filter(Boolean).join(" · ") || null),
           tile(t("finIncome"), money(own.income)),
           tile(t("finExpenses"), money(own.expenses)),
           tile(t("finBalance"), (own.balance > 0 ? "+" : "") + money(own.balance), outlook, own.balance < 0 ? "neg" : "pos"));
@@ -235,6 +240,7 @@
         h("thead", {}, h("tr", {},
           h("th", {}, t("good")), h("th", { class: "num" }, t("ecoProduced")), h("th", { class: "num" }, t("ecoConsumed")),
           flows?.pop ? h("th", { class: "num", title: t("popColTitle") }, t("popCol")) : null,
+          flows?.trade ? h("th", { class: "num", title: t("tradeColTitle") }, t("tradeCol")) : null,
           h("th", { class: "num" }, kind === "deficit" ? t("ecoGap") : t("ecoSurplus")), h("th", {}, t("ecoCoverage")), h("th", { class: "num" }, t("price")),
           kind === "deficit" ? h("th", {}, h("span", { class: "sr" }, t("balanceDeficit"))) : null)),
         h("tbody", {}, rows.map(r => h("tr", {},
@@ -242,6 +248,7 @@
           h("td", { class: "num" }, num(r.produced, 0)),
           h("td", { class: "num" }, num(flows?.pop ? r.buildings : r.consumed, 0)),
           flows?.pop ? h("td", { class: "num muted", title: t("popColTitle") }, r.pop ? "≈ " + num(r.pop, 0) : "–") : null,
+          flows?.trade ? h("td", { class: "num muted", title: t("tradeColTitle") }, r.trade ? "≈ " + (r.trade > 0 ? "+" : "") + num(r.trade, 0) : "–") : null,
           h("td", { class: "num " + (kind === "deficit" ? "neg" : "pos") }, (r.net > 0 ? "+" : "") + num(r.net, 0)),
           h("td", {}, bar(r.coverage), " ", h("small", { class: "muted" }, r.coverage === null ? "" : num(r.coverage * 100, 0) + " %")),
           priceCell(r.good),
@@ -316,13 +323,15 @@
         const used = new Set((data.buildings || []).flatMap(b => b.pms));
         const ups = eco.upgrades(model, profile.plan.existing, profile.plan.pms, profile.research, { laws: profile.laws, used });
         const tabs = h("div", { class: "seg tabs", role: "group", style: "margin-bottom:1rem" },
-          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")]].map(([id, label]) =>
+          [["overview", t("ecoTabOverview")], ["buildings", t("ecoTabBuildings", { n: (data.buildings || []).length })], ["world", t("ecoTabWorld")], ["finance", t("ecoTabFinance")], ["exchange", t("ecoTabExchange")], ["pops", t("ecoTabPops")], ["army", t("ecoTabArmy")], ["fleet", t("ecoTabFleet")]].map(([id, label]) =>
             h("button", { type: "button", class: tab === id ? "on" : null, "aria-pressed": String(tab === id), "data-key": "tab-" + id,
               onclick: () => { tab = id; app.rerender(); } }, label)));
         if (tab === "buildings") return h("div", { class: "economy-view" }, head, tabs, buildingsSection(data, ups));
         if (tab === "world") return h("div", { class: "economy-view" }, head, tabs, worldSection(data));
         if (tab === "finance") return h("div", { class: "economy-view" }, head, tabs, financeSection(data));
         if (tab === "exchange") return h("div", { class: "economy-view" }, head, tabs, exchange.render(data));
+        if (tab === "pops") return h("div", { class: "economy-view" }, head, tabs, population.render(data));
+        if (tab === "army" || tab === "fleet") return h("div", { class: "economy-view" }, head, tabs, military.render(data, tab));
         // Umfang: dein Land (Gebaeude deines Landes) oder dein Markt (Gebaeude aller Laender in deinem Markt)
         const members = data.world?.marketMembers || [];
         const usePops = profile.plan.usePops !== false && !!data.popConsumed;
@@ -330,6 +339,11 @@
           produced: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mp])),
           consumed: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mc])),
           pop: usePops ? data.popMarket || null : null } : null;
+        // Handel aus dem Kurs (Importe/Exporte stehen nicht im Save; der Marktpreis verraet das Verhaeltnis Kauf/Verkauf)
+        if (marketFlows) {
+          const tr = eco.marketTrade(model, data.world.goods, usePops ? data.popMarket || null : null);
+          if (Object.keys(tr).length) marketFlows.trade = tr;
+        }
         if (scope === "market" && !(marketFlows && members.length > 1)) scope = "country";
         const flows = scope === "market" ? marketFlows : eco.economyFlows(data, usePops);
         const popSwitch = data.popConsumed ? h("label", { class: "check" }, h("input", { type: "checkbox", checked: usePops, "data-key": "eco-pops",
@@ -346,7 +360,8 @@
         return h("div", { class: "economy-view" }, head, tabs,
           h("div", { class: "eco-scope" }, scopeSwitch, popSwitch,
             h("p", { class: "muted small basis" }, (scope === "market" ? t("ecoBasisMarket", { members: members.map(cName).join(", ") }) : t("ecoBasis"))
-              + (usePops ? " " + t("ecoBasisPops") : ""))),
+              + (usePops ? " " + t("ecoBasisPops") : scope === "market" ? " " + t("ecoNoPops") : "")
+              + (flows?.trade ? " " + t("ecoBasisTrade") : usePops || scope === "market" ? " " + t("ecoNoTrade") : ""))),
           h("div", { class: "eco-grid" },
             h("section", { class: "card" },
               h("h2", {}, t("ecoDeficits"), " ", h("span", { class: "count" }, bal.deficits.length)),

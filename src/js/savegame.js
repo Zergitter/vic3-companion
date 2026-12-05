@@ -441,10 +441,12 @@
 
     // 2b) Staatsfinanzen. Im Laendereintrag steckt ein Block mit
     //     - zwei Festkommafeldern, von denen je Land hoechstens eines > 0 ist: Goldreserven ODER Schulden,
-    //     - einem Verlaufsblock, dessen Festkommafeld den Vorwochenwert von (Schulden - Reserven) haelt,
-    //     - zwei Listen gleicher Laenge je Land: Einnahmen- und Ausgabenposten pro Woche.
-    //     Welche Liste die Einnahmen sind, zeigt die Gegenprobe: Einnahmen - Ausgaben = Veraenderung zur Vorwoche.
-    //     Das groesste weitere Festkommafeld des Blocks ist das BIP.
+    //     - einem Verlaufsblock, dessen Festkommafeld das Vermoegen (Reserven - Schulden) der naechsten Woche haelt
+    //       (= Vermoegen + Wochensaldo; vom Spieler bestaetigt: Laender mit diesem Wert im Minus haben Schulden),
+    //     - zwei Listen gleicher Laenge je Land: Einnahmen- (16) und Ausgabenposten (22) pro Woche.
+    //     Gegenprobe: Einnahmen - Ausgaben = naechste Woche - jetzt. Welche Liste die Ausgaben sind, belegt zusaetzlich
+    //     der Zinsposten: Er ist genau bei Laendern mit Schulden belegt (echte Saves: 50 von 50, bei 0 von 290 ohne Schulden).
+    //     Das BIP kommt aus dem Wochenverlauf im Laendereintrag (2c); das groesste Festkommafeld des Blocks ist nur der Ersatz.
     const finance = {};
     const marketPrices = {}; // Land (Marktfuehrer) -> {Ware: Preis}
     let FIN = null;
@@ -488,14 +490,14 @@
             if (x > 0 && y > 0) both++; else if (x > 0) onlyA++; else if (y > 0) onlyB++;
           }
           if (both || !onlyA || !onlyB || onlyA + onlyB < rows.length * 0.9) continue;
-          // a = Reserven, b = Schulden, wenn ein Verlauf den Vorwochenwert von (b - a) haelt
+          // Verlauf ~ Vermoegen (b - a) = Reserven - Schulden (plus ein Wochensaldo)  ->  b = Reserven, a = Schulden
           for (const ks of seriesKeys) {
             const hits = rows.filter(r => r.series.has(ks) && near(r.series.get(ks), (r.sc.get(b) || 0) - (r.sc.get(a) || 0))).length;
-            if (hits >= rows.length * 0.7) { found = { reserves: a, debt: b, hist: ks }; break; }
+            if (hits >= rows.length * 0.7) { found = { reserves: b, debt: a, hist: ks }; break; }
           }
         }
         if (!found) continue;
-        // Einnahmen/Ausgaben: zwei Listen; Gegenprobe gegen die Veraenderung zur Vorwoche
+        // Einnahmen/Ausgaben: zwei Listen; Gegenprobe gegen den Wochensaldo (Verlauf = Vermoegen der naechsten Woche)
         const lenOf = tally();
         for (const r of rows) for (const [k, l] of r.lists) bump(lenOf, k + ":" + l.length);
         const listKeys = [...new Set([...lenOf.keys()].filter(x => lenOf.get(x) >= rows.length * 0.9).map(x => Number(x.split(":")[0])))];
@@ -506,14 +508,31 @@
           for (const i of listKeys) for (const j of listKeys) {
             if (i === j) continue;
             const ok = rows.filter(r => {
-              const net = (r.sc.get(found.debt) || 0) - (r.sc.get(found.reserves) || 0);
-              const balance = r.series.get(found.hist) - net; // Ueberschuss senkt die Nettoschuld
+              const worth = (r.sc.get(found.reserves) || 0) - (r.sc.get(found.debt) || 0);
+              const balance = r.series.get(found.hist) - worth; // Ueberschuss erhoeht das Vermoegen der naechsten Woche
               return near(sum(r.lists.get(i)) - sum(r.lists.get(j)), balance);
             }).length / rows.length;
             if (ok > bestScore) { bestScore = ok; inc = i; exp = j; }
           }
           if (bestScore < 0.6) inc = exp = null;
           found.listCheck = Math.round(bestScore * 1000) / 1000;
+          // Zweite, vom Vorzeichen des Verlaufs unabhaengige Probe: Die Ausgabenliste hat einen Zinsposten,
+          // der genau dann > 0 ist, wenn das Land Schulden hat. Steht er in der anderen Liste, sind die beiden vertauscht.
+          const interestSlot = key => {
+            const withDebt = rows.filter(r => (r.sc.get(found.debt) || 0) > 0).length;
+            if (!withDebt || withDebt === rows.length) return null;
+            const len = Math.max(0, ...rows.map(r => (r.lists.get(key) || []).length));
+            for (let s = 0; s < len; s++) {
+              const agree = rows.filter(r => (((r.lists.get(key) || [])[s] || 0) > 0) === ((r.sc.get(found.debt) || 0) > 0)).length;
+              if (agree >= rows.length * 0.97) return s;
+            }
+            return null;
+          };
+          if (inc !== null) {
+            const si = interestSlot(inc), se = interestSlot(exp);
+            if (si !== null && se === null) { [inc, exp] = [exp, inc]; found.swappedByInterest = true; }
+            found.interestSlot = si !== null && se === null ? si : se;
+          }
         }
         // BIP: weiteres Festkommafeld mit dem hoechsten Median, das fast ueberall steht
         let gdp = null, gMed = -Infinity;
@@ -553,12 +572,71 @@
           const income = FIN.income !== null ? sum(r.lists.get(FIN.income)) : null;
           const expenses = FIN.expenses !== null ? sum(r.lists.get(FIN.expenses)) : null;
           finance[e.id] = { reserves: r.sc.get(FIN.reserves) || 0, debt: r.sc.get(FIN.debt) || 0, gdp: FIN.gdp !== null ? r.sc.get(FIN.gdp) ?? null : null,
-            income, expenses, balance: income !== null && expenses !== null ? income - expenses : null };
+            gdpChange: null, income, expenses, balance: income !== null && expenses !== null ? income - expenses : null };
           if (FIN.prices !== null && FIN.prices !== undefined) {
             const pm = B.inner(bf.v).find(x => x.k !== null && B.U(x.k) === FIN.prices);
             const m = pm ? flowOf(pm.v) : null;
             if (m) marketPrices[e.id] = Object.fromEntries(Object.entries(m).map(([i, p]) => [known.goodsOrder[i] || "good_" + i, Math.round(p * 100) / 100]));
           }
+        }
+      }
+    }
+
+    // 2c) BIP wie im Spiel: Jedes Land fuehrt einen Wochenverlauf {Datum, Anzahl, Werte} (die Kurve im BIP-Fenster).
+    //     Der letzte Wert ist das BIP der letzten Woche (im Spiel tagesaktuell, daher bis ~1 % Abweichung), der Wert
+    //     52 Wochen davor ergibt die Veraenderung im Jahr. Das Feld im Finanzblock liegt beim Spieler 12 % zu hoch
+    //     (76,1 statt 68,0 Mio) und ist bei anderen Laendern um bis zu Faktor 5 daneben -> nur Ersatz ohne Verlauf.
+    let GDPK = null, gdpStep = null;
+    if (FIN) {
+      const START = 59883360; // 1836.1.1 in Stunden
+      const seriesOf = v => {
+        if (!B.isOpen(v)) return null;
+        for (const a of B.inner(v)) {
+          if (a.k === null || !B.isOpen(a.v)) continue;
+          for (const b of B.inner(a.v)) {
+            if (b.k === null || !B.isNum(b.k) || !B.isOpen(b.v)) continue;
+            const f = B.inner(b.v);
+            const list = f.find(x => x.k !== null && B.isOpen(x.v) && B.inner(x.v).length >= 2 && B.inner(x.v).every(i => i.k === null && B.U(i.v) === BT.FIX));
+            const ints = f.filter(x => x.k !== null && B.isNum(x.v)).map(x => B.num(x.v));
+            const date = ints.find(n => n >= START && n <= START + 8760 * 200);
+            const count = ints.find(n => n !== date && n >= 0 && n < 100000);
+            if (!list || count === undefined) continue;
+            const vals = B.inner(list.v).map(i => B.fix(i.v)), n = vals.length;
+            const ordered = count < n ? vals.slice(0, count) : vals.slice(count % n).concat(vals.slice(0, count % n));
+            return { ordered, date, count };
+          }
+        }
+        return null;
+      };
+      // Kandidaten: Verlaeufe direkt im Laendereintrag, die bei den meisten Laendern stehen; der mit den groessten Werten ist das BIP
+      const lastOf = tally(), sums = new Map(), sample = sampleOf(cdb, 400);
+      for (const e of sample) for (const f of fieldsOf(e.v)) {
+        const s = seriesOf(f.v);
+        if (!s || !s.ordered.length) continue;
+        const k = B.U(f.k), last = s.ordered[s.ordered.length - 1];
+        bump(lastOf, k);
+        if (!sums.has(k)) sums.set(k, []);
+        sums.get(k).push(last);
+      }
+      let bestMed = 0;
+      for (const [k, n] of lastOf) {
+        if (n < sample.length * 0.5) continue;
+        const v = sums.get(k).slice().sort((a, b) => a - b), med = v[v.length >> 1];
+        if (med > bestMed) { bestMed = med; GDPK = k; }
+      }
+      if (GDPK !== null) {
+        for (const e of cdb.entries) {
+          if (!finance[e.id]) continue;
+          const f = fieldsOf(e.v).find(x => B.U(x.k) === GDPK);
+          const s = f ? seriesOf(f.v) : null;
+          if (!s || !s.ordered.length) { finance[e.id].gdp = null; continue; }
+          if (gdpStep === null && s.date !== undefined && s.count > 0) {
+            const st = Math.round((s.date - START) / 24 / s.count);
+            gdpStep = st >= 1 && st <= 31 ? st : 7;
+          }
+          const o = s.ordered, back = Math.round(364 / (gdpStep || 7));
+          finance[e.id].gdp = o[o.length - 1];
+          finance[e.id].gdpChange = o.length > back ? o[o.length - 1] - o[o.length - 1 - back] : null;
         }
       }
     }
@@ -824,6 +902,7 @@
       "clergymen", "officers", "soldiers", "academics", "aristocrats", "capitalists", "slaves"]);
     const statePop = {};
     const popWealth = {}; // Land -> Wohlstandsstufe -> Verbraucher (Arbeitskraefte + 0,5 x Angehoerige)
+    const popByType = {}; // Land -> Beruf -> { workforce, size, employed }
     {
       let pdb = null, best0 = 0;
       for (const db of dbs) {
@@ -912,9 +991,15 @@
               else if (k === K_WEALTH && B.isNum(f.v)) wealth = B.num(f.v);
             }
             // Verbraucher je Land und Wohlstandsstufe: Arbeitskraefte voll, Angehoerige zur Haelfte (DEPENDENT_CONSUMPTION_RATIO)
+            // Kleinbauern kaufen nur einen Bruchteil ihres Pakets am Markt (pop_types: consumption_mult 0,05)
             if (loc !== null && wealth >= 1 && size > 0 && states[loc] !== undefined) {
               const c = (popWealth[states[loc]] = popWealth[states[loc]] || {});
-              c[wealth] = (c[wealth] || 0) + wf + (known.dependentRatio ?? 0.5) * Math.max(0, size - wf);
+              c[wealth] = (c[wealth] || 0) + (wf + (known.dependentRatio ?? 0.5) * Math.max(0, size - wf)) * (known.consumptionMult?.[type] ?? 1);
+            }
+            if (loc !== null && type && states[loc] !== undefined) {
+              const byT = (popByType[states[loc]] = popByType[states[loc]] || {});
+              const t = (byT[type] = byT[type] || { workforce: 0, size: 0, employed: 0 });
+              t.workforce += wf; t.size += size; t.employed += Math.min(wf, emp);
             }
             if (loc === null || !type || type === "slaves") continue;
             const s = (statePop[loc] = statePop[loc] || { workforce: 0, unemployed: 0, peasants: 0 });
@@ -998,6 +1083,158 @@
       if (priceHistory) diag.found.priceHistory = { goods: Object.keys(priceHistory.goods).length, end: priceHistory.end, stepDays: priceHistory.stepDays };
     }
 
+    // 5h) Militaer, am Inhalt erkannt:
+    //     - Bataillone: Datenbank mit Typ "combat_unit_type_…", Land und Verweis auf den Verband,
+    //     - Verbaende (Armeen und Flotten): die Datenbank, auf die dieser Verweis zeigt (mit Land),
+    //     - Schiffe: Datenbank mit Verweis auf Verbaende und auf einen Entwurf; der Entwurf (auch verschachtelt
+    //       gespeichert) traegt den Schiffstyp "ship_type_…",
+    //     - Befehlshaber: Charakter mit demselben Verbands-Verweis wie die Bataillone (Vor- und Nachname).
+    let military = null;
+    try {
+      const strOf = (v, prefix) => { for (const f of fieldsOf(v)) if (B.isStr(f.v) && B.str(f.v).startsWith(prefix)) return f; return null; };
+      const keySet = db => new Set(db.entries.map(e => e.id));
+      const hasStr = (v, prefix, depth) => B.inner(v).some(f => (B.isStr(f.v) && B.str(f.v).startsWith(prefix)) || (depth > 0 && B.isOpen(f.v) && hasStr(f.v, prefix, depth - 1)));
+      let udb = null, K_UTYPE = null;
+      for (const db of dbs) {
+        const smp = sampleOf(db, 120);
+        const hit = smp.map(e => strOf(e.v, "combat_unit_type_")).filter(Boolean);
+        if (hit.length >= Math.max(1, smp.length * 0.8)) { udb = db; K_UTYPE = B.U(hit[0].k); break; }
+      }
+      if (udb && K_OWNER !== null) {
+        // Verbands-Verweis: Zahlenfeld der Bataillone, dessen Werte Schluessel einer Datenbank mit Land-Feld sind
+        let fdb = null, K_UFORM = null;
+        const usmp = sampleOf(udb, 400);
+        const numToks = tally();
+        for (const e of usmp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && B.U(f.k) !== K_OWNER) bump(numToks, B.U(f.k));
+        for (const [k] of [...numToks].sort((a, b) => b[1] - a[1])) {
+          const vals = usmp.map(e => fieldsOf(e.v).find(f => B.U(f.k) === k)).filter(Boolean).map(f => B.num(f.v));
+          for (const db of dbs) {
+            if (db === udb || db === bdb || db === cdb || db === sdb || db.entries.length < 2) continue;
+            const ks = keySet(db);
+            if (vals.filter(v => ks.has(v)).length < vals.length * 0.95) continue;
+            const owned = sampleOf(db, 60).filter(e => fieldsOf(e.v).some(f => B.U(f.k) === K_OWNER && B.isNum(f.v))).length;
+            if (owned < Math.min(60, db.entries.length) * 0.8) continue;
+            // Gegenprobe: die verwiesenen Verbaende fuehren selbst Einheitentypen (Zusammensetzung); Zufallstreffer
+            // in grossen Datenbanken mit fortlaufenden Nummern (z. B. Gesetze) fallen so heraus
+            const byId = new Map(db.entries.map(e => [e.id, e]));
+            const ref = [...new Set(vals)].filter(v => byId.has(v));
+            if (ref.filter(v => hasStr(byId.get(v).v, "combat_unit_type_", 2)).length >= ref.length * 0.5) { fdb = db; K_UFORM = k; break; }
+          }
+          if (fdb) break;
+        }
+        if (fdb) {
+          const numField = (v, k) => { const f = fieldsOf(v).find(x => B.U(x.k) === k && B.isNum(x.v)); return f ? B.num(f.v) : null; };
+          const formations = {};
+          for (const e of fdb.entries) formations[e.id] = { owner: numField(e.v, K_OWNER), units: {}, ships: {}, commander: null };
+          for (const e of udb.entries) {
+            const tf = fieldsOf(e.v).find(f => B.U(f.k) === K_UTYPE && B.isStr(f.v));
+            const fid = numField(e.v, K_UFORM);
+            if (!tf || fid === null || !formations[fid]) continue;
+            const ty = B.str(tf.v), fm = formations[fid];
+            fm.units[ty] = (fm.units[ty] || 0) + 1;
+          }
+          // Schiffe und Entwuerfe
+          const fkeys = keySet(fdb);
+          let shipDb = null, K_SFORM = null;
+          for (const db of dbs) {
+            if (db === udb || db === fdb || db === bdb || db === cdb || db.entries.length < 2) continue;
+            const smp = sampleOf(db, 200);
+            if (smp.some(e => strOf(e.v, "combat_unit_type_"))) continue;
+            const cnt = tally();
+            for (const e of smp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && fkeys.has(B.num(f.v))) bump(cnt, B.U(f.k));
+            const k = best(cnt);
+            if (k === undefined || cnt.get(k) < smp.length * 0.9 || smp.some(e => fieldsOf(e.v).some(f => B.U(f.k) === K_OWNER))) continue;
+            // Schiffe gehoeren zu Verbaenden ohne Bataillone (Flotten)
+            const refs = smp.map(e => numField(e.v, k)).filter(v => v !== null && formations[v]);
+            if (refs.filter(v => !Object.keys(formations[v].units).length).length >= refs.length * 0.95) { shipDb = db; K_SFORM = k; break; }
+          }
+          if (shipDb) {
+            // Entwurfs-Datenbanken: Bloecke "<Zahl>={…}" (bis drei Ebenen tief), deren Eintraege einen Schiffstyp tragen
+            const designDbs = [];
+            const findType = (v, depth) => {
+              for (const f of B.inner(v)) {
+                if (f.k === null) continue;
+                if (B.isStr(f.v) && B.str(f.v).startsWith("ship_type_")) return B.str(f.v);
+                if (depth > 0 && B.isOpen(f.v)) { const t = findType(f.v, depth - 1); if (t) return t; }
+              }
+              return null;
+            };
+            const scan = (v, depth) => {
+              const kids = B.inner(v);
+              const keyed = kids.filter(c => c.k !== null && B.isNum(c.k) && B.isOpen(c.v));
+              if (keyed.length >= 2 && keyed.length >= kids.length * 0.8) {
+                const smp = keyed.slice(0, 40);
+                if (smp.filter(c => findType(c.v, 1)).length >= smp.length * 0.8) {
+                  const m = new Map();
+                  for (const c of keyed) { const t = findType(c.v, 1); if (t) m.set(B.num(c.k), t); }
+                  designDbs.push(m);
+                }
+                return;
+              }
+              if (depth <= 0) return;
+              for (const c of kids) if (c.k !== null && !B.isNum(c.k) && B.isOpen(c.v)) scan(c.v, depth - 1);
+            };
+            for (const sec of top.list) if (sec.k !== null && B.isOpen(sec.v) && sec.e - sec.v < 2e7) scan(sec.v, 3);
+            // Entwurfsfeld: Zahlenfeld der Schiffe, dessen Werte eine Entwurfs-Datenbank am besten abdeckt
+            const ssmp = sampleOf(shipDb, 300);
+            let bestCover = 0, K_DESIGN = null, types = null;
+            const cand = tally();
+            for (const e of ssmp) for (const f of fieldsOf(e.v)) if (B.isNum(f.v) && B.U(f.k) !== K_SFORM) bump(cand, B.U(f.k));
+            for (const [k] of cand) {
+              const vals = ssmp.map(e => numField(e.v, k)).filter(v => v !== null);
+              for (const m of designDbs) {
+                const cover = vals.filter(v => m.has(v)).length / Math.max(1, ssmp.length);
+                if (cover > bestCover) { bestCover = cover; K_DESIGN = k; types = m; }
+              }
+            }
+            if (types && bestCover >= 0.9) {
+              for (const e of shipDb.entries) {
+                const fid = numField(e.v, K_SFORM), ty = types.get(numField(e.v, K_DESIGN));
+                if (fid === null || !ty || !formations[fid]) continue;
+                formations[fid].ships[ty] = (formations[fid].ships[ty] || 0) + 1;
+              }
+              diag.found.ships = { db: shipDb.path, ships: shipDb.entries.length, designCover: Math.round(bestCover * 1000) / 1000 };
+            }
+          }
+          // Art des Verbands: Feld mit Token-Wert, das Armeen (mit Bataillonen) und Flotten (mit Schiffen) trennt
+          const kindTok = tally();
+          const withUnits = fdb.entries.filter(e => Object.keys(formations[e.id].units).length);
+          const withShips = fdb.entries.filter(e => Object.keys(formations[e.id].ships).length);
+          const tokOf = (v, k) => { const f = fieldsOf(v).find(x => B.U(x.k) === k); return f && !B.isOpen(f.v) && !B.isNum(f.v) && !B.isStr(f.v) ? B.U(f.v) : null; };
+          let K_KIND = null, ARMY = null, FLEET = null;
+          if (withUnits.length && withShips.length) {
+            for (const f of fieldsOf(withUnits[0].v)) {
+              const k = B.U(f.k), a = tokOf(withUnits[0].v, k), b = tokOf(withShips[0].v, k);
+              if (a === null || b === null || a === b) continue;
+              if (withUnits.every(e => tokOf(e.v, k) === a) && withShips.every(e => tokOf(e.v, k) === b)) { K_KIND = k; ARMY = a; FLEET = b; break; }
+            }
+          }
+          for (const e of fdb.entries) {
+            const fm = formations[e.id];
+            const t = K_KIND !== null ? tokOf(e.v, K_KIND) : null;
+            fm.kind = Object.keys(fm.units).length ? "army" : Object.keys(fm.ships).length ? "fleet" : t === ARMY && t !== null ? "army" : t === FLEET && t !== null ? "fleet" : null;
+          }
+          // Befehlshaber: Eintraege einer anderen Datenbank mit dem Verbands-Verweis und zwei Namensfeldern
+          for (const db of dbs) {
+            if (db === udb || db === fdb || db === shipDb) continue;
+            const smp = sampleOf(db, 200);
+            if (!smp.length || smp.filter(e => fieldsOf(e.v).filter(f => B.isStr(f.v)).length >= 2).length < smp.length * 0.8) continue;
+            let n = 0;
+            for (const e of db.entries) {
+              const fid = numField(e.v, K_UFORM);
+              if (fid === null || !formations[fid]) continue;
+              const names = fieldsOf(e.v).filter(f => B.isStr(f.v)).slice(0, 2).map(f => B.str(f.v));
+              if (names.length === 2 && names.every(x => x.length && x.length < 40)) { formations[fid].commander = names.join(" "); n++; }
+            }
+            if (n) { diag.found.commanders = n; break; }
+          }
+          military = formations;
+          diag.found.military = { units: udb.path, formations: fdb.path, battalions: udb.entries.length,
+            armies: Object.values(formations).filter(f => f.kind === "army").length, fleets: Object.values(formations).filter(f => f.kind === "fleet").length };
+        }
+      }
+    } catch (err) { diag.militaryError = String(err && err.message || err); military = null; }
+
     // 6) Metadaten und Spieler.
     const meta = top.list[0] && B.isOpen(top.list[0].v) ? B.inner(top.list[0].v) : [];
     let version = null, date = null, playerTag = null, playthrough = null;
@@ -1050,13 +1287,13 @@
         country: hex(K_OWNER), definition: hex(K_DEF), acquired_technologies: hex(K_ACQ),
         input_goods: hex(K_IN), output_goods: hex(K_OUT), staffed_levels: hex(K_STAFFED), throughput: hex(K_THRU), revenue: hex(K_REV) },
       revenueDispersion: K_REV === null ? null : Math.round(revScore * 1000) / 1000,
-      finance: FIN ? { block: hex(FIN.block), reserves: hex(FIN.reserves), debt: hex(FIN.debt), gdp: hex(FIN.gdp),
-        income: hex(FIN.income), expenses: hex(FIN.expenses), listCheck: FIN.listCheck ?? null, countries: Object.keys(finance).length,
+      finance: FIN ? { block: hex(FIN.block), reserves: hex(FIN.reserves), debt: hex(FIN.debt), gdp: hex(FIN.gdp), gdpHistory: hex(GDPK), gdpStepDays: gdpStep,
+        income: hex(FIN.income), expenses: hex(FIN.expenses), listCheck: FIN.listCheck ?? null, interestSlot: FIN.interestSlot ?? null, countries: Object.keys(finance).length,
         prices: hex(FIN.prices), priceMaps: Object.keys(marketPrices).length } : null,
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, finance, marketPrices, priceHistory,
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, finance, marketPrices, priceHistory, military,
       goodsCost: known.goodsCost || null, diag };
   }
 
@@ -1133,6 +1370,27 @@
     return ids.sort((a, b) => owned(b) - owned(a))[0];
   }
 
+  /** Armeen und Flotten eines Landes (Typ -> Anzahl je Verband) plus Kurzuebersicht aller Laender. */
+  function militaryFor(norm, id) {
+    if (!norm.military) return null;
+    const sum = m => Object.values(m || {}).reduce((a, v) => a + v, 0);
+    const armies = [], fleets = [], byTag = {};
+    for (const [fid, f] of Object.entries(norm.military)) {
+      if (!f.kind) continue;
+      const tag = norm.countries[f.owner];
+      if (tag) {
+        const c = byTag[tag] = byTag[tag] || { tag, armies: 0, battalions: 0, fleets: 0, ships: 0, units: {}, shipTypes: {} };
+        const add = (into, m) => { for (const [k, v] of Object.entries(m || {})) into[k] = (into[k] || 0) + v; };
+        if (f.kind === "army") { c.armies++; c.battalions += sum(f.units); add(c.units, f.units); } else { c.fleets++; c.ships += sum(f.ships); add(c.shipTypes, f.ships); }
+      }
+      if (String(f.owner) !== String(id)) continue;
+      const e = { id: Number(fid) & 0xffffff, commander: f.commander || null };
+      if (f.kind === "army") armies.push({ ...e, units: { ...f.units } }); else fleets.push({ ...e, ships: { ...f.ships } });
+    }
+    const byId = (a, b) => a.id - b.id;
+    return { armies: armies.sort(byId), fleets: fleets.sort(byId), countries: Object.values(byTag).filter(c => c.battalions || c.ships) };
+  }
+
   function forCountry(norm, tag) {
     const id = idOfTag(norm.countries, norm.states, tag);
     if (id === undefined) return null;
@@ -1167,13 +1425,15 @@
       for (const t of new Set(Object.values(norm.countries))) {
         const cid = idOfTag(norm.countries, norm.states, t);
         const f = norm.finance[cid];
-        if (f) finance.push({ tag: t, gdp: r2(f.gdp), reserves: r2(f.reserves), debt: r2(f.debt), income: r2(f.income), expenses: r2(f.expenses), balance: r2(f.balance) });
+        if (f) finance.push({ tag: t, gdp: r2(f.gdp), gdpChange: r2(f.gdpChange), reserves: r2(f.reserves), debt: r2(f.debt), income: r2(f.income), expenses: r2(f.expenses), balance: r2(f.balance) });
       }
     }
     return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list, finance,
       priceHistory: norm.priceHistory || null,
       population: Object.keys(population).length ? population : null,
-      laws: norm.laws?.[id] || null, world: worldFor(norm, id) };
+      laws: norm.laws?.[id] || null, world: worldFor(norm, id), military: militaryFor(norm, id),
+      popTypes: norm.popByType?.[id] ? Object.fromEntries(Object.entries(norm.popByType[id]).map(([k, v]) =>
+        [k, { workforce: Math.round(v.workforce), size: Math.round(v.size), employed: Math.round(v.employed) }])) : null };
   }
 
   /**
@@ -1307,6 +1567,8 @@
       goodsCost: known?.goodsCost || null, // Warencode -> Grundpreis
       outputsOf: known?.outputsOf || null, // PM-Liste -> Set der Erzeugnisse
       baseOutput: known?.baseOutput || null, // PM-Liste -> {Ware: Grundausstoss je Stufe}
+      consumptionMult: known?.consumptionMult || null, // Beruf -> Anteil des Kaufpakets, der am Markt gekauft wird
+      dependentRatio: known?.dependentRatio ?? 0.5,
     };
   }
 

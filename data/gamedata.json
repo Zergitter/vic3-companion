@@ -18289,7 +18289,43 @@
   "fine_art"
  ],
  "groupParents": {
-  "bg_staple_crops": "bg_agriculture"
+  "bg_army": "bg_military",
+  "bg_army_logistics_center": "bg_army",
+  "bg_arts": "bg_urban_facilities",
+  "bg_bureaucracy": "bg_government",
+  "bg_canals": "bg_infrastructure",
+  "bg_company_headquarter": "bg_owner_buildings",
+  "bg_company_regional_headquarter": "bg_owner_buildings",
+  "bg_conscription": "bg_army",
+  "bg_construction": "bg_public_infrastructure",
+  "bg_cossack_host": "bg_ranching",
+  "bg_financial_districts": "bg_owner_buildings",
+  "bg_fishing": "bg_extraction",
+  "bg_gold_fields": "bg_extraction",
+  "bg_heavy_industry": "bg_manufacturing",
+  "bg_light_industry": "bg_manufacturing",
+  "bg_logging": "bg_extraction",
+  "bg_manor_houses": "bg_owner_buildings",
+  "bg_military_industry": "bg_manufacturing",
+  "bg_mining": "bg_extraction",
+  "bg_monuments": "bg_government",
+  "bg_naval_administration": "bg_navy",
+  "bg_naval_fortification": "bg_navy",
+  "bg_naval_logistics_center": "bg_navy",
+  "bg_navy": "bg_military",
+  "bg_oil_extraction": "bg_extraction",
+  "bg_owner_buildings": "bg_urban_facilities",
+  "bg_private_infrastructure": "bg_infrastructure",
+  "bg_public_infrastructure": "bg_infrastructure",
+  "bg_rubber": "bg_extraction",
+  "bg_ship_construction": "bg_light_industry",
+  "bg_skyscraper": "bg_government",
+  "bg_staple_crops": "bg_agriculture",
+  "bg_subsistence_agriculture": "bg_agriculture",
+  "bg_subsistence_ranching": "bg_ranching",
+  "bg_technology": "bg_government",
+  "bg_trade": "bg_private_infrastructure",
+  "bg_whaling": "bg_extraction"
  },
  "laws": {
   "law_affirmative_action": {
@@ -18423,8 +18459,8 @@
    "modifier": {}
   },
   "law_chiefs_distribute_aid": {
-   "de": "law_chiefs_distribute_aid",
-   "en": "law_chiefs_distribute_aid",
+   "de": "Šef-Paternalismus",
+   "en": "Šef Paternalism",
    "group": "lawgroup_welfare",
    "groupName": {
     "de": "Sozialhilfe",
@@ -18856,12 +18892,12 @@
    }
   },
   "law_intermediate_edo_system": {
-   "de": "law_intermediate_edo_system",
-   "en": "law_intermediate_edo_system",
+   "de": "Gelockerte Rangordnung",
+   "en": "Loosened Status Order",
    "group": "lawgroup_edo_social_system",
    "groupName": {
-    "de": "lawgroup_edo_social_system",
-    "en": "lawgroup_edo_social_system"
+    "de": "Edo-Statussystem",
+    "en": "Edo Status System"
    },
    "modifier": {}
   },
@@ -18956,12 +18992,12 @@
    "modifier": {}
   },
   "law_lax_edo_system": {
-   "de": "law_lax_edo_system",
-   "en": "law_lax_edo_system",
+   "de": "Lockere Rangordnung",
+   "en": "Lax Status Order",
    "group": "lawgroup_edo_social_system",
    "groupName": {
-    "de": "lawgroup_edo_social_system",
-    "en": "lawgroup_edo_social_system"
+    "de": "Edo-Statussystem",
+    "en": "Edo Status System"
    },
    "modifier": {}
   },
@@ -19586,8 +19622,8 @@
    "modifier": {}
   },
   "law_state_atheism": {
-   "de": "law_state_atheism",
-   "en": "law_state_atheism",
+   "de": "Staatsatheismus",
+   "en": "State Atheism",
    "group": "lawgroup_church_and_state",
    "groupName": {
     "de": "Staat und Kirche",
@@ -19606,12 +19642,12 @@
    "modifier": {}
   },
   "law_strict_edo_system": {
-   "de": "law_strict_edo_system",
-   "en": "law_strict_edo_system",
+   "de": "Rigide Rangordnung",
+   "en": "Rigid Status Order",
    "group": "lawgroup_edo_social_system",
    "groupName": {
-    "de": "lawgroup_edo_social_system",
-    "en": "lawgroup_edo_social_system"
+    "de": "Edo-Statussystem",
+    "en": "Edo Status System"
    },
    "modifier": {}
   },
@@ -19626,8 +19662,8 @@
    "modifier": {}
   },
   "law_technocracy": {
-   "de": "law_technocracy",
-   "en": "law_technocracy",
+   "de": "Technokratie",
+   "en": "Technocracy",
    "group": "lawgroup_distribution_of_power",
    "groupName": {
     "de": "Machtverteilung",
@@ -19736,8 +19772,8 @@
    "modifier": {}
   },
   "law_women_in_the_fields": {
-   "de": "law_women_in_the_fields",
-   "en": "law_women_in_the_fields",
+   "de": "Frauen auf den Feldern",
+   "en": "Women in the Fields",
    "group": "lawgroup_rights_of_women",
    "groupName": {
     "de": "Frauenrechte",
@@ -25682,8 +25718,8 @@
   "pm_no_urban_clergy": {
    "blockingLaws": [],
    "blocks": [],
-   "de": "pm_no_urban_clergy",
-   "en": "pm_no_urban_clergy",
+   "de": "Staatsatheismus",
+   "en": "State Atheism",
    "in": {},
    "jobs": {
     "bureaucrats": 50.0,
@@ -26075,8 +26111,8 @@
   "pm_power_bloc_statue_ideological_union": {
    "blockingLaws": [],
    "blocks": [],
-   "de": "$identity_ideological_union$",
-   "en": "$identity_ideological_union$",
+   "de": "Ideologieunion",
+   "en": "Ideological Union",
    "in": {},
    "jobs": {
     "bureaucrats": 500.0
@@ -26090,8 +26126,8 @@
   "pm_power_bloc_statue_military_treaty": {
    "blockingLaws": [],
    "blocks": [],
-   "de": "$identity_military_treaty_organization$",
-   "en": "$identity_military_treaty_organization$",
+   "de": "Militärvertrag",
+   "en": "Military Treaty",
    "in": {},
    "jobs": {
     "soldiers": 500.0
@@ -26105,8 +26141,8 @@
   "pm_power_bloc_statue_religious": {
    "blockingLaws": [],
    "blocks": [],
-   "de": "$identity_religious$",
-   "en": "$identity_religious$",
+   "de": "Glaubensversammlung",
+   "en": "Religious Convocation",
    "in": {},
    "jobs": {
     "clergymen": 500.0
@@ -26120,8 +26156,8 @@
   "pm_power_bloc_statue_sovereign_empire": {
    "blockingLaws": [],
    "blocks": [],
-   "de": "$identity_sovereign_empire$",
-   "en": "$identity_sovereign_empire$",
+   "de": "Souveränes Großreich",
+   "en": "Sovereign Empire",
    "in": {},
    "jobs": {
     "bureaucrats": 500.0
@@ -26135,8 +26171,8 @@
   "pm_power_bloc_statue_trade_league": {
    "blockingLaws": [],
    "blocks": [],
-   "de": "$identity_trade_league$",
-   "en": "$identity_trade_league$",
+   "de": "Handelsliga",
+   "en": "Trade League",
    "in": {},
    "jobs": {
     "clerks": 500.0
@@ -29587,23 +29623,760 @@
    ]
   }
  },
+ "popTypes": {
+  "academics": {
+   "consumptionMult": 1.0,
+   "de": "Akademiker",
+   "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Akademiker werden. Das Potenzial erhöht sich durch bessere Alphabetisierung und größeren Wohlstand. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Büroangestellte und Aristokraten haben es besonders leicht, Akademiker zu werden.",
+   "descEn": "Only pops with adequate Literacy can become Academics. Potential increases with greater Literacy and Wealth. Pops whose Culture have low Acceptance take a much longer time. Clerks and Aristocrats have a particularly easy time becoming Academics.",
+   "educationAccess": 0.5,
+   "en": "Academics",
+   "icon": "p_academics",
+   "literacyTarget": 0.8,
+   "qual": {
+    "decay": -1.0,
+    "factors": [
+     {
+      "de": "durch niedrige Akzeptanz der Kultur",
+      "en": "from low Acceptance of Culture",
+      "factor": 0.1,
+      "key": "QUALIFICATIONS_CULTURAL_DISCRIMINATION"
+     }
+    ],
+    "favored": {
+     "aristocrats": 5.0,
+     "clerks": 5.0
+    },
+    "formula": "({literacy} − 0.2) × 20 + {wealth} ÷ 10",
+    "requires": [
+     {
+      "op": ">",
+      "value": 0.2,
+      "var": "literacy"
+     }
+    ],
+    "serfs": 0.0
+   },
+   "strata": "middle",
+   "unemployment": true,
+   "wageWeight": 4.0,
+   "workingAdultRatio": null
+  },
+  "aristocrats": {
+   "consumptionMult": 1.0,
+   "de": "Aristokraten",
+   "descDe": "Nur Pops mit einem angemessenen Wohlstand können Aristokraten werden. Das Potenzial erhöht sich durch größeren Wohlstand und in geringerem Maße auch durch bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Offiziere und Bürokraten haben es besonders leicht, Aristokraten zu werden.",
+   "descEn": "Only pops with adequate Wealth can become Aristocrats. Potential increases with greater Wealth and to a lesser degree Literacy. Pops whose Culture have low Acceptance take a much longer time. Officers and Bureaucrats have a particularly easy time becoming Aristocrats.",
+   "educationAccess": 0.0,
+   "en": "Aristocrats",
+   "icon": "p_aristocrats",
+   "literacyTarget": 0.6,
+   "qual": {
+    "decay": -2.0,
+    "factors": [
+     {
+      "de": "durch niedrige Akzeptanz der Kultur",
+      "en": "from low Acceptance of Culture",
+      "factor": 0.1,
+      "key": "QUALIFICATIONS_CULTURAL_DISCRIMINATION"
+     }
+    ],
+    "favored": {
+     "bureaucrats": 2.0,
+     "clergymen": 5.0,
+     "farmers": 5.0,
+     "officers": 3.0
+    },
+    "formula": "(({wealth} − 14) ÷ 20 + max(({wealth} − 20) ÷ 5; 0)) × (0.5 + {literacy} ÷ 2)",
+    "requires": [
+     {
+      "op": ">=",
+      "value": 15.0,
+      "var": "wealth"
+     }
+    ],
+    "serfs": 0.0
+   },
+   "strata": "upper",
+   "unemployment": true,
+   "wageWeight": 5.0,
+   "workingAdultRatio": 0.2
+  },
+  "bureaucrats": {
+   "consumptionMult": 1.0,
+   "de": "Bürokraten",
+   "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Bürokraten werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Haben sie sowohl eine Kultur als auch eine Religion mit hoher Akzeptanz, geht es hingegen schneller. Büroangestellte und Kleriker haben es besonders leicht, Bürokraten zu werden.",
+   "descEn": "Only pops with adequate Literacy can become Bureaucrats. Potential increases with greater Literacy. Pops whose Culture have low Acceptance take a much longer time, while it goes faster for those of both Culture and Religion with high Acceptance. Clerks and Clergymen have a particularly easy time becoming Bureaucrats.",
+   "educationAccess": 0.5,
+   "en": "Bureaucrats",
+   "icon": "p_bureaucrats",
+   "literacyTarget": 0.4,
+   "qual": {
+    "decay": -1.0,
+    "factors": [
+     {
+      "de": "durch hohe Akzeptanz der Religion",
+      "en": "from high Acceptance of Religion",
+      "factor": 2.0,
+      "key": "POTENTIALS_CULTURAL_RELIGIOUS_ACCEPTANCE"
+     },
+     {
+      "de": "durch hohe Akzeptanz der Religion",
+      "en": "from high Acceptance of Religion",
+      "factor": 1.5,
+      "key": "POTENTIALS_CULTURAL_RELIGIOUS_ACCEPTANCE"
+     },
+     {
+      "de": "durch niedrige Akzeptanz der Kultur",
+      "en": "from low Acceptance of Culture",
+      "factor": 0.1,
+      "key": "QUALIFICATIONS_CULTURAL_DISCRIMINATION"
+     }
+    ],
+    "favored": {
+     "clergymen": 5.0,
+     "clerks": 5.0
+    },
+    "formula": "({literacy} − 0.2) × 20",
+    "requires": [
+     {
+      "op": ">",
+      "value": 0.2,
+      "var": "literacy"
+     }
+    ],
+    "serfs": 0.0
+   },
+   "strata": "middle",
+   "unemployment": true,
+   "wageWeight": 4.0,
+   "workingAdultRatio": null
+  },
+  "capitalists": {
+   "consumptionMult": 1.0,
+   "de": "Kapitalisten",
+   "descDe": "Nur Pops mit einem angemessenen Wohlstand können Kapitalisten werden. Das Potenzial erhöht sich durch größeren Wohlstand und bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Verkäufer und Ingenieure haben es besonders leicht, Kapitalisten zu werden.",
+   "descEn": "Only pops with adequate Wealth can become Capitalists. Potential increases with greater Wealth and Literacy. Pops whose Culture have low Acceptance take a much longer time. Shopkeepers and Engineers have a particularly easy time becoming Capitalists.",
+   "educationAccess": 0.0,
+   "en": "Capitalists",
+   "icon": "p_capitalists",
+   "literacyTarget": 0.7,
+   "qual": {
+    "decay": -2.0,
+    "factors": [
+     {
+      "de": "durch niedrige Akzeptanz der Kultur",
+      "en": "from low Acceptance of Culture",
+      "factor": 0.1,
+      "key": "QUALIFICATIONS_CULTURAL_DISCRIMINATION"
+     }
+    ],
+    "favored": {
+     "engineers": 5.0,
+     "shopkeepers": 5.0
+    },
+    "formula": "({wealth} − 10) ÷ 5 + {literacy} × 2",
+    "requires": [
+     {
+      "op": ">",
+      "value": 10.0,
+      "var": "wealth"
+     }
+    ],
+    "serfs": 0.0
+   },
+   "strata": "upper",
+   "unemployment": true,
+   "wageWeight": 5.0,
+   "workingAdultRatio": null
+  },
+  "clergymen": {
+   "consumptionMult": 1.0,
+   "de": "Kleriker",
+   "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Kleriker werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Pops, deren Kultur eine niedrige Akzeptanz hat, brauchen sehr viel länger. Haben sie eine Religion mit hoher Akzeptanz, geht es hingegen schneller. Akademiker und Aristokraten haben es besonders leicht, Kleriker zu werden.",
+   "descEn": "Only pops with adequate Literacy can become Clergymen. Potential increases with greater Literacy. Pops whose Religion have low Acceptance take a much longer time, while it goes faster for those of Religion with high Acceptance. Academics and Aristocrats have a particularly easy time becoming Clergymen.",
+   "educationAccess": 0.5,
+   "en": "Clergymen",
+   "icon": "p_clergymen",
+   "literacyTarget": 0.8,
+   "qual": {
+    "decay": -1.0,
+    "factors": [
+     {
+      "de": "durch niedrige Akzeptanz der Religion",
+      "en": "from low Acceptance of Religion",
+      "factor": 0.2,
+      "key": "POTENTIALS_RELIGIOUS_DISCRIMINATION"
+     },
+     {
+      "de": "unter „Völlige Trennung“",
+      "en": "under Total Separation",
+      "factor": 0.5,
+      "key": "QUALIFICATIONS_CLERGYMEN_UNDER_TOTAL_SEPARATION"
+     },
+     {
+      "de": "Durch die Religion „Atheist“",
+      "en": "From having the Atheist Religion",
+      "factor": 0.1,
+      "key": "ATHEIST_CLERGYMEN"
+     }
+    ],
+    "favored": {
+     "academics": 5.0,
+     "aristocrats": 5.0
+    },
+    "formula": "({literacy} − 0.2) × 20",
+    "requires": [
+     {
+      "op": ">",
+      "value": 0.2,
+      "var": "literacy"
+     }
+    ],
+    "serfs": 0.1
+   },
+   "strata": "middle",
+   "unemployment": true,
+   "wageWeight": 3.0,
+   "workingAdultRatio": null
+  },
+  "clerks": {
+   "consumptionMult": 1.0,
+   "de": "Büroangestellte",
+   "descDe": "Alle Pops können Büroangestellte werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Arbeiter haben es besonders leicht, Büroangestellte zu werden.",
+   "descEn": "Any pop can become Clerks. Potential increases with greater Literacy. Laborers have a particularly easy time becoming Clerks.",
+   "educationAccess": 0.25,
+   "en": "Clerks",
+   "icon": "p_clerks",
+   "literacyTarget": 0.2,
+   "qual": {
+    "decay": null,
+    "factors": [],
+    "favored": {
+     "laborers": 2.0
+    },
+    "formula": "{literacy} × 20",
+    "requires": [],
+    "serfs": 0.1
+   },
+   "strata": "lower",
+   "unemployment": true,
+   "wageWeight": 1.5,
+   "workingAdultRatio": null
+  },
+  "engineers": {
+   "consumptionMult": 1.0,
+   "de": "Ingenieure",
+   "descDe": "Nur Pops mit einer angemessenen Alphabetisierung können Ingenieure werden. Das Potenzial erhöht sich durch größeren Wohlstand und bessere Alphabetisierung. Büroangestellte und Maschinisten haben es besonders leicht, Ingenieure zu werden.",
+   "descEn": "Only pops with adequate Literacy can become Engineers. Potential increases with greater Literacy and Wealth. Machinists and Clerks have a particularly easy time becoming Engineers.",
+   "educationAccess": 0.25,
+   "en": "Engineers",
+   "icon": "p_engineers",
+   "literacyTarget": 0.8,
+   "qual": {
+    "decay": -2.0,
+    "factors": [],
+    "favored": {
+     "clerks": 4.0,
+     "machinists": 5.0
+    },
+    "formula": "({literacy} − 0.2) × 10 + {wealth} ÷ 20",
+    "requires": [
+     {
+      "op": ">",
+      "value": 0.2,
+      "var": "literacy"
+     }
+    ],
+    "serfs": 0.0
+   },
+   "strata": "middle",
+   "unemployment": true,
+   "wageWeight": 3.0,
+   "workingAdultRatio": null
+  },
+  "farmers": {
+   "consumptionMult": 1.0,
+   "de": "Landwirte",
+   "descDe": "Alle Pops können Landwirte werden. Das Potenzial erhöht sich durch größeren Wohlstand. Bauern und Arbeiter haben es besonders leicht, Landwirte zu werden.",
+   "descEn": "Any pop can become Farmers. Potential increases with greater Wealth. Peasants and Laborers have a particularly easy time becoming Farmers.",
+   "educationAccess": 0.0,
+   "en": "Farmers",
+   "icon": "p_farmers",
+   "literacyTarget": 0.0,
+   "qual": {
+    "decay": null,
+    "factors": [],
+    "favored": {
+     "laborers": 2.0,
+     "peasants": 2.0
+    },
+    "formula": "min({wealth}; 30) ÷ 2",
+    "requires": [],
+    "serfs": 0.2
+   },
+   "strata": "middle",
+   "unemployment": true,
+   "wageWeight": 2.0,
+   "workingAdultRatio": null
+  },
+  "laborers": {
+   "consumptionMult": 1.0,
+   "de": "Arbeiter",
+   "educationAccess": 0.0,
+   "en": "Laborers",
+   "icon": "p_laborers",
+   "literacyTarget": 0.0,
+   "qual": null,
+   "strata": "lower",
+   "unemployment": true,
+   "wageWeight": 1.0,
+   "workingAdultRatio": null
+  },
+  "machinists": {
+   "consumptionMult": 1.0,
+   "de": "Maschinisten",
+   "descDe": "Pops mit minimaler Alphabetisierung können Maschinisten werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Arbeiter haben es besonders leicht, Maschinisten zu werden.",
+   "descEn": "Pops with minimal Literacy can become Machinists. Potential increases with greater Literacy. Laborers have a particularly easy time becoming Machinists.",
+   "educationAccess": 0.0,
+   "en": "Machinists",
+   "icon": "p_machinists",
+   "literacyTarget": 0.1,
+   "qual": {
+    "decay": null,
+    "factors": [],
+    "favored": {
+     "laborers": 2.0
+    },
+    "formula": "max({literacy} − 0.1; 0) × 20",
+    "requires": [],
+    "serfs": 0.05
+   },
+   "strata": "lower",
+   "unemployment": true,
+   "wageWeight": 1.5,
+   "workingAdultRatio": null
+  },
+  "officers": {
+   "consumptionMult": 1.0,
+   "de": "Offiziere",
+   "descDe": "Nur Soldaten oder Pops einer Kultur mit hoher Akzeptanz können Offiziere werden. Das Potenzial erhöht sich durch bessere Alphabetisierung. Aristokraten haben es besonders leicht, Offiziere zu werden.",
+   "descEn": "Only Servicemen or pops of Culture with high enough Acceptance can become Officers. Potential increases with greater Literacy. Aristocrats have a particularly easy time becoming Officers.",
+   "educationAccess": 0.0,
+   "en": "Officers",
+   "icon": "p_officers",
+   "literacyTarget": 0.5,
+   "qual": {
+    "decay": null,
+    "factors": [
+     {
+      "de": "durch den Einsatz als „Soldaten“ im Krieg",
+      "en": "from being Servicemen deployed in war",
+      "factor": 5.0,
+      "key": "QUALIFICATIONS_DEPLOYED_SERVICEMEN"
+     },
+     {
+      "de": "durch Bauernaufgebote",
+      "en": "from Peasant Levies",
+      "factor": 0.1,
+      "key": "QUALIFICATIONS_OFFICERS_PEASANT_LEVIES"
+     },
+     {
+      "de": "durch Kriegerkaste",
+      "en": "from Warrior Caste",
+      "factor": 0.0,
+      "key": "QUALIFICATIONS_OFFICERS_WARRIOR_CASTE"
+     }
+    ],
+    "favored": {
+     "aristocrats": 5.0
+    },
+    "formula": "max({literacy} − 0.2; 0) × 10",
+    "requires": [
+     {
+      "or": [
+       {
+        "acceptedCulture": true
+       },
+       {
+        "popType": "soldiers"
+       }
+      ]
+     }
+    ],
+    "serfs": 0.0
+   },
+   "strata": "middle",
+   "unemployment": true,
+   "wageWeight": 5.0,
+   "workingAdultRatio": null
+  },
+  "peasants": {
+   "consumptionMult": 0.05,
+   "de": "Bauern",
+   "educationAccess": 0.0,
+   "en": "Peasants",
+   "icon": "p_peasants",
+   "literacyTarget": 0.0,
+   "qual": null,
+   "strata": "lower",
+   "unemployment": false,
+   "wageWeight": 0.2,
+   "workingAdultRatio": null
+  },
+  "shopkeepers": {
+   "consumptionMult": 1.0,
+   "de": "Verkäufer",
+   "descDe": "Pops mit gewissem Wohlstand können Verkäufer werden. Das Potenzial erhöht sich durch höheren Wohlstand. Büroangestellte und Landwirte haben es besonders leicht, Verkäufer zu werden.",
+   "descEn": "Only pops with some Wealth can become Shopkeepers. Potential increases with greater Wealth. Clerks and Farmers have a particularly easy time becoming Shopkeepers.",
+   "educationAccess": 0.0,
+   "en": "Shopkeepers",
+   "icon": "p_shopkeepers",
+   "literacyTarget": 0.2,
+   "qual": {
+    "decay": null,
+    "factors": [],
+    "favored": {
+     "clerks": 5.0,
+     "farmers": 4.0
+    },
+    "formula": "max({wealth} − 5; 0)",
+    "requires": [],
+    "serfs": 0.0
+   },
+   "strata": "middle",
+   "unemployment": true,
+   "wageWeight": 3.0,
+   "workingAdultRatio": null
+  },
+  "slaves": {
+   "consumptionMult": 1.0,
+   "de": "Sklaven",
+   "educationAccess": 0.0,
+   "en": "Slaves",
+   "icon": "p_slaves",
+   "literacyTarget": 0.0,
+   "qual": null,
+   "strata": "lower",
+   "unemployment": true,
+   "wageWeight": 0.0,
+   "workingAdultRatio": 0.5
+  },
+  "soldiers": {
+   "consumptionMult": 1.0,
+   "de": "Soldaten",
+   "educationAccess": 0.0,
+   "en": "Servicemen",
+   "icon": "p_soldiers",
+   "literacyTarget": 0.0,
+   "qual": null,
+   "strata": "lower",
+   "unemployment": true,
+   "wageWeight": 1.5,
+   "workingAdultRatio": null
+  }
+ },
  "scale": {
   "cap": 20.0,
   "perLevel": 0.01,
   "start": 0
  },
+ "shipGroups": {
+  "ship_group_capital_ships": {
+   "de": "Großkampfschiffe",
+   "en": "Capital Ships"
+  },
+  "ship_group_cruisers": {
+   "de": "Kreuzer",
+   "en": "Cruisers"
+  },
+  "ship_group_supply_ships": {
+   "de": "Versorgungsschiffe",
+   "en": "Supply Ships"
+  },
+  "ship_group_torpedo_craft": {
+   "de": "Torpedoschiffe",
+   "en": "Torpedo Craft"
+  }
+ },
+ "shipTypes": {
+  "ship_type_aircraft_carrier": {
+   "armor": 93.0,
+   "crew": 600.0,
+   "de": "Flugzeugträger",
+   "en": "Aircraft Carrier",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 2200.0,
+   "hullDamage": 150.0,
+   "icon": "s_silhouette_aircraft_carrier",
+   "speed": 5.0
+  },
+  "ship_type_armored_cruiser": {
+   "armor": 75.0,
+   "crew": 700.0,
+   "de": "Panzerkreuzer",
+   "en": "Armored Cruiser",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 2200.0,
+   "hullDamage": 115.0,
+   "icon": "s_silhouette_armored_cruiser",
+   "speed": 4.5
+  },
+  "ship_type_coastal_defense_ship": {
+   "armor": 30.0,
+   "crew": 300.0,
+   "de": "Küstenschutzschiff",
+   "en": "Coastal Defense Ship",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 2600.0,
+   "hullDamage": 70.0,
+   "icon": "s_silhouette_coastal_defense_ship",
+   "speed": 4.0
+  },
+  "ship_type_destroyer": {
+   "armor": 25.0,
+   "crew": 200.0,
+   "de": "Zerstörer",
+   "en": "Destroyer",
+   "group": "ship_group_torpedo_craft",
+   "groupIcon": "sg_ship_group_torpedo_craft",
+   "hp": 2500.0,
+   "hullDamage": 65.0,
+   "icon": "s_silhouette_destroyer",
+   "speed": 10.0
+  },
+  "ship_type_dreadnought": {
+   "armor": 100.0,
+   "crew": 1200.0,
+   "de": "Großlinienschiffe",
+   "en": "Dreadnought",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 4200.0,
+   "hullDamage": 140.0,
+   "icon": "s_silhouette_dreadnought",
+   "speed": 5.0
+  },
+  "ship_type_early_ironclad": {
+   "armor": 35.0,
+   "crew": 1000.0,
+   "de": "Frühes Panzerschiff",
+   "en": "Early Ironclad",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 2800.0,
+   "hullDamage": 75.0,
+   "icon": "s_silhouette_early_ironclad",
+   "speed": 4.0
+  },
+  "ship_type_early_troop_ship": {
+   "armor": 3.0,
+   "crew": 150.0,
+   "de": "Truppentransporter",
+   "en": "Troopship",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 750.0,
+   "hullDamage": 0.0,
+   "icon": "s_silhouette_early_troop_ship",
+   "speed": 3.0
+  },
+  "ship_type_frigate": {
+   "armor": 5.0,
+   "crew": 500.0,
+   "de": "Fregatte",
+   "en": "Frigate",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 700.0,
+   "hullDamage": 20.0,
+   "icon": "s_silhouette_frigate",
+   "speed": 3.0
+  },
+  "ship_type_iron_frigate": {
+   "armor": 17.0,
+   "crew": 600.0,
+   "de": "Panzerfregatte",
+   "en": "Iron Frigate",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 1200.0,
+   "hullDamage": 30.0,
+   "icon": "s_silhouette_iron_frigate",
+   "speed": 4.5
+  },
+  "ship_type_light_cruiser": {
+   "armor": 85.0,
+   "crew": 500.0,
+   "de": "Leichter Kreuzer",
+   "en": "Light Cruiser",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 2600.0,
+   "hullDamage": 115.0,
+   "icon": "s_silhouette_light_cruiser",
+   "speed": 5.0
+  },
+  "ship_type_modern_ironclad": {
+   "armor": 75.0,
+   "crew": 1100.0,
+   "de": "Modernes Panzerschiff",
+   "en": "Modern Ironclad",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 3400.0,
+   "hullDamage": 110.0,
+   "icon": "s_silhouette_modern_ironclad",
+   "speed": 4.5
+  },
+  "ship_type_monitor": {
+   "armor": 20.0,
+   "crew": 200.0,
+   "de": "Turmschiff",
+   "en": "Monitor",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 1600.0,
+   "hullDamage": 60.0,
+   "icon": "s_silhouette_monitor",
+   "speed": 4.0
+  },
+  "ship_type_pre_dreadnought": {
+   "armor": 90.0,
+   "crew": 1100.0,
+   "de": "Großlinienschiff-Vorläufer",
+   "en": "Pre-Dreadnought",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 3800.0,
+   "hullDamage": 140.0,
+   "icon": "s_silhouette_pre_dreadnought",
+   "speed": 4.5
+  },
+  "ship_type_protected_cruiser": {
+   "armor": 63.0,
+   "crew": 750.0,
+   "de": "Schutzkreuzer",
+   "en": "Protected Cruiser",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 1800.0,
+   "hullDamage": 95.0,
+   "icon": "s_silhouette_protected_cruiser",
+   "speed": 5.0
+  },
+  "ship_type_seaplane_tender": {
+   "armor": 85.0,
+   "crew": 300.0,
+   "de": "Flugzeugmutterschiff",
+   "en": "Seaplane Tender",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 2200.0,
+   "hullDamage": 120.0,
+   "icon": "s_silhouette_seaplane_tender",
+   "speed": 4.0
+  },
+  "ship_type_ship_of_the_line": {
+   "armor": 12.0,
+   "crew": 800.0,
+   "de": "Linienschiff",
+   "en": "Ship of the Line",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 1600.0,
+   "hullDamage": 25.0,
+   "icon": "s_silhouette_ship_of_the_line",
+   "speed": 4.0
+  },
+  "ship_type_submarine": {
+   "armor": 10.0,
+   "crew": 200.0,
+   "de": "U-Boot",
+   "en": "Submarine",
+   "group": "ship_group_torpedo_craft",
+   "groupIcon": "sg_ship_group_torpedo_craft",
+   "hp": 2500.0,
+   "hullDamage": 65.0,
+   "icon": "s_silhouette_submarine",
+   "speed": 3.0
+  },
+  "ship_type_super_dreadnought": {
+   "armor": 110.0,
+   "crew": 1200.0,
+   "de": "Supergroßlinienschiff",
+   "en": "Super Dreadnought",
+   "group": "ship_group_capital_ships",
+   "groupIcon": "sg_ship_group_capital_ships",
+   "hp": 4800.0,
+   "hullDamage": 170.0,
+   "icon": "s_silhouette_super_dreadnought",
+   "speed": 5.0
+  },
+  "ship_type_supply_ship": {
+   "armor": 8.0,
+   "crew": 300.0,
+   "de": "Versorgungsschiff",
+   "en": "Supply Ship",
+   "group": "ship_group_supply_ships",
+   "groupIcon": "sg_ship_group_supply_ships",
+   "hp": 1000.0,
+   "hullDamage": 0.0,
+   "icon": "s_silhouette_supply_ship",
+   "speed": 4.5
+  },
+  "ship_type_torpedo_boat": {
+   "armor": 9.0,
+   "crew": 200.0,
+   "de": "Torpedoboot",
+   "en": "Torpedo Boat",
+   "group": "ship_group_torpedo_craft",
+   "groupIcon": "sg_ship_group_torpedo_craft",
+   "hp": 1200.0,
+   "hullDamage": 45.0,
+   "icon": "s_silhouette_torpedo_boat",
+   "speed": 8.0
+  },
+  "ship_type_torpedo_boat_destroyer": {
+   "armor": 20.0,
+   "crew": 200.0,
+   "de": "Torpedobootzerstörer",
+   "en": "Torpedo Boat Destroyer",
+   "group": "ship_group_torpedo_craft",
+   "groupIcon": "sg_ship_group_torpedo_craft",
+   "hp": 1700.0,
+   "hullDamage": 50.0,
+   "icon": "s_silhouette_torpedo_boat_destroyer",
+   "speed": 8.0
+  },
+  "ship_type_troop_ship": {
+   "armor": 8.0,
+   "crew": 200.0,
+   "de": "Eisentruppentransporter",
+   "en": "Iron Troopship",
+   "group": "ship_group_cruisers",
+   "groupIcon": "sg_ship_group_cruisers",
+   "hp": 1500.0,
+   "hullDamage": 25.0,
+   "icon": "s_silhouette_troop_ship",
+   "speed": 4.5
+  }
+ },
  "source": "Extrahiert aus den Spieldateien 1.15.3",
  "stateTraits": {
   "state_trait_african_copper_belt": {
-   "de": "African Copper Belt",
+   "de": "Zentralafrikanischer Copperbelt",
    "disabledBy": [],
-   "en": "African Copper Belt",
+   "en": "Central African Copperbelt",
    "mods": {
     "building_copper_mine_throughput_add": 0.2
    }
   },
   "state_trait_amazon_rainforest": {
-   "de": "Amazon Rainforest",
+   "de": "Amazonas-Regenwald",
    "disabledBy": [],
    "en": "Amazon Rainforest",
    "mods": {
@@ -29611,32 +30384,32 @@
    }
   },
   "state_trait_amazon_rainforest_level_1": {
-   "de": "Amazon Rainforest Level 1",
+   "de": "Entwickelter Amazonas-Regenwald",
    "disabledBy": [],
-   "en": "Amazon Rainforest Level 1",
+   "en": "Developed Amazon Rainforest",
    "mods": {
     "goods_output_hardwood_mult": 0.25
    }
   },
   "state_trait_amazon_rainforest_level_2": {
-   "de": "Amazon Rainforest Level 2",
+   "de": "Ausgebeuteter Amazonas-Regenwald",
    "disabledBy": [],
-   "en": "Amazon Rainforest Level 2",
+   "en": "Exploited Amazon Rainforest",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.1,
     "goods_output_hardwood_mult": 0.25
    }
   },
   "state_trait_american_chestnuts": {
-   "de": "American Chestnuts",
+   "de": "Amerikanische Kastanienwälder",
    "disabledBy": [],
-   "en": "American Chestnuts",
+   "en": "American Chestnut Forests",
    "mods": {
     "goods_output_hardwood_mult": 0.25
    }
   },
   "state_trait_american_copper_belt": {
-   "de": "American Copper Belt",
+   "de": "Amerikanischer Copperbelt",
    "disabledBy": [],
    "en": "American Copper Belt",
    "mods": {
@@ -29644,7 +30417,7 @@
    }
   },
   "state_trait_anatolian_plateau": {
-   "de": "Anatolian Plateau",
+   "de": "Anatolische Hochebene",
    "disabledBy": [],
    "en": "Anatolian Plateau",
    "mods": {
@@ -29654,7 +30427,7 @@
    }
   },
   "state_trait_angara_river": {
-   "de": "Angara River",
+   "de": "Angara (Fluss)",
    "disabledBy": [],
    "en": "Angara River",
    "mods": {
@@ -29662,7 +30435,7 @@
    }
   },
   "state_trait_antarctic_whaling": {
-   "de": "Antarctic Whaling",
+   "de": "Antarktischer Walfang",
    "disabledBy": [],
    "en": "Antarctic Whaling",
    "mods": {
@@ -29670,15 +30443,15 @@
    }
   },
   "state_trait_appalachian_coal": {
-   "de": "Appalachian Coal",
+   "de": "Appalachen-Kohlefelder",
    "disabledBy": [],
-   "en": "Appalachian Coal",
+   "en": "Appalachian Coalfields",
    "mods": {
     "building_coal_mine_throughput_add": 0.1
    }
   },
   "state_trait_arabian_desert": {
-   "de": "Arabian Desert",
+   "de": "Arabische Wüste",
    "disabledBy": [],
    "en": "Arabian Desert",
    "mods": {
@@ -29687,7 +30460,7 @@
    }
   },
   "state_trait_arctic_whaling": {
-   "de": "Arctic Whaling",
+   "de": "Arktischer Walfang",
    "disabledBy": [],
    "en": "Arctic Whaling",
    "mods": {
@@ -29695,7 +30468,7 @@
    }
   },
   "state_trait_atacama_desert": {
-   "de": "Atacama Desert",
+   "de": "Atacama (Wüste)",
    "disabledBy": [],
    "en": "Atacama Desert",
    "mods": {
@@ -29705,7 +30478,7 @@
    }
   },
   "state_trait_australian_desert": {
-   "de": "Australian Desert",
+   "de": "Australische Wüste",
    "disabledBy": [],
    "en": "Australian Desert",
    "mods": {
@@ -29715,33 +30488,33 @@
    }
   },
   "state_trait_bam_narmashir": {
-   "de": "Bam Narmashir",
+   "de": "Bam-Narmaschir-Oase",
    "disabledBy": [],
-   "en": "Bam Narmashir",
+   "en": "Bam-Narmashir Oasis",
    "mods": {
     "building_dye_plantation_throughput_add": 0.2
    }
   },
   "state_trait_bay_of_cadiz": {
-   "de": "Bay Of Cadiz",
+   "de": "Bucht von Cádiz",
    "disabledBy": [],
-   "en": "Bay Of Cadiz",
+   "en": "Bay of Cádiz",
    "mods": {
     "building_port_throughput_add": 0.1,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_bay_of_cartagena": {
-   "de": "Bay Of Cartagena",
+   "de": "Bucht von Cartagena",
    "disabledBy": [],
-   "en": "Bay Of Cartagena",
+   "en": "Bay of Cartagena",
    "mods": {
     "building_port_throughput_add": 0.1,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_bengal_delta": {
-   "de": "Bengal Delta",
+   "de": "Gangesdelta",
    "disabledBy": [],
    "en": "Bengal Delta",
    "mods": {
@@ -29768,7 +30541,7 @@
    }
   },
   "state_trait_black_forest": {
-   "de": "Black Forest",
+   "de": "Schwarzwald",
    "disabledBy": [],
    "en": "Black Forest",
    "mods": {
@@ -29776,7 +30549,7 @@
    }
   },
   "state_trait_black_soil": {
-   "de": "Black Soil",
+   "de": "Schwarzerde",
    "disabledBy": [],
    "en": "Black Soil",
    "mods": {
@@ -29793,7 +30566,7 @@
    }
   },
   "state_trait_borinage_coalfield": {
-   "de": "Borinage Coalfield",
+   "de": "Borinage-Kohlefelder",
    "disabledBy": [],
    "en": "Borinage Coalfield",
    "mods": {
@@ -29801,7 +30574,7 @@
    }
   },
   "state_trait_borneo_rainforest": {
-   "de": "Borneo Rainforest",
+   "de": "Borneo-Regenwald",
    "disabledBy": [],
    "en": "Borneo Rainforest",
    "mods": {
@@ -29811,14 +30584,14 @@
   "state_trait_bosporus": {
    "de": "Bosporus",
    "disabledBy": [],
-   "en": "Bosporus",
+   "en": "The Bosporus",
    "mods": {
     "building_port_throughput_add": 0.1,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_burmese_teak": {
-   "de": "Burmese Teak",
+   "de": "Burmesisches Teakholz",
    "disabledBy": [],
    "en": "Burmese Teak",
    "mods": {
@@ -29826,25 +30599,25 @@
    }
   },
   "state_trait_camaguey_plains": {
-   "de": "Camaguey Plains",
+   "de": "Camagüey-Ebenen",
    "disabledBy": [],
-   "en": "Camaguey Plains",
+   "en": "Camagüey Plains",
    "mods": {
     "building_group_bg_ranching_throughput_add": 0.1
    }
   },
   "state_trait_canadian_prairies": {
-   "de": "Canadian Prairies",
+   "de": "Kanadische Prärie",
    "disabledBy": [],
-   "en": "Canadian Prairies",
+   "en": "Canadian Prairie",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.2
    }
   },
   "state_trait_canales_patagonicos": {
-   "de": "Canales Patagonicos",
+   "de": "Canales Patagónicos",
    "disabledBy": [],
-   "en": "Canales Patagonicos",
+   "en": "Canales Patagónicos",
    "mods": {
     "building_port_throughput_add": 0.15,
     "building_shipyard_throughput_add": 0.15,
@@ -29852,15 +30625,15 @@
    }
   },
   "state_trait_cap_vert": {
-   "de": "Cap Vert",
+   "de": "Kap Vert",
    "disabledBy": [],
-   "en": "Cap Vert",
+   "en": "Cap-Vert",
    "mods": {
     "building_port_throughput_add": 0.2
    }
   },
   "state_trait_cauvery_delta": {
-   "de": "Cauvery Delta",
+   "de": "Kaveri-Delta",
    "disabledBy": [],
    "en": "Cauvery Delta",
    "mods": {
@@ -29869,7 +30642,7 @@
    }
   },
   "state_trait_central_belt_coalfield": {
-   "de": "Central Belt Coalfield",
+   "de": "Central-Belt-Kohlefelder",
    "disabledBy": [],
    "en": "Central Belt Coalfield",
    "mods": {
@@ -29877,7 +30650,7 @@
    }
   },
   "state_trait_central_valley": {
-   "de": "Central Valley",
+   "de": "Kalifornisches Längstal",
    "disabledBy": [],
    "en": "Central Valley",
    "mods": {
@@ -29886,7 +30659,7 @@
    }
   },
   "state_trait_chao_phraya_delta": {
-   "de": "Chao Phraya Delta",
+   "de": "Chao-Phraya-Delta",
    "disabledBy": [],
    "en": "Chao Phraya Delta",
    "mods": {
@@ -29895,7 +30668,7 @@
    }
   },
   "state_trait_chikuho_coalfield": {
-   "de": "Chikuho Coalfield",
+   "de": "Chikuho-Kohlefelder",
    "disabledBy": [],
    "en": "Chikuho Coalfield",
    "mods": {
@@ -29903,7 +30676,7 @@
    }
   },
   "state_trait_chincha_islands": {
-   "de": "Chincha Islands",
+   "de": "Chincha-Inseln",
    "disabledBy": [],
    "en": "Chincha Islands",
    "mods": {
@@ -29911,7 +30684,7 @@
    }
   },
   "state_trait_christianiafjorden": {
-   "de": "Christianiafjorden",
+   "de": "Christianiafjord",
    "disabledBy": [],
    "en": "Christianiafjorden",
    "mods": {
@@ -29920,15 +30693,15 @@
    }
   },
   "state_trait_congo_forest": {
-   "de": "Congo Forest",
+   "de": "Kongolesischer Regenwald",
    "disabledBy": [],
-   "en": "Congo Forest",
+   "en": "Congolian Rainforest",
    "mods": {
     "goods_output_hardwood_mult": 0.25
    }
   },
   "state_trait_copper_coast": {
-   "de": "Copper Coast",
+   "de": "Kupferküste",
    "disabledBy": [],
    "en": "Copper Coast",
    "mods": {
@@ -29936,7 +30709,7 @@
    }
   },
   "state_trait_copper_country": {
-   "de": "Copper Country",
+   "de": "Kupferland",
    "disabledBy": [],
    "en": "Copper Country",
    "mods": {
@@ -29944,9 +30717,9 @@
    }
   },
   "state_trait_cordillera_de_la_costa": {
-   "de": "Cordillera De La Costa",
+   "de": "Cordillera de la Costa",
    "disabledBy": [],
-   "en": "Cordillera De La Costa",
+   "en": "Cordillera de la Costa",
    "mods": {
     "building_port_throughput_add": 0.15,
     "building_shipyard_throughput_add": 0.15
@@ -29961,15 +30734,15 @@
    }
   },
   "state_trait_cuencas_mineras_upgraded": {
-   "de": "Cuencas Mineras Upgraded",
+   "de": "Cuencas Mineras",
    "disabledBy": [],
-   "en": "Cuencas Mineras Upgraded",
+   "en": "Cuencas Mineras",
    "mods": {
     "building_coal_mine_throughput_add": 0.2
    }
   },
   "state_trait_dalian_bay": {
-   "de": "Dalian Bay",
+   "de": "Dalian-Bucht",
    "disabledBy": [],
    "en": "Dalian Bay",
    "mods": {
@@ -29978,15 +30751,15 @@
    }
   },
   "state_trait_digboi": {
-   "de": "Digboi",
+   "de": "Digboi-Ölfelder",
    "disabledBy": [],
-   "en": "Digboi",
+   "en": "Digboi Oil Fields",
    "mods": {
     "building_group_bg_oil_extraction_throughput_add": 0.1
    }
   },
   "state_trait_domeyko_fault": {
-   "de": "Domeyko Fault",
+   "de": "Domeyko-Verwerfung",
    "disabledBy": [],
    "en": "Domeyko Fault",
    "mods": {
@@ -29994,7 +30767,7 @@
    }
   },
   "state_trait_douro_valley": {
-   "de": "Douro Valley",
+   "de": "Douro-Tal",
    "disabledBy": [],
    "en": "Douro Valley",
    "mods": {
@@ -30002,7 +30775,7 @@
    }
   },
   "state_trait_eastern_steppe": {
-   "de": "Eastern Steppe",
+   "de": "Östliche Steppe",
    "disabledBy": [],
    "en": "Eastern Steppe",
    "mods": {
@@ -30012,7 +30785,7 @@
    }
   },
   "state_trait_edo_bay": {
-   "de": "Edo Bay",
+   "de": "Bucht von Edo",
    "disabledBy": [],
    "en": "Edo Bay",
    "mods": {
@@ -30021,15 +30794,15 @@
    }
   },
   "state_trait_el_mutun": {
-   "de": "El Mutun",
+   "de": "El Mutún",
    "disabledBy": [],
-   "en": "El Mutun",
+   "en": "El Mutún",
    "mods": {
     "building_iron_mine_throughput_add": 0.2
    }
   },
   "state_trait_galle_harbor": {
-   "de": "Galle Harbor",
+   "de": "Hafen von Galle",
    "disabledBy": [],
    "en": "Galle Harbor",
    "mods": {
@@ -30038,7 +30811,7 @@
    }
   },
   "state_trait_ganges_river": {
-   "de": "Ganges River",
+   "de": "Ganges (Fluss)",
    "disabledBy": [],
    "en": "Ganges River",
    "mods": {
@@ -30047,7 +30820,7 @@
    }
   },
   "state_trait_gobi_desert": {
-   "de": "Gobi Desert",
+   "de": "Gobi (Wüste)",
    "disabledBy": [],
    "en": "Gobi Desert",
    "mods": {
@@ -30057,7 +30830,7 @@
    }
   },
   "state_trait_golden_horn_bay": {
-   "de": "Golden Horn Bay",
+   "de": "Bucht des Goldenen Horns",
    "disabledBy": [],
    "en": "Golden Horn Bay",
    "mods": {
@@ -30066,7 +30839,7 @@
    }
   },
   "state_trait_good_soils": {
-   "de": "Good Soils",
+   "de": "Gute Böden",
    "disabledBy": [],
    "en": "Good Soils",
    "mods": {
@@ -30085,7 +30858,7 @@
    }
   },
   "state_trait_grand_banks_fisheries": {
-   "de": "Grand Banks Fisheries",
+   "de": "Grand-Banks-Fischfang",
    "disabledBy": [],
    "en": "Grand Banks Fisheries",
    "mods": {
@@ -30093,7 +30866,7 @@
    }
   },
   "state_trait_great_terroir": {
-   "de": "Great Terroir",
+   "de": "Grand Terroir",
    "disabledBy": [],
    "en": "Great Terroir",
    "mods": {
@@ -30102,16 +30875,16 @@
    }
   },
   "state_trait_guadalquivir": {
-   "de": "Guadalquivir",
+   "de": "Guadalquivir (Fluss)",
    "disabledBy": [],
-   "en": "Guadalquivir",
+   "en": "Guadalquivir River",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.1,
     "building_group_bg_plantations_throughput_add": 0.1
    }
   },
   "state_trait_guantanamo_bay": {
-   "de": "Guantanamo Bay",
+   "de": "Bahía de Guantánamo",
    "disabledBy": [],
    "en": "Guantanamo Bay",
    "mods": {
@@ -30119,16 +30892,16 @@
    }
   },
   "state_trait_gulf_of_trieste": {
-   "de": "Gulf Of Trieste",
+   "de": "Golf von Triest",
    "disabledBy": [],
-   "en": "Gulf Of Trieste",
+   "en": "Gulf of Trieste",
    "mods": {
     "building_port_throughput_add": 0.2,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_halifax_harbor": {
-   "de": "Halifax Harbor",
+   "de": "Hafen von Halifax",
    "disabledBy": [],
    "en": "Halifax Harbor",
    "mods": {
@@ -30146,7 +30919,7 @@
    }
   },
   "state_trait_hardangerfjorden": {
-   "de": "Hardangerfjorden",
+   "de": "Hardangerfjord",
    "disabledBy": [],
    "en": "Hardangerfjorden",
    "mods": {
@@ -30156,7 +30929,7 @@
    }
   },
   "state_trait_havana_harbor": {
-   "de": "Havana Harbor",
+   "de": "Hafen von Havana",
    "disabledBy": [],
    "en": "Havana Harbor",
    "mods": {
@@ -30165,24 +30938,24 @@
    }
   },
   "state_trait_hawaii_sandalwood_forests": {
-   "de": "Hawaii Sandalwood Forests",
+   "de": "Sandelholz-Forstwirtschaft",
    "disabledBy": [],
-   "en": "Hawaii Sandalwood Forests",
+   "en": "Sandalwood Forestry",
    "mods": {
     "goods_output_hardwood_mult": 0.25
    }
   },
   "state_trait_hermoupolis": {
-   "de": "Hermoupolis",
+   "de": "Insel Syros",
    "disabledBy": [],
-   "en": "Hermoupolis",
+   "en": "Isle of Syros",
    "mods": {
     "building_port_throughput_add": 0.2,
     "building_shipyard_throughput_add": 0.2
    }
   },
   "state_trait_himalayan_foothills": {
-   "de": "Himalayan Foothills",
+   "de": "Himalaya-Vorgebirge",
    "disabledBy": [],
    "en": "Himalayan Foothills",
    "mods": {
@@ -30190,7 +30963,7 @@
    }
   },
   "state_trait_honam_plain": {
-   "de": "Honam Plain",
+   "de": "Honam-Ebene",
    "disabledBy": [],
    "en": "Honam Plain",
    "mods": {
@@ -30198,7 +30971,7 @@
    }
   },
   "state_trait_hudson_bay": {
-   "de": "Hudson Bay",
+   "de": "Hudsonbucht",
    "disabledBy": [],
    "en": "Hudson Bay",
    "mods": {
@@ -30207,7 +30980,7 @@
    }
   },
   "state_trait_hyrcanian_forests": {
-   "de": "Hyrcanian Forests",
+   "de": "Hyrkanische Wälder",
    "disabledBy": [],
    "en": "Hyrcanian Forests",
    "mods": {
@@ -30216,15 +30989,15 @@
    }
   },
   "state_trait_indochinese_forest": {
-   "de": "Indochinese Forest",
+   "de": "Indochinesische Wälder",
    "disabledBy": [],
-   "en": "Indochinese Forest",
+   "en": "Indochinese Forests",
    "mods": {
     "building_group_bg_logging_throughput_add": 0.1
    }
   },
   "state_trait_indus_valley": {
-   "de": "Indus Valley",
+   "de": "Indus-Tal",
    "disabledBy": [],
    "en": "Indus Valley",
    "mods": {
@@ -30233,7 +31006,7 @@
    }
   },
   "state_trait_irrwaddy_delta": {
-   "de": "Irrwaddy Delta",
+   "de": "Irrawaddy-Delta",
    "disabledBy": [],
    "en": "Irrwaddy Delta",
    "mods": {
@@ -30242,7 +31015,7 @@
    }
   },
   "state_trait_ishikari_coalfield": {
-   "de": "Ishikari Coalfield",
+   "de": "Ishikari-Kohlefelder",
    "disabledBy": [],
    "en": "Ishikari Coalfield",
    "mods": {
@@ -30250,9 +31023,9 @@
    }
   },
   "state_trait_ishikari_plain_1": {
-   "de": "Ishikari Plain 1",
+   "de": "Ishikari-Ebene",
    "disabledBy": [],
-   "en": "Ishikari Plain 1",
+   "en": "Ishikari Plain",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.1,
     "building_group_bg_plantations_throughput_add": 0.1,
@@ -30260,9 +31033,9 @@
    }
   },
   "state_trait_ishikari_plain_2": {
-   "de": "Ishikari Plain 2",
+   "de": "Große Ishikari-Ebene",
    "disabledBy": [],
-   "en": "Ishikari Plain 2",
+   "en": "Great Ishikari Plain",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.2,
     "building_group_bg_plantations_throughput_add": 0.2,
@@ -30270,9 +31043,9 @@
    }
   },
   "state_trait_ishikari_wetlands_1": {
-   "de": "Ishikari Wetlands 1",
+   "de": "Große Ishikari-Marsch",
    "disabledBy": [],
-   "en": "Ishikari Wetlands 1",
+   "en": "Great Ishikari Marsh",
    "mods": {
     "building_group_bg_agriculture_throughput_add": -0.1,
     "building_group_bg_fishing_throughput_add": 0.05,
@@ -30281,9 +31054,9 @@
    }
   },
   "state_trait_ishikari_wetlands_2": {
-   "de": "Ishikari Wetlands 2",
+   "de": "Ishikari-Feuchtgebiete",
    "disabledBy": [],
-   "en": "Ishikari Wetlands 2",
+   "en": "Ishikari Wetlands",
    "mods": {
     "building_group_bg_agriculture_throughput_add": -0.05,
     "building_group_bg_fishing_throughput_add": 0.025,
@@ -30292,15 +31065,15 @@
    }
   },
   "state_trait_jharia_dhanbad_coalfield": {
-   "de": "Jharia Dhanbad Coalfield",
+   "de": "Jharia-Dhanbad-Kohlefelder",
    "disabledBy": [],
-   "en": "Jharia Dhanbad Coalfield",
+   "en": "Jharia-Dhanbad Coalfield",
    "mods": {
     "building_coal_mine_throughput_add": 0.1
    }
   },
   "state_trait_kaiping_coalfield": {
-   "de": "Kaiping Coalfield",
+   "de": "Kaiping-Kohlefelder",
    "disabledBy": [],
    "en": "Kaiping Coalfield",
    "mods": {
@@ -30308,7 +31081,7 @@
    }
   },
   "state_trait_kanto_plain": {
-   "de": "Kanto Plain",
+   "de": "Kantō-Ebene",
    "disabledBy": [],
    "en": "Kanto Plain",
    "mods": {
@@ -30316,7 +31089,7 @@
    }
   },
   "state_trait_khouribga_basin": {
-   "de": "Khouribga Basin",
+   "de": "Ouled-Abdoun-Becken",
    "disabledBy": [],
    "en": "Khouribga Basin",
    "mods": {
@@ -30324,24 +31097,24 @@
    }
   },
   "state_trait_kingston_harbour": {
-   "de": "Kingston Harbour",
+   "de": "Hafen Kingston",
    "disabledBy": [],
-   "en": "Kingston Harbour",
+   "en": "Kingston Harbor",
    "mods": {
     "building_port_throughput_add": 0.1,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_kongsberg_silver_mine": {
-   "de": "Kongsberg Silver Mine",
+   "de": "Kongsberg",
    "disabledBy": [],
-   "en": "Kongsberg Silver Mine",
+   "en": "Kongsberg",
    "mods": {
     "building_iron_mine_throughput_add": 0.2
    }
   },
   "state_trait_krka_falls": {
-   "de": "Krka Falls",
+   "de": "Krka-Fälle",
    "disabledBy": [],
    "en": "Krka Falls",
    "mods": {
@@ -30349,16 +31122,16 @@
    }
   },
   "state_trait_kronstadt_island": {
-   "de": "Kronstadt Island",
+   "de": "Insel Kotlin",
    "disabledBy": [],
-   "en": "Kronstadt Island",
+   "en": "Kotlin Island",
    "mods": {
     "building_port_throughput_add": 0.2,
     "building_shipyard_throughput_add": 0.15
    }
   },
   "state_trait_kuznetsk_basin": {
-   "de": "Kuznetsk Basin",
+   "de": "Kusnezker Becken",
    "disabledBy": [],
    "en": "Kuznetsk Basin",
    "mods": {
@@ -30375,7 +31148,7 @@
    }
   },
   "state_trait_lake_maracaibo": {
-   "de": "Lake Maracaibo",
+   "de": "Maracaibo-See",
    "disabledBy": [],
    "en": "Lake Maracaibo",
    "mods": {
@@ -30383,7 +31156,7 @@
    }
   },
   "state_trait_lancashire_coalfield": {
-   "de": "Lancashire Coalfield",
+   "de": "Lancashire-Kohlefelder",
    "disabledBy": [],
    "en": "Lancashire Coalfield",
    "mods": {
@@ -30391,7 +31164,7 @@
    }
   },
   "state_trait_loire_coalfield": {
-   "de": "Loire Coalfield",
+   "de": "Loire-Kohlefelder",
    "disabledBy": [],
    "en": "Loire Coalfield",
    "mods": {
@@ -30399,7 +31172,7 @@
    }
   },
   "state_trait_london_docklands": {
-   "de": "London Docklands",
+   "de": "Londoner Docklands",
    "disabledBy": [],
    "en": "London Docklands",
    "mods": {
@@ -30408,9 +31181,9 @@
    }
   },
   "state_trait_longitudinal_valley": {
-   "de": "Longitudinal Valley",
+   "de": "Valle Central",
    "disabledBy": [],
-   "en": "Longitudinal Valley",
+   "en": "Valle Central",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.15,
     "building_group_bg_plantations_throughput_add": 0.15
@@ -30425,7 +31198,7 @@
    }
   },
   "state_trait_manila_bay": {
-   "de": "Manila Bay",
+   "de": "Bucht von Manila",
    "disabledBy": [],
    "en": "Manila Bay",
    "mods": {
@@ -30434,7 +31207,7 @@
    }
   },
   "state_trait_mascarene_plateau": {
-   "de": "Mascarene Plateau",
+   "de": "Maskarenen-Plateau",
    "disabledBy": [],
    "en": "Mascarene Plateau",
    "mods": {
@@ -30442,15 +31215,15 @@
    }
   },
   "state_trait_mata_atlantica": {
-   "de": "Mata Atlantica",
+   "de": "Mata Atlântica",
    "disabledBy": [],
-   "en": "Mata Atlantica",
+   "en": "Mata Atlântica",
    "mods": {
     "building_sugar_plantation_throughput_add": 0.15
    }
   },
   "state_trait_mekong_delta": {
-   "de": "Mekong Delta",
+   "de": "Mekong-Delta",
    "disabledBy": [],
    "en": "Mekong Delta",
    "mods": {
@@ -30459,7 +31232,7 @@
    }
   },
   "state_trait_mesopotamian_floodplain": {
-   "de": "Mesopotamian Floodplain",
+   "de": "Mesopotamische Flutebene",
    "disabledBy": [],
    "en": "Mesopotamian Floodplain",
    "mods": {
@@ -30468,7 +31241,7 @@
    }
   },
   "state_trait_mitidja_plain": {
-   "de": "Mitidja Plain",
+   "de": "Mitidscha-Ebene",
    "disabledBy": [],
    "en": "Mitidja Plain",
    "mods": {
@@ -30477,7 +31250,7 @@
    }
   },
   "state_trait_mokta_el_hadid": {
-   "de": "Mokta El Hadid",
+   "de": "Mokta el Hadid",
    "disabledBy": [],
    "en": "Mokta El Hadid",
    "mods": {
@@ -30485,7 +31258,7 @@
    }
   },
   "state_trait_mount_lebanon": {
-   "de": "Mount Lebanon",
+   "de": "Libanon-Gebirge",
    "disabledBy": [],
    "en": "Mount Lebanon",
    "mods": {
@@ -30493,9 +31266,9 @@
    }
   },
   "state_trait_murray_darling_basin": {
-   "de": "Murray Darling Basin",
+   "de": "Murray-Darling-Becken",
    "disabledBy": [],
-   "en": "Murray Darling Basin",
+   "en": "Murray–Darling Basin",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.1,
     "building_group_bg_plantations_throughput_add": 0.1,
@@ -30503,7 +31276,7 @@
    }
   },
   "state_trait_nagasaki_bay": {
-   "de": "Nagasaki Bay",
+   "de": "Bucht von Nagasaki",
    "disabledBy": [],
    "en": "Nagasaki Bay",
    "mods": {
@@ -30512,7 +31285,7 @@
    }
   },
   "state_trait_naha_cane_fields": {
-   "de": "Naha Cane Fields",
+   "de": "Naha-Zuckerrohrfelder",
    "disabledBy": [],
    "en": "Naha Cane Fields",
    "mods": {
@@ -30520,7 +31293,7 @@
    }
   },
   "state_trait_nara_basin": {
-   "de": "Nara Basin",
+   "de": "Nara-Becken",
    "disabledBy": [],
    "en": "Nara Basin",
    "mods": {
@@ -30528,7 +31301,7 @@
    }
   },
   "state_trait_natural_harbors": {
-   "de": "Natural Harbors",
+   "de": "Natürliche Häfen",
    "disabledBy": [],
    "en": "Natural Harbors",
    "mods": {
@@ -30537,7 +31310,7 @@
    }
   },
   "state_trait_new_caledonian_nickel": {
-   "de": "New Caledonian Nickel",
+   "de": "Neukaledonischer Nickel",
    "disabledBy": [],
    "en": "New Caledonian Nickel",
    "mods": {
@@ -30545,7 +31318,7 @@
    }
   },
   "state_trait_new_england_whaling": {
-   "de": "New England Whaling",
+   "de": "Neuengland-Walfang",
    "disabledBy": [],
    "en": "New England Whaling",
    "mods": {
@@ -30553,7 +31326,7 @@
    }
   },
   "state_trait_new_york_harbor": {
-   "de": "New York Harbor",
+   "de": "Hafen von New York",
    "disabledBy": [],
    "en": "New York Harbor",
    "mods": {
@@ -30562,7 +31335,7 @@
    }
   },
   "state_trait_newark_harbor": {
-   "de": "Newark Harbor",
+   "de": "Hafen von Newark",
    "disabledBy": [],
    "en": "Newark Harbor",
    "mods": {
@@ -30571,7 +31344,7 @@
    }
   },
   "state_trait_niagara_falls": {
-   "de": "Niagara Falls",
+   "de": "Niagara-Fälle",
    "disabledBy": [],
    "en": "Niagara Falls",
    "mods": {
@@ -30579,7 +31352,7 @@
    }
   },
   "state_trait_nile_river": {
-   "de": "Nile River",
+   "de": "Nil (Fluss)",
    "disabledBy": [],
    "en": "Nile River",
    "mods": {
@@ -30588,15 +31361,15 @@
    }
   },
   "state_trait_nord_pas_de_calais_coalfield": {
-   "de": "Nord Pas De Calais Coalfield",
+   "de": "Nord-Pas-de-Calais-Kohlefelder",
    "disabledBy": [],
-   "en": "Nord Pas De Calais Coalfield",
+   "en": "Nord-Pas-de-Calais Coalfield",
    "mods": {
     "building_coal_mine_throughput_add": 0.1
    }
   },
   "state_trait_north_sea_fishing": {
-   "de": "North Sea Fishing",
+   "de": "Nordsee-Fischerei",
    "disabledBy": [],
    "en": "North Sea Fishing",
    "mods": {
@@ -30604,7 +31377,7 @@
    }
   },
   "state_trait_northern_california_coastal_forests": {
-   "de": "Northern California Coastal Forests",
+   "de": "Nordkalifornische Küstenwälder",
    "disabledBy": [],
    "en": "Northern California Coastal Forests",
    "mods": {
@@ -30612,7 +31385,7 @@
    }
   },
   "state_trait_northern_canadian_terrain": {
-   "de": "Northern Canadian Terrain",
+   "de": "Nordkanadisches Gelände",
    "disabledBy": [],
    "en": "Northern Canadian Terrain",
    "mods": {
@@ -30620,7 +31393,7 @@
    }
   },
   "state_trait_odensefjorden": {
-   "de": "Odensefjorden",
+   "de": "Odense-Fjord",
    "disabledBy": [],
    "en": "Odensefjorden",
    "mods": {
@@ -30639,7 +31412,7 @@
    }
   },
   "state_trait_pannonian_plain": {
-   "de": "Pannonian Plain",
+   "de": "Pannonische Tiefebene",
    "disabledBy": [],
    "en": "Pannonian Plain",
    "mods": {
@@ -30657,7 +31430,7 @@
    }
   },
   "state_trait_pontus": {
-   "de": "Pontus",
+   "de": "Pontos",
    "disabledBy": [],
    "en": "Pontus",
    "mods": {
@@ -30667,9 +31440,9 @@
    }
   },
   "state_trait_port_of_davao": {
-   "de": "Port Of Davao",
+   "de": "Hafen von Davao",
    "disabledBy": [],
-   "en": "Port Of Davao",
+   "en": "Port of Davao",
    "mods": {
     "building_group_bg_fishing_throughput_add": 0.1,
     "building_port_throughput_add": 0.1,
@@ -30677,16 +31450,16 @@
    }
   },
   "state_trait_port_of_iloilo": {
-   "de": "Port Of Iloilo",
+   "de": "Hafen von Iloilo",
    "disabledBy": [],
-   "en": "Port Of Iloilo",
+   "en": "Port of Iloilo",
    "mods": {
     "building_port_throughput_add": 0.1,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_quang_yen_coalfield": {
-   "de": "Quang Yen Coalfield",
+   "de": "Quang-Yen-Kohlefelder",
    "disabledBy": [],
    "en": "Quang Yen Coalfield",
    "mods": {
@@ -30694,7 +31467,7 @@
    }
   },
   "state_trait_raniganj_coalfield": {
-   "de": "Raniganj Coalfield",
+   "de": "Raniganj-Kohlefelder",
    "disabledBy": [],
    "en": "Raniganj Coalfield",
    "mods": {
@@ -30702,24 +31475,24 @@
    }
   },
   "state_trait_reconcavo": {
-   "de": "Reconcavo",
+   "de": "Recôncavo",
    "disabledBy": [],
-   "en": "Reconcavo",
+   "en": "Recôncavo",
    "mods": {
     "building_tobacco_plantation_throughput_add": 0.15
    }
   },
   "state_trait_ria_of_ferrol": {
-   "de": "Ria Of Ferrol",
+   "de": "Ria of Ferrol",
    "disabledBy": [],
-   "en": "Ria Of Ferrol",
+   "en": "Ria of Ferrol",
    "mods": {
     "building_port_throughput_add": 0.1,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_riotinto_basin": {
-   "de": "Riotinto Basin",
+   "de": "Riotinto-Becken",
    "disabledBy": [],
    "en": "Riotinto Basin",
    "mods": {
@@ -30727,15 +31500,15 @@
    }
   },
   "state_trait_riotinto_basin_upgraded": {
-   "de": "Riotinto Basin Upgraded",
+   "de": "Riotinto-Becken",
    "disabledBy": [],
-   "en": "Riotinto Basin Upgraded",
+   "en": "Riotinto Basin",
    "mods": {
     "building_sulfur_mine_throughput_add": 0.2
    }
   },
   "state_trait_ruhr_coalfield": {
-   "de": "Ruhr Coalfield",
+   "de": "Ruhr-Kohlefelder",
    "disabledBy": [],
    "en": "Ruhr Coalfield",
    "mods": {
@@ -30743,15 +31516,15 @@
    }
   },
   "state_trait_russian_forest": {
-   "de": "Russian Forest",
+   "de": "Russische Taigawälder",
    "disabledBy": [],
-   "en": "Russian Forest",
+   "en": "Russian Taiga Forests",
    "mods": {
     "building_group_bg_logging_throughput_add": 0.2
    }
   },
   "state_trait_saar_coalfield": {
-   "de": "Saar Coalfield",
+   "de": "Saar-Kohlefelder",
    "disabledBy": [],
    "en": "Saar Coalfield",
    "mods": {
@@ -30759,7 +31532,7 @@
    }
   },
   "state_trait_sahara_desert": {
-   "de": "Sahara Desert",
+   "de": "Sahara (Wüste)",
    "disabledBy": [],
    "en": "Sahara Desert",
    "mods": {
@@ -30779,7 +31552,7 @@
    }
   },
   "state_trait_saronic_gulf": {
-   "de": "Saronic Gulf",
+   "de": "Saronischer Golf",
    "disabledBy": [],
    "en": "Saronic Gulf",
    "mods": {
@@ -30788,7 +31561,7 @@
    }
   },
   "state_trait_scandinavian_forests": {
-   "de": "Scandinavian Forests",
+   "de": "Skandinavische Wälder",
    "disabledBy": [],
    "en": "Scandinavian Forests",
    "mods": {
@@ -30796,7 +31569,7 @@
    }
   },
   "state_trait_scanian_soils": {
-   "de": "Scanian Soils",
+   "de": "Skanische Böden",
    "disabledBy": [],
    "en": "Scanian Soils",
    "mods": {
@@ -30804,7 +31577,7 @@
    }
   },
   "state_trait_scottish_highlands": {
-   "de": "Scottish Highlands",
+   "de": "Schottische Highlands",
    "disabledBy": [],
    "en": "Scottish Highlands",
    "mods": {
@@ -30813,23 +31586,23 @@
    }
   },
   "state_trait_serra_dos_carajas": {
-   "de": "Serra Dos Carajas",
+   "de": "Carajás-Berge",
    "disabledBy": [],
-   "en": "Serra Dos Carajas",
+   "en": "Serra Dos Carajás",
    "mods": {
     "building_iron_mine_throughput_add": 0.2
    }
   },
   "state_trait_sertao": {
-   "de": "Sertao",
+   "de": "Sertão",
    "disabledBy": [],
-   "en": "Sertao",
+   "en": "Sertão",
    "mods": {
     "building_group_bg_ranching_throughput_add": 0.1
    }
   },
   "state_trait_seto_inland_sea": {
-   "de": "Seto Inland Sea",
+   "de": "Seto-Inlandsee",
    "disabledBy": [],
    "en": "Seto Inland Sea",
    "mods": {
@@ -30838,26 +31611,26 @@
    }
   },
   "state_trait_sevastopol_bay": {
-   "de": "Sevastopol Bay",
+   "de": "Bucht von Sewastopol",
    "disabledBy": [],
-   "en": "Sevastopol Bay",
+   "en": "Sebastopol Bay",
    "mods": {
     "building_port_throughput_add": 0.1,
     "building_shipyard_throughput_add": 0.1
    }
   },
   "state_trait_siberian_terrain": {
-   "de": "Siberian Terrain",
+   "de": "Arktisches Gelände",
    "disabledBy": [],
-   "en": "Siberian Terrain",
+   "en": "Arctic Terrain",
    "mods": {
     "building_group_bg_ranching_throughput_add": -0.1
    }
   },
   "state_trait_sicilian_sulfur_mines": {
-   "de": "Sicilian Sulfur Mines",
+   "de": "Sizilianische Schwefelvorkommen",
    "disabledBy": [],
-   "en": "Sicilian Sulfur Mines",
+   "en": "Sicilian Sulfur Deposits",
    "mods": {
     "building_sulfur_mine_throughput_add": 0.2
    }
@@ -30875,23 +31648,23 @@
    }
   },
   "state_trait_sierra_minera_de_cartagena": {
-   "de": "Sierra Minera De Cartagena",
+   "de": "Sierra Minera de Cartagena",
    "disabledBy": [],
-   "en": "Sierra Minera De Cartagena",
+   "en": "Sierra Minera de Cartagena",
    "mods": {
     "building_lead_mine_throughput_add": 0.15
    }
   },
   "state_trait_sierra_minera_de_cartagena_upgraded": {
-   "de": "Sierra Minera De Cartagena Upgraded",
+   "de": "Sierra Minera de Cartagena",
    "disabledBy": [],
-   "en": "Sierra Minera De Cartagena Upgraded",
+   "en": "Sierra Minera de Cartagena",
    "mods": {
     "building_lead_mine_throughput_add": 0.3
    }
   },
   "state_trait_somorrostro_valley": {
-   "de": "Somorrostro Valley",
+   "de": "Somorrostro-Tal",
    "disabledBy": [],
    "en": "Somorrostro Valley",
    "mods": {
@@ -30899,15 +31672,15 @@
    }
   },
   "state_trait_somorrostro_valley_upgraded": {
-   "de": "Somorrostro Valley Upgraded",
+   "de": "Somorrostro-Tal",
    "disabledBy": [],
-   "en": "Somorrostro Valley Upgraded",
+   "en": "Somorrostro Valley",
    "mods": {
     "building_iron_mine_throughput_add": 0.2
    }
   },
   "state_trait_south_wales_valleys": {
-   "de": "South Wales Valleys",
+   "de": "Süd-Wales-Täler",
    "disabledBy": [],
    "en": "South Wales Valleys",
    "mods": {
@@ -30915,7 +31688,7 @@
    }
   },
   "state_trait_south_yorkshire_coalfield": {
-   "de": "South Yorkshire Coalfield",
+   "de": "Süd-Yorkshire-Kohlefelder",
    "disabledBy": [],
    "en": "South Yorkshire Coalfield",
    "mods": {
@@ -30923,7 +31696,7 @@
    }
   },
   "state_trait_tagus_estuary": {
-   "de": "Tagus Estuary",
+   "de": "Tagus-Mündung",
    "disabledBy": [],
    "en": "Tagus Estuary",
    "mods": {
@@ -30932,7 +31705,7 @@
    }
   },
   "state_trait_taklamakan_desert": {
-   "de": "Taklamakan Desert",
+   "de": "Taklamakan (Wüste)",
    "disabledBy": [],
    "en": "Taklamakan Desert",
    "mods": {
@@ -30942,7 +31715,7 @@
    }
   },
   "state_trait_tasmanian_rainforest": {
-   "de": "Tasmanian Rainforest",
+   "de": "Tasmanischer Regenwald",
    "disabledBy": [],
    "en": "Tasmanian Rainforest",
    "mods": {
@@ -30967,17 +31740,17 @@
    }
   },
   "state_trait_the_golden_vale": {
-   "de": "The Golden Vale",
+   "de": "Golden Vale",
    "disabledBy": [],
-   "en": "The Golden Vale",
+   "en": "Golden Vale",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.1
    }
   },
   "state_trait_the_great_basin_desert": {
-   "de": "The Great Basin Desert",
+   "de": "Großes Becken (Wüste)",
    "disabledBy": [],
-   "en": "The Great Basin Desert",
+   "en": "Great Basin Desert",
    "mods": {
     "building_group_bg_agriculture_throughput_add": -0.2,
     "building_group_bg_plantations_throughput_add": -0.2,
@@ -30985,9 +31758,9 @@
    }
   },
   "state_trait_the_great_plains": {
-   "de": "The Great Plains",
+   "de": "Great Plains",
    "disabledBy": [],
-   "en": "The Great Plains",
+   "en": "Great Plains",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.2,
     "building_group_bg_plantations_throughput_add": 0.2,
@@ -30995,18 +31768,18 @@
    }
   },
   "state_trait_the_loess_plateau": {
-   "de": "The Loess Plateau",
+   "de": "Lössplateau",
    "disabledBy": [],
-   "en": "The Loess Plateau",
+   "en": "Loess Plateau",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.15,
     "building_group_bg_plantations_throughput_add": 0.15
    }
   },
   "state_trait_the_red_basin": {
-   "de": "The Red Basin",
+   "de": "Sichuan-Becken",
    "disabledBy": [],
-   "en": "The Red Basin",
+   "en": "Red Basin",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.15,
     "building_group_bg_plantations_throughput_add": 0.15
@@ -31031,7 +31804,7 @@
    }
   },
   "state_trait_trondhjemsfjorden": {
-   "de": "Trondhjemsfjorden",
+   "de": "Trondhjemsfjord",
    "disabledBy": [],
    "en": "Trondhjemsfjorden",
    "mods": {
@@ -31041,15 +31814,15 @@
    }
   },
   "state_trait_turqoise_deposits": {
-   "de": "Turqoise Deposits",
+   "de": "Kobaltvorkommen",
    "disabledBy": [],
-   "en": "Turqoise Deposits",
+   "en": "Cobalt Deposits",
    "mods": {
     "building_dye_plantation_throughput_add": 0.2
    }
   },
   "state_trait_upper_silesia_coalfield": {
-   "de": "Upper Silesia Coalfield",
+   "de": "Oberschlesische Kohlefelder",
    "disabledBy": [],
    "en": "Upper Silesia Coalfield",
    "mods": {
@@ -31057,15 +31830,15 @@
    }
   },
   "state_trait_ural_iron": {
-   "de": "Ural Iron",
+   "de": "Ural-Eisenerzvorkommen",
    "disabledBy": [],
-   "en": "Ural Iron",
+   "en": "Uralic Iron Ore Deposits",
    "mods": {
     "building_iron_mine_throughput_add": 0.2
    }
   },
   "state_trait_uruguay_river": {
-   "de": "Uruguay River",
+   "de": "Uruguay (Fluss)",
    "disabledBy": [],
    "en": "Uruguay River",
    "mods": {
@@ -31074,7 +31847,7 @@
    }
   },
   "state_trait_venetian_lagoon": {
-   "de": "Venetian Lagoon",
+   "de": "Lagune von Venedig",
    "disabledBy": [],
    "en": "Venetian Lagoon",
    "mods": {
@@ -31083,16 +31856,16 @@
    }
   },
   "state_trait_volcanic_soil": {
-   "de": "Volcanic Soil",
+   "de": "Vulkanische Fruchtbarkeit",
    "disabledBy": [],
-   "en": "Volcanic Soil",
+   "en": "Volcanic Fertility",
    "mods": {
     "building_group_bg_agriculture_throughput_add": 0.2,
     "building_group_bg_plantations_throughput_add": 0.2
    }
   },
   "state_trait_waterberg_coalfield": {
-   "de": "Waterberg Coalfield",
+   "de": "Waterberg-Kohlefelder",
    "disabledBy": [],
    "en": "Waterberg Coalfield",
    "mods": {
@@ -31100,7 +31873,7 @@
    }
   },
   "state_trait_western_ghats": {
-   "de": "Western Ghats",
+   "de": "West-Ghats",
    "disabledBy": [],
    "en": "Western Ghats",
    "mods": {
@@ -31108,7 +31881,7 @@
    }
   },
   "state_trait_western_steppe": {
-   "de": "Western Steppe",
+   "de": "Westliche Steppe",
    "disabledBy": [],
    "en": "Western Steppe",
    "mods": {
@@ -31116,7 +31889,7 @@
    }
   },
   "state_trait_yemeni_highlands": {
-   "de": "Yemeni Highlands",
+   "de": "Jemenitische Hochlande",
    "disabledBy": [],
    "en": "Yemeni Highlands",
    "mods": {
@@ -31126,15 +31899,15 @@
    }
   },
   "state_trait_yenangyaung": {
-   "de": "Yenangyaung",
+   "de": "Yenangyaung-Ölfelder",
    "disabledBy": [],
-   "en": "Yenangyaung",
+   "en": "Yenangyaung Oil Fields",
    "mods": {
     "building_group_bg_oil_extraction_throughput_add": 0.1
    }
   },
   "state_trait_yukon_river_salmon_run": {
-   "de": "Yukon River Salmon Run",
+   "de": "Yukon-River-Lachslauf",
    "disabledBy": [],
    "en": "Yukon River Salmon Run",
    "mods": {
@@ -31142,7 +31915,7 @@
    }
   },
   "state_trait_zonguldak_basin": {
-   "de": "Zonguldak Basin",
+   "de": "Zonguldak-Becken",
    "disabledBy": [],
    "en": "Zonguldak Basin",
    "mods": {
@@ -44124,7 +44897,7 @@
    "category": "military",
    "de": "Supergroßlinienschiff",
    "effects": {},
-   "en": "Ship type super dreadnought",
+   "en": "Super Dreadnought",
    "era": 5,
    "icon": "t_battleship_tech",
    "relevant": false,
@@ -45513,7 +46286,7 @@
    "category": "military",
    "de": "Modernes Panzerschiff",
    "effects": {},
-   "en": "Ship type modern ironclad",
+   "en": "Modern Ironclad",
    "era": 3,
    "icon": "t_monitor_tech",
    "relevant": false,
@@ -45885,7 +46658,7 @@
    "category": "military",
    "de": "Großlinienschiff-Vorläufer",
    "effects": {},
-   "en": "Ship type pre dreadnought",
+   "en": "Pre-Dreadnought",
    "era": 4,
    "icon": "t_pre_dreadnought_tech",
    "relevant": false,
@@ -46239,7 +47012,7 @@
   },
   "steam_donkey": {
    "category": "production",
-   "de": "Dampfhilfsaggregat",
+   "de": "Dampfhilfsaggregate",
    "effects": {},
    "en": "Steam Donkey",
    "era": 3,
@@ -46545,6 +47318,197 @@
     "steel_frame_buildings"
    ],
    "researchable": true
+  }
+ },
+ "unitGroups": {
+  "combat_unit_group_artillery": {
+   "de": "Artillerie",
+   "en": "Artillery"
+  },
+  "combat_unit_group_cavalry": {
+   "de": "Kavallerie",
+   "en": "Cavalry"
+  },
+  "combat_unit_group_infantry": {
+   "de": "Infanterie",
+   "en": "Infantry"
+  },
+  "combat_unit_group_marines": {
+   "de": "Seesoldaten",
+   "en": "Marines"
+  }
+ },
+ "unitTypes": {
+  "combat_unit_type_cannon_artillery": {
+   "de": "Kanonenartillerie",
+   "defense": 15.0,
+   "en": "Cannon Artillery",
+   "group": "combat_unit_group_artillery",
+   "icon": "u_artillery_eu_cannon",
+   "manpower": 1000.0,
+   "offense": 25.0
+  },
+  "combat_unit_type_cuirassiers": {
+   "de": "Kürassiere",
+   "defense": 20.0,
+   "en": "Cuirassiers",
+   "group": "combat_unit_group_cavalry",
+   "icon": "u_cavalry_eu_cuirassier",
+   "manpower": 1000.0,
+   "offense": 25.0
+  },
+  "combat_unit_type_dragoons": {
+   "de": "Dragoner",
+   "defense": 25.0,
+   "en": "Dragoons",
+   "group": "combat_unit_group_cavalry",
+   "icon": "u_cavalry_eu_dragoon",
+   "manpower": 1000.0,
+   "offense": 20.0
+  },
+  "combat_unit_type_heavy_tank": {
+   "de": "Schwere Panzer",
+   "defense": 35.0,
+   "en": "Heavy Tanks",
+   "group": "combat_unit_group_artillery",
+   "icon": "u_artillery_heavy_tank",
+   "manpower": 1000.0,
+   "offense": 70.0
+  },
+  "combat_unit_type_high_tier_marines": {
+   "de": "Sturmseesoldaten",
+   "defense": 40.0,
+   "en": "Assault Marines",
+   "group": "combat_unit_group_marines",
+   "icon": "u_marines_eu_high",
+   "manpower": 1000.0,
+   "offense": 30.0
+  },
+  "combat_unit_type_hussars": {
+   "de": "Husaren",
+   "defense": 10.0,
+   "en": "Hussars",
+   "group": "combat_unit_group_cavalry",
+   "icon": "u_cavalry_eu_hussar",
+   "manpower": 1000.0,
+   "offense": 15.0
+  },
+  "combat_unit_type_irregular_infantry": {
+   "de": "Uneinheitliche Infanterie",
+   "defense": 10.0,
+   "en": "Irregular Infantry",
+   "group": "combat_unit_group_infantry",
+   "icon": "u_infantry_eu_irregular",
+   "manpower": 1000.0,
+   "offense": 10.0
+  },
+  "combat_unit_type_lancers": {
+   "de": "Lanzenreiter",
+   "defense": 20.0,
+   "en": "Lancers",
+   "group": "combat_unit_group_cavalry",
+   "icon": "u_cavalry_eu_lancer",
+   "manpower": 1000.0,
+   "offense": 30.0
+  },
+  "combat_unit_type_light_tanks": {
+   "de": "Leichte Panzer",
+   "defense": 45.0,
+   "en": "Light Tanks",
+   "group": "combat_unit_group_cavalry",
+   "icon": "u_cavalry_light_tank",
+   "manpower": 1000.0,
+   "offense": 45.0
+  },
+  "combat_unit_type_line_infantry": {
+   "de": "Linieninfanterie",
+   "defense": 25.0,
+   "en": "Line Infantry",
+   "group": "combat_unit_group_infantry",
+   "icon": "u_infantry_eu_line",
+   "manpower": 1000.0,
+   "offense": 20.0
+  },
+  "combat_unit_type_low_tier_marines": {
+   "de": "Schiffsseesoldaten",
+   "defense": 25.0,
+   "en": "Shipboard Marines",
+   "group": "combat_unit_group_marines",
+   "icon": "u_marines_eu_low",
+   "manpower": 1000.0,
+   "offense": 20.0
+  },
+  "combat_unit_type_mechanized_infantry": {
+   "de": "Mechanisierte Infanterie",
+   "defense": 60.0,
+   "en": "Mechanized Infantry",
+   "group": "combat_unit_group_infantry",
+   "icon": "u_infantry_eu_mechanized",
+   "manpower": 1000.0,
+   "offense": 50.0
+  },
+  "combat_unit_type_mid_tier_marines": {
+   "de": "Landeseesoldaten",
+   "defense": 35.0,
+   "en": "Landing Marines",
+   "group": "combat_unit_group_marines",
+   "icon": "u_marines_eu_mid",
+   "manpower": 1000.0,
+   "offense": 25.0
+  },
+  "combat_unit_type_mobile_artillery": {
+   "de": "Mobile Artillerie",
+   "defense": 15.0,
+   "en": "Mobile Artillery",
+   "group": "combat_unit_group_artillery",
+   "icon": "u_artillery_eu_mobile",
+   "manpower": 1000.0,
+   "offense": 30.0
+  },
+  "combat_unit_type_shrapnel_artillery": {
+   "de": "Schrapnellartillerie",
+   "defense": 25.0,
+   "en": "Shrapnel Artillery",
+   "group": "combat_unit_group_artillery",
+   "icon": "u_artillery_eu_shrapnel",
+   "manpower": 1000.0,
+   "offense": 45.0
+  },
+  "combat_unit_type_siege_artillery": {
+   "de": "Belagerungsartillerie",
+   "defense": 30.0,
+   "en": "Siege Artillery",
+   "group": "combat_unit_group_artillery",
+   "icon": "u_artillery_eu_siege",
+   "manpower": 1000.0,
+   "offense": 55.0
+  },
+  "combat_unit_type_skirmish_infantry": {
+   "de": "Plänklerinfanterie",
+   "defense": 35.0,
+   "en": "Skirmish Infantry",
+   "group": "combat_unit_group_infantry",
+   "icon": "u_infantry_eu_skirmish",
+   "manpower": 1000.0,
+   "offense": 25.0
+  },
+  "combat_unit_type_squad_infantry": {
+   "de": "Truppinfanterie",
+   "defense": 50.0,
+   "en": "Squad Infantry",
+   "group": "combat_unit_group_infantry",
+   "icon": "u_infantry_eu_squad",
+   "manpower": 1000.0,
+   "offense": 40.0
+  },
+  "combat_unit_type_trench_infantry": {
+   "de": "Grabeninfanterie",
+   "defense": 40.0,
+   "en": "Trench Infantry",
+   "group": "combat_unit_group_infantry",
+   "icon": "u_infantry_eu_trench",
+   "manpower": 1000.0,
+   "offense": 30.0
   }
  },
  "version": "1.15.3"

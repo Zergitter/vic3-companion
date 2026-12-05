@@ -133,13 +133,32 @@ for (const seed of [42, 7, 2024]) {
     // Staatsfinanzen aller Laender, ohne Token-Tabelle erkannt
     assert.equal(res.diag.found.finance.reserves, hex(tokens.get("gold_reserves")));
     assert.equal(res.diag.found.finance.debt, hex(tokens.get("principal")));
-    assert.equal(res.diag.found.finance.gdp, hex(tokens.get("gdp")));
+    assert.equal(res.diag.found.finance.gdpHistory, hex(tokens.get("gdp_history")), "BIP aus dem Wochenverlauf");
+    assert.equal(res.diag.found.finance.gdpStepDays, 7);
     assert.equal(res.diag.found.finance.income, hex(tokens.get("income_items")));
+    assert.equal(res.diag.found.finance.expenses, hex(tokens.get("expense_items")));
+    assert.equal(res.diag.found.finance.interestSlot, 10, "Zinsposten nur bei Laendern mit Schulden");
     const fin = Object.fromEntries(res.finance.map(f => [f.tag, f]));
-    assert.deepEqual(fin.PRU, { tag: "PRU", gdp: 30000000, reserves: 500000, debt: 0, income: 200000, expenses: 220000, balance: -20000 });
+    // BIP = letzter Wochenwert (nicht das abweichende Feld im Finanzblock), Veraenderung gegen 52 Wochen davor
+    assert.deepEqual(fin.PRU, { tag: "PRU", gdp: 27000000, gdpChange: 5200000, reserves: 500000, debt: 0, income: 200000, expenses: 220000, balance: -20000 });
+    assert.equal(fin.AUS.gdp, 22000000);
+    assert.equal(fin.AUS.gdpChange, null, "zu kurzer Verlauf");
+    assert.equal(fin.BAV.gdp, null, "ohne Verlauf kein geratenes BIP");
     assert.equal(fin.AUS.debt, 300000);
     assert.equal(fin.AUS.reserves, 0);
     assert.equal(fin.BAV.balance, 5000);
+    // Militaer: Armeen mit Bataillonen je Typ, Flotten mit Schiffen ueber den verschachtelten Entwurf, Befehlshaber
+    const dbPath = name => "#" + tokens.get(name).toString(16) + "/#" + tokens.get("database").toString(16);
+    assert.equal(res.diag.found.military.formations, dbPath("military_formations"));
+    assert.equal(res.diag.found.ships.db, dbPath("ships"));
+    assert.deepEqual(res.military.armies, [
+      { id: 100, commander: "Name1 Nachname1", units: { combat_unit_type_line_infantry: 3, combat_unit_type_hussars: 2 } },
+      { id: 103, commander: null, units: {} }]);
+    assert.deepEqual(res.military.fleets, [{ id: 101, commander: null, ships: { ship_type_frigate: 2, ship_type_ship_of_the_line: 1 } }]);
+    const mc = Object.fromEntries(res.military.countries.map(c => [c.tag, c]));
+    assert.deepEqual(mc.PRU, { tag: "PRU", armies: 2, battalions: 5, fleets: 1, ships: 3,
+      units: { combat_unit_type_line_infantry: 3, combat_unit_type_hussars: 2 }, shipTypes: { ship_type_frigate: 2, ship_type_ship_of_the_line: 1 } });
+    assert.equal(mc.AUS.battalions, 4);
     // Marktpreise aus dem Umsatzfeld
     assert.equal(t.revenue, hex(tokens.get("revenue")));
     // Kursverlauf: chronologisch ab der Schreibposition (2): aeltester Wert zuerst, neuester (Index 1 -> x1,5) zuletzt
