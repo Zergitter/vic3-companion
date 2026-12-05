@@ -514,6 +514,14 @@ button.small { min-height: 30px; padding: .2rem .6rem; font-size: .82rem; }
 .fin-tile { display: flex; flex-direction: column; gap: .25rem; padding: .8rem 1rem; }
 .fin-tile .big.neg { color: var(--red); }
 .fin-tile .big.pos { color: var(--green, #8fbf7a); }
+.fin-budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 800px) { .fin-budget-grid { grid-template-columns: 1fr; } }
+.fin-budget h3 { margin: .2rem 0 .4rem; }
+.fin-items td:first-child { white-space: nowrap; }
+.fin-items .fin-bar-cell { width: 40%; }
+.fin-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; }
+.fin-bar.pos { background: var(--up, #0aac23); }
+.fin-bar.neg { background: var(--down, #dc3c3d); }
 .fin-tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .fin-tools h2 { margin: 0; }
 .fin-tools input[type=search] { min-width: 16rem; }
@@ -941,6 +949,10 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     popInCountry: ["In deinem Land", "In your country"],
     popWorkforce: ["Arbeitskräfte", "Workforce"],
     popEmployed: ["davon beschäftigt", "of which employed"],
+    popUnemployed: ["davon arbeitslos", "of which unemployed"],
+    popQualified: ["Qualifiziert aus anderen Berufen", "Qualified from other professions"],
+    popQualifiedNote: ["Arbeitskräfte anderer Berufe in deinem Land, die schon für diesen Beruf qualifiziert sind. Sie steigen auf, sobald ein Gebäude sie einstellt.",
+      "Workers of other professions in your country who already qualify for this one. They move up as soon as a building hires them."],
     popSize: ["Bevölkerung (mit Angehörigen)", "Population (with dependents)"],
     popJobs: ["Stellen in deinen Gebäuden", "Jobs in your buildings"],
     popTraits: ["Eigenschaften", "Traits"],
@@ -990,7 +1002,9 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     milRankArmy: ["Nach Bataillonen Platz {rank} von {n}.", "Rank {rank} of {n} by battalions."],
     milRankFleet: ["Nach Schiffen Platz {rank} von {n}.", "Rank {rank} of {n} by ships."],
     exScope: ["Bereich", "Scope"],
-    usePops: ["Konsum der Bevölkerung einrechnen (Schätzung)", "Include population consumption (estimate)"],
+    usePops: ["Konsum der Bevölkerung einrechnen", "Include population consumption"],
+    ecoBasisPopsSave: ["Den Konsum der Bevölkerung rechnet der Atlas aus dem Save: Pops (Arbeitskräfte, Angehörige, Wohlstand, Kultur) × Kaufpakete aus den Spieldateien, aufgeteilt mit den Kaufgewichten des Spiels je Staat und Kultur.",
+      "The atlas computes population consumption from the save: pops (workforce, dependents, wealth, culture) × buy packages from the game files, split with the game's purchase weights per state and culture."],
     ecoBasisPops: ["Den Konsum der Bevölkerung rechnet der Atlas geschätzt ein: Pops aus dem Save (Größe, Wohlstand) × Kaufpakete und Bedürfnisse aus den Spieldateien, am Weltmarkt geeicht.", "The atlas includes an estimate of population consumption: pops from the save (size, wealth) × buy packages and needs from the game files, calibrated on the world market."],
     popCol: ["davon Bevölkerung", "of which population"],
     popColTitle: ["Geschätzt aus den Pops im Save (Größe, Wohlstand) und den Kaufpaketen und Bedürfnissen der Spieldateien; Angehörige zählen zur Hälfte; Aufteilung auf Waren nach Angebot im Markt; am Weltmarkt geeicht. Handel ist nicht enthalten.", "Estimated from the pops in the save (size, wealth) and the buy packages and needs of the game files; dependents count half; split across goods by supply in the market; calibrated on the world market. Trade is not included."],
@@ -1087,11 +1101,22 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     finSurplus: ["Überschuss: Die Reserven wachsen.", "Surplus: reserves are growing."],
     finRank: ["Platz {rank} von {n}", "Rank {rank} of {n}"],
     tradeCol: ["Handel", "Trade"],
-    tradeColTitle: ["Importe (+) bzw. Exporte (−), aus dem Marktpreis zurückgerechnet: Der Preis im Spiel zeigt das Verhältnis von Kauf- zu Verkaufsaufträgen. Der Save speichert keine Aufträge und keinen Handel.",
-      "Imports (+) or exports (−), worked back from the market price: the game's price reflects the ratio of buy to sell orders. The save stores no orders and no trade."],
+    tradeColTitle: ["Importe (+) bzw. Exporte (−) pro Woche. Seit 1.15 stehen sie je Handelszentrum im Spielstand; bei älteren Spielständen rechnet der Atlas sie aus dem Marktpreis zurück (≈).",
+      "Imports (+) or exports (−) per week. Since 1.15 the save stores them per trade centre; for older saves the tool works them back from the market price (≈)."],
+    ecoBasisTradeSave: ["Handel: Ein- und Ausfuhren der Handelszentren je Ware, direkt aus dem Spielstand.",
+      "Trade: imports and exports of the trade centres per good, read directly from the save."],
     ecoBasisTrade: ["Handel rechnet der Atlas aus dem Marktpreis zurück (der Preis zeigt das Verhältnis von Kauf- zu Verkaufsaufträgen), damit „Fehlt“ dem Saldo im Markt-Fenster entspricht.",
       "Trade is worked back from the market price (the price reflects the ratio of buy to sell orders), so “Missing” matches the balance in the market window."],
     finGdpYear: ["{v} ({p}) in 52 Wochen", "{v} ({p}) over 52 weeks"],
+    finCredit: ["Kreditlimit", "Credit limit"],
+    finCreditUsed: ["{p} davon ausgeschöpft", "{p} of it used"],
+    finBudget: ["Haushalt aufgeschlüsselt", "Budget breakdown"],
+    finIncomeItems: ["Sonstiges|Einkommensteuer|Kopfsteuer|Verbrauchssteuern|Dividendensteuer|Diplomatische Pakte|Platz 6|Übertrag aus dem Investitionsfonds|Gelddruck|Zölle|Staatsdividenden|Reparationen|Verträge|Meerengen-Zoll|Platz 14|Versorgungsnetz",
+      "Other|Income tax|Poll tax|Consumption taxes|Dividend tax|Diplomatic pacts|Slot 6|Investment pool transfer|Minting|Tariffs|Government dividends|Reparations|Treaties|Strait tolls|Slot 14|Supply network"],
+    finExpenseItems: ["Zusätzliches|Regierung: Sklaven|Regierung: Waren|Regierung: Löhne|Militär: Sklaven|Militär: Waren|Militär: Löhne|Bauwaren|Subventionen|Exportsubventionen|Zinsen|Diplomatische Pakte|Platz 12|Sozialhilfe|Verluste aus Staatsanteilen|Verträge|Verträge (2)|Schiffbau|Schiffbau (2)|Schiffsunterhalt|Schiffsunterhalt (2)|Schifffahrtswege",
+      "Additional|Government: slaves|Government: goods|Government: wages|Military: slaves|Military: goods|Military: wages|Construction goods|Subsidies|Export subsidies|Interest|Diplomatic pacts|Slot 12|Welfare|Losses from government shares|Treaties|Treaties (2)|Shipbuilding|Shipbuilding (2)|Ship upkeep|Ship upkeep (2)|Shipping lanes"],
+    finBudgetNote: ["Posten pro Woche aus dem Spielstand. Die Zuordnung ist am Klartext-Save von 1.15.3 geprüft: Die benannten Posten der Staatsgebäude stimmen genau mit diesen Plätzen überein. Mit * markierte Posten stammen aus dem Save-Analysator Garibaldi (Version 1.13) und sind nicht einzeln geprüft.",
+      "Items per week from the save. The mapping was checked against a 1.15.3 plain-text save: the named items of government buildings match these slots exactly. Items marked * come from the Garibaldi save analyser (version 1.13) and are not individually checked."],
     finAll: ["Alle Länder ({n})", "All countries ({n})"],
     finCountry: ["Land", "Country"],
     finYou: ["du", "you"],
@@ -1726,7 +1751,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
 
    Annahmen (wie im Spiel):
    - Durchsatz skaliert Ein- UND Ausgaben eines Gebaeudes gleichermassen.
-   - Skaleneffekt: +1 % Durchsatz je Stufe ab der ersten (ECONOMY_OF_SCALE_START_LEVEL = 1), gedeckelt (Deckel + Forschung).
+   - Skaleneffekt: +1 % Durchsatz je besetzter Stufe (ECONOMY_OF_SCALE_START_LEVEL = 0, anteilig), gedeckelt (Deckel + Forschung).
+     Am echten 1.15.3-Save geprueft: Verfahren x besetzte Stufen x Durchsatz = gespeicherter Warenfluss (92 % exakt).
    - Braucht eine zweite Ware denselben Gebaeudetyp mit anderen Verfahren, bekommt sie eine eigene Konfiguration
      (Schluessel "gebaeude#ware"), statt die erste umzustellen.
    - Volle Belegschaft; Gebaeude verbrauchen ihre Eingaenge bei voller Stufenzahl.
@@ -2621,16 +2647,17 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
             found.interestSlot = si !== null && se === null ? si : se;
           }
         }
-        // BIP: weiteres Festkommafeld mit dem hoechsten Median, das fast ueberall steht
-        let gdp = null, gMed = -Infinity;
+        // Kreditlimit: Festkommafeld mit dem hoechsten Median, das bei allen Laendern steht und nie unter 100 000 liegt
+        // (Spiel: Ruecklagen aller Gebaeude + 100 000 + 0,5 x BIP; am Klartext-Save als "credit" bestaetigt). Es ist NICHT das BIP.
+        let credit = null, cMed = -Infinity;
         for (const k of keys) {
           if (k === found.reserves || k === found.debt) continue;
           const vals = rows.map(r => r.sc.get(k)).filter(v => v !== undefined);
-          if (vals.length < rows.length * 0.9) continue;
+          if (vals.length < rows.length * 0.9 || vals.some(v => v < 99999)) continue;
           const med = vals.slice().sort((x, y) => x - y)[vals.length >> 1];
-          if (med > gMed) { gMed = med; gdp = k; }
+          if (med > cMed) { cMed = med; credit = k; }
         }
-        FIN = { block: kb, ...found, income: inc, expenses: exp, gdp };
+        FIN = { block: kb, ...found, income: inc, expenses: exp, credit };
         break;
       }
       // Marktpreise: Warenkarte im selben Block, deren Werte fast alle im Preisrahmen des Spiels liegen
@@ -2658,8 +2685,10 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
           const r = readBlock(bf.v);
           const income = FIN.income !== null ? sum(r.lists.get(FIN.income)) : null;
           const expenses = FIN.expenses !== null ? sum(r.lists.get(FIN.expenses)) : null;
-          finance[e.id] = { reserves: r.sc.get(FIN.reserves) || 0, debt: r.sc.get(FIN.debt) || 0, gdp: FIN.gdp !== null ? r.sc.get(FIN.gdp) ?? null : null,
-            gdpChange: null, income, expenses, balance: income !== null && expenses !== null ? income - expenses : null };
+          finance[e.id] = { reserves: r.sc.get(FIN.reserves) || 0, debt: r.sc.get(FIN.debt) || 0, gdp: null,
+            credit: FIN.credit !== null ? r.sc.get(FIN.credit) ?? null : null,
+            gdpChange: null, income, expenses, balance: income !== null && expenses !== null ? income - expenses : null,
+            incomeItems: FIN.income !== null ? r.lists.get(FIN.income) || null : null, expenseItems: FIN.expenses !== null ? r.lists.get(FIN.expenses) || null : null };
           if (FIN.prices !== null && FIN.prices !== undefined) {
             const pm = B.inner(bf.v).find(x => x.k !== null && B.U(x.k) === FIN.prices);
             const m = pm ? flowOf(pm.v) : null;
@@ -2986,6 +3015,45 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       break;
     }
 
+    // 5e) Handel der Handelszentren je Staat (seit 1.15; am Klartext-Save 1.15.3 geprueft): Block im Staatseintrag
+    //     { goods={ <Ware>={ value=<Menge pro Woche> prestige_goods={0 0 0} } } }. Negativ = Einfuhr, positiv = Ausfuhr
+    //     (Ware ohne eigene Herstellung -> immer negativ). Preisberichte haben dieselbe Form, aber nur positive Preise.
+    const stateTrade = {};
+    let K_TRADE = null;
+    if (known.goodsOrder) {
+      const tradeOf = v => {
+        if (!B.isOpen(v)) return null;
+        const outer = B.inner(v);
+        if (outer.length !== 1 || outer[0].k === null || !B.isOpen(outer[0].v)) return null;
+        const items = B.inner(outer[0].v);
+        if (!items.length) return null;
+        const m = {};
+        for (const it of items) {
+          if (it.k === null || !B.isNum(it.k) || !B.isOpen(it.v) || B.num(it.k) >= known.goodsOrder.length) return null;
+          const f = B.inner(it.v);
+          const val = f.find(x => x.k !== null && B.U(x.v) === BT.FIX);
+          const lst = f.find(x => x.k !== null && B.isOpen(x.v) && B.inner(x.v).length === 3 && B.inner(x.v).every(i => i.k === null));
+          if (f.length !== 2 || !val || !lst) return null;
+          m[known.goodsOrder[B.num(it.k)]] = B.fix(val.v);
+        }
+        return m;
+      };
+      const cand = tally(), neg = new Set();
+      for (const e of sdb.entries) for (const f of fieldsOf(e.v)) {
+        const m = tradeOf(f.v);
+        if (!m) continue;
+        bump(cand, B.U(f.k));
+        if (Object.values(m).some(x => x < 0)) neg.add(B.U(f.k));
+      }
+      K_TRADE = [...cand].filter(([k]) => neg.has(k)).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      if (K_TRADE !== null) for (const e of sdb.entries) {
+        const f = fieldsOf(e.v).find(x => B.U(x.k) === K_TRADE);
+        const m = f ? tradeOf(f.v) : null;
+        if (m) stateTrade[e.id] = m;
+      }
+      diag.found.trade = K_TRADE === null ? null : { token: "0x" + K_TRADE.toString(16).padStart(4, "0"), states: Object.keys(stateTrade).length };
+    }
+
     // 5f) Bevoelkerung je Staat: Pops mit Beruf (Zeichenkette), Ort (Staat), Arbeitskraeften und Beschaeftigung je Gebaeude.
     //     Arbeitskraefte/Beschaeftigte stehen im Festkomma-Container UNskaliert (Wert x 100000 = Personen).
     const POP_TYPES = new Set(["peasants", "laborers", "farmers", "machinists", "engineers", "shopkeepers", "clerks", "bureaucrats",
@@ -2993,6 +3061,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     const statePop = {};
     const popWealth = {}; // Land -> Wohlstandsstufe -> Verbraucher (Arbeitskraefte + 0,5 x Angehoerige)
     const popByType = {}; // Land -> Beruf -> { workforce, size, employed }
+    const popGoods = {}; // Land -> Ware -> Konsum der Bevoelkerung pro Woche (aus den Kaufgewichten im Save)
     {
       let pdb = null, best0 = 0;
       for (const db of dbs) {
@@ -3017,89 +3086,230 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         // Ort: das Feld, das die meisten verschiedenen Staaten abdeckt (nicht nur zufaellig gleiche Zahlen wie Kultur-IDs)
         const K_PT = best(typeTok);
         const K_LOC = [...locTok.keys()].sort((a, b) => (locStates.get(b).size - locStates.get(a).size) || (locTok.get(b) - locTok.get(a)))[0];
-        // Beschaeftigung: Block mit Zahlen-Schluesseln und Festkomma-Werten; Arbeitskraefte: Festkommafeld >= Summe davon
-        const empOf = v => {
+        // Felder eines Pops (am echten 1.15.3-Save mit Klartext-Gegenstueck geprueft):
+        //   Arbeitskraefte und Angehoerige: Festkomma / 100 000; Arbeitsplatz: Gebaeude-ID (fehlt bei Arbeitslosen);
+        //   Qualifizierte: { 15 <Berufs-Index>=<Personen> }, Index = Beruf in alphabetischer Reihenfolge der 15 Pop-Typen.
+        //   Eine eigene "Beschaeftigung" gibt es nicht: Ein Pop mit Arbeitsplatz ist ganz beschaeftigt (sonst arbeitslos).
+        //   (Ein Block mit Zahlen-Schluesseln und Festkomma-Werten ist die Unterstuetzung politischer Bewegungen.)
+        const n = samples.length;
+        const PT_ORDER = [...POP_TYPES].sort();
+        const qualOf = v => {
           if (!B.isOpen(v)) return null;
-          const items = B.inner(v);
-          if (!items.length || !items.every(i => i.k !== null && B.isNum(i.k) && B.U(i.v) === BT.FIX)) return null;
-          return items.reduce((s, i) => s + B.fix(i.v), 0);
+          const it = B.inner(v);
+          if (!it.length || it[0].k !== null || !B.isNum(it[0].v) || B.num(it[0].v) !== PT_ORDER.length) return null;
+          const out = {};
+          for (const i of it.slice(1)) {
+            if (i.k === null || !B.isNum(i.k) || B.U(i.v) !== BT.FIX || B.num(i.k) >= PT_ORDER.length) return null;
+            out[B.num(i.k)] = B.fix(i.v);
+          }
+          return out;
         };
-        const empTok = tally(), wfScore = new Map();
+        const qTok = tally();
+        for (const fields of samples) for (const f of fields) if (qualOf(f.v)) bump(qTok, B.U(f.k));
+        const K_QUAL = best(qTok);
+        // Arbeitsplatz: Zahlenfeld, dessen Wert ein Gebaeude im SELBEN Staat ist (echt: 100 %, jedes andere Zahlenfeld ~0 %)
+        const bStateById = new Map();
+        for (const b of bdb.entries) { const f = fieldsOf(b.v).find(x => B.U(x.k) === K_STATE && B.isNum(x.v)); if (f) bStateById.set(b.id, B.num(f.v)); }
+        const wpC = new Map();
         for (const fields of samples) {
-          let emp = null, empK = null;
-          for (const f of fields) { const s = empOf(f.v); if (s !== null) { emp = s; empK = B.U(f.k); break; } }
-          if (empK !== null) bump(empTok, empK);
-          if (emp === null) continue;
-          for (const f of fields) if (B.U(f.v) === BT.FIX) {
-            const w = B.fix(f.v);
-            const ok = w > 0 && emp <= w * 1.02 && emp >= w * 0.5;
-            if (ok) bump(wfScore, B.U(f.k));
+          const locF = fields.find(f => B.U(f.k) === K_LOC && B.isNum(f.v));
+          if (!locF) continue;
+          for (const f of fields) if (B.isNum(f.v) && B.U(f.k) !== K_LOC) {
+            const c = wpC.get(B.U(f.k)) || { n: 0, ok: 0 };
+            c.n++; if (bStateById.get(B.num(f.v)) === B.num(locF.v)) c.ok++;
+            wpC.set(B.U(f.k), c);
           }
         }
-        const K_EMP = best(empTok), K_WF = best(wfScore);
-        // Groesse (Arbeitskraefte + Angehoerige): Festkommafeld, fast immer >= Arbeitskraefte, typisch 1,5- bis 5-mal so gross.
-        // Wohlstand: Ganzzahlfeld mit Werten 1..99 bei (fast) allen Pops und vielen verschiedenen Stufen (erstes solches Feld).
-        let K_SIZE, K_WEALTH;
+        const K_WP = [...wpC].filter(([, c]) => c.n >= n * 0.2 && c.ok >= c.n * 0.9).sort((a, b) => b[1].ok - a[1].ok)[0]?.[0];
+        // Festkommafelder: Anwesenheit, Vorzeichen, Median, Schranke fuer die Qualifizierten (in Personen)
+        const fx = new Map();
+        let withWp = 0;
+        for (const fields of samples) {
+          const qf = K_QUAL !== undefined ? fields.find(f => B.U(f.k) === K_QUAL) : null;
+          const q = qf ? qualOf(qf.v) : null;
+          const qmax = q ? Math.max(0, ...Object.values(q)) : null;
+          const hasWp = K_WP !== undefined && fields.some(f => B.U(f.k) === K_WP);
+          if (hasWp) withWp++;
+          for (const f of fields) if (B.U(f.v) === BT.FIX) {
+            const k = B.U(f.k), v = B.fix(f.v);
+            const c = fx.get(k) || { n: 0, neg: 0, vals: [], qn: 0, qok: 0, wp: 0 };
+            c.n++; if (v < 0) c.neg++; c.vals.push(v); if (hasWp) c.wp++;
+            if (qmax !== null) { c.qn++; if (qmax <= v * 100000 + 1) c.qok++; }
+            fx.set(k, c);
+          }
+        }
+        const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+        // Arbeitskraefte: nie negativ, bei jedem Pop mit Arbeitsplatz vorhanden, begrenzt jede Qualifiziertenzahl; davon das
+        // kleinste Feld. (Anteil der Pops mit Feld: 1.15.3 91 %, 1.13.6 79 % – leere Pops haben keins.)
+        // "Nie negativ" mit Spielraum fuer Rundungsreste einzelner Pops (1.13.6: 1 von 1212); echte Vorzeichenfelder 16-74 %
+        const nonNeg = c => c.neg <= c.n * 0.002;
+        const wfCands = [...fx].filter(([, c]) => c.n >= n * 0.5 && nonNeg(c) && (!c.qn || c.qok >= c.qn * 0.999)
+          && (!withWp || c.wp >= withWp * 0.98));
+        const K_WF = wfCands.sort((a, b) => med(a[1].vals) - med(b[1].vals))[0]?.[0];
+        // Angehoerige: nie negativ, fast immer vorhanden, je Pop das 1,1- bis 8-Fache der Arbeitskraefte, wenig Streuung
+        let K_DEP, K_WEALTH;
         if (K_WF !== undefined) {
-          const sizeC = new Map(), wealthC = new Map(), order = [];
+          const ratios = new Map();
           for (const fields of samples) {
             const wfF = fields.find(f => B.U(f.k) === K_WF && B.U(f.v) === BT.FIX);
             const wf = wfF ? B.fix(wfF.v) : 0;
-            for (const f of fields) {
-              const k = B.U(f.k);
-              if (k !== K_WF && B.U(f.v) === BT.FIX && wf > 0) {
-                const r = B.fix(f.v) / wf;
-                const c = sizeC.get(k) || { n: 0, ok: 0, ratios: [] };
-                c.n++; if (r >= 0.98) c.ok++; c.ratios.push(r); sizeC.set(k, c);
-              } else if (B.isNum(f.v)) {
-                const v = B.num(f.v);
-                if (!wealthC.has(k)) { wealthC.set(k, { n: 0, ok: 0, vals: new Set() }); order.push(k); }
-                const c = wealthC.get(k); c.n++; if (v >= 1 && v <= 99) { c.ok++; c.vals.add(v); }
-              }
+            if (wf <= 0) continue;
+            for (const f of fields) if (B.U(f.v) === BT.FIX && B.U(f.k) !== K_WF) {
+              const k = B.U(f.k); if (!ratios.has(k)) ratios.set(k, []); ratios.get(k).push(B.fix(f.v) / wf);
             }
           }
-          const n = samples.length;
-          let bestSize = null;
-          for (const [k, c] of sizeC) {
-            if (c.n < n * 0.9 || c.ok < c.n * 0.95) continue;
-            const med = c.ratios.sort((a, b) => a - b)[c.ratios.length >> 1];
-            if (med >= 1.5 && med <= 5 && (!bestSize || Math.abs(med - 3) < Math.abs(bestSize.med - 3))) bestSize = { k, med };
+          K_DEP = [...ratios].filter(([k, r]) => {
+            const c = fx.get(k); if (!c || c.n < n * 0.5 || !nonNeg(c)) return false;
+            const s = r.slice().sort((x, y) => x - y), m = s[s.length >> 1], p95 = s[Math.floor(s.length * 0.95)];
+            return m >= 1.1 && m <= 8 && p95 <= m * 4;
+          }).sort((a, b) => fx.get(b[0]).n - fx.get(a[0]).n)[0]?.[0];
+        }
+        // Wohlstand: Ganzzahlfeld mit Werten 1..99 bei (fast) allen Pops und vielen verschiedenen Stufen (erstes solches Feld)
+        {
+          const wealthC = new Map(), order = [];
+          for (const fields of samples) for (const f of fields) if (B.isNum(f.v) && B.U(f.k) !== K_WP && B.U(f.k) !== K_LOC) {
+            const k = B.U(f.k), v = B.num(f.v);
+            if (!wealthC.has(k)) { wealthC.set(k, { n: 0, ok: 0, vals: new Set() }); order.push(k); }
+            const c = wealthC.get(k); c.n++; if (v >= 1 && v <= 99) { c.ok++; c.vals.add(v); }
           }
-          K_SIZE = bestSize?.k;
           K_WEALTH = order.find(k => { const c = wealthC.get(k); return c.n >= n * 0.9 && c.ok >= c.n * 0.95 && c.vals.size >= 5; });
+        }
+        // Kaufpakete je Staat und Kultur (am Klartext-Save 1.15.3 geprueft): Block im Staatseintrag
+        //   { <Kultur-ID>={ pop_need_entry_data={ { weights={ <Ware>=<Gewicht> } } x Beduerfnisse } } }.
+        //   Die Gewichte sind die tatsaechliche Aufteilung eines Beduerfnisses auf seine Waren (Spiel: Gewicht x Angebotsanteil,
+        //   begrenzt). Welcher Eintrag welches Beduerfnis ist, zeigt seine Warenmenge. Kultur des Pops: das Zahlenfeld, dessen
+        //   Wert bei (fast) allen Pops ein Schluessel dieses Blocks in ihrem Staat ist.
+        let K_CULT, K_NEEDS = null, needIdx = null;
+        const stateNeeds = {};
+        if (known.popNeeds && known.buyPackages && known.goodsOrder) {
+          const needsOf = v => {
+            if (!B.isOpen(v)) return null;
+            const cults = B.inner(v);
+            if (!cults.length) return null;
+            const out = {};
+            for (const c of cults) {
+              if (c.k === null || !B.isNum(c.k) || !B.isOpen(c.v)) return null;
+              const inner = B.inner(c.v);
+              if (inner.length !== 1 || inner[0].k === null || !B.isOpen(inner[0].v)) return null;
+              const entries = B.inner(inner[0].v);
+              if (!entries.length || entries.some(x => x.k !== null || !B.isOpen(x.v))) return null;
+              out[B.num(c.k)] = entries.map(x => {
+                const w = B.inner(x.v), m = {};
+                if (w.length === 1 && w[0].k !== null && B.isOpen(w[0].v)) {
+                  for (const y of B.inner(w[0].v)) if (y.k !== null && B.isNum(y.k) && B.U(y.v) === BT.FIX) m[known.goodsOrder[B.num(y.k)] || "good_" + B.num(y.k)] = B.fix(y.v);
+                }
+                return m;
+              });
+            }
+            return out;
+          };
+          const nNeeds = Object.keys(known.popNeeds).length;
+          const cand = tally();
+          for (const e of sampleOf(sdb, 300)) for (const f of fieldsOf(e.v)) {
+            const m = needsOf(f.v);
+            if (m && Object.values(m).every(l => l.length === nNeeds)) bump(cand, B.U(f.k));
+          }
+          K_NEEDS = best(cand) ?? null;
+          if (K_NEEDS !== null) {
+            for (const e of sdb.entries) {
+              const f = fieldsOf(e.v).find(x => B.U(x.k) === K_NEEDS);
+              const m = f ? needsOf(f.v) : null;
+              if (m) stateNeeds[e.id] = m;
+            }
+            // Eintrag -> Beduerfnis ueber die Warenmenge (eindeutig je Beduerfnis)
+            const setOf = list => list.slice().sort().join(",");
+            const byGoods = {};
+            for (const [need, goods] of Object.entries(known.popNeeds)) (byGoods[setOf(goods)] = byGoods[setOf(goods)] || []).push(need);
+            needIdx = [];
+            for (const m of Object.values(stateNeeds)) for (const l of Object.values(m)) l.forEach((w, i) => {
+              if (needIdx[i]) return;
+              const hit = byGoods[setOf(Object.keys(w))];
+              if (hit && hit.length === 1) needIdx[i] = hit[0];
+            });
+            // Kultur: Zahlenfeld des Pops, dessen Wert ein Schluessel der Kaufpakete seines Staats ist
+            const cc = new Map();
+            for (const fields of samples) {
+              const locF = fields.find(f => B.U(f.k) === K_LOC && B.isNum(f.v));
+              const sn = locF ? stateNeeds[B.num(locF.v)] : null;
+              if (!sn) continue;
+              for (const f of fields) if (B.isNum(f.v) && B.U(f.k) !== K_LOC && B.U(f.k) !== K_WP) {
+                const c = cc.get(B.U(f.k)) || { n: 0, ok: 0 }; c.n++; if (sn[B.num(f.v)]) c.ok++; cc.set(B.U(f.k), c);
+              }
+            }
+            K_CULT = [...cc].filter(([, c]) => c.n >= n * 0.5 && c.ok >= c.n * 0.95).sort((a, b) => b[1].ok - a[1].ok)[0]?.[0];
+          }
+        }
+        let needsHit = 0, needsMiss = 0;
+        if (K_PT === undefined || K_LOC === undefined || K_WF === undefined) {
+          // Diagnose: warum die Pops nicht gelesen werden (Kandidaten fuer Arbeitskraefte mit ihren Kennzahlen)
+          const h = k => (k === undefined ? null : "0x" + k.toString(16).padStart(4, "0"));
+          diag.found.popsFailed = { type: h(K_PT), location: h(K_LOC), workplace: h(K_WP), qualifications: h(K_QUAL), samples: n, withWorkplace: withWp,
+            fixed: [...fx].sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([k, c]) => ({ k: h(k), n: c.n, neg: c.neg, qn: c.qn, qok: c.qok, wp: c.wp })) };
         }
         if (K_PT !== undefined && K_LOC !== undefined && K_WF !== undefined) {
           for (const e of pdb.entries) {
-            let type = null, loc = null, wf = 0, emp = 0, size = 0, wealth = 0;
+            let type = null, loc = null, wf = 0, dep = 0, wealth = 0, wp = null, qual = null, cult = null;
             for (const f of fieldsOf(e.v)) {
               const k = B.U(f.k);
               if (k === K_PT && B.isStr(f.v)) type = B.str(f.v);
               else if (k === K_LOC && B.isNum(f.v)) loc = B.num(f.v);
               else if (k === K_WF && B.U(f.v) === BT.FIX) wf = B.fix(f.v) * 100000;
-              else if (k === K_EMP) emp = (empOf(f.v) || 0) * 100000;
-              else if (k === K_SIZE && B.U(f.v) === BT.FIX) size = B.fix(f.v) * 100000;
+              else if (k === K_DEP && B.U(f.v) === BT.FIX) dep = B.fix(f.v) * 100000;
+              else if (k === K_WP && B.isNum(f.v)) wp = B.num(f.v);
+              else if (k === K_QUAL) qual = qualOf(f.v);
               else if (k === K_WEALTH && B.isNum(f.v)) wealth = B.num(f.v);
+              else if (k === K_CULT && B.isNum(f.v)) cult = B.num(f.v);
+            }
+            const size = wf + dep, employed = wp !== null ? wf : 0;
+            // Konsum aus dem Save: Verbraucher x Kaufpaket(Wohlstand, Beduerfnis) x Anteil der Ware laut Kaufgewichten / Grundpreis
+            if (needIdx && loc !== null && states[loc] !== undefined && wealth >= 1) {
+              const list = stateNeeds[loc]?.[cult];
+              const pk = known.buyPackages[wealth];
+              if (list && pk) {
+                needsHit++;
+                const consumers = (wf + (known.dependentRatio ?? 0.5) * dep) * (known.consumptionMult?.[type] ?? 1) / known.popSizePackage;
+                const into = (popGoods[states[loc]] = popGoods[states[loc]] || {});
+                list.forEach((w, i) => {
+                  const need = needIdx[i], val = need && pk[need];
+                  if (!val) return;
+                  const sum = Object.values(w).reduce((a, x) => a + Math.max(0, x), 0);
+                  if (!(sum > 0)) return;
+                  for (const [g, x] of Object.entries(w)) {
+                    if (!(x > 0)) continue;
+                    into[g] = (into[g] || 0) + consumers * val * (x / sum) / (known.goodsCost?.[g] || 1);
+                  }
+                });
+              } else needsMiss++;
             }
             // Verbraucher je Land und Wohlstandsstufe: Arbeitskraefte voll, Angehoerige zur Haelfte (DEPENDENT_CONSUMPTION_RATIO)
             // Kleinbauern kaufen nur einen Bruchteil ihres Pakets am Markt (pop_types: consumption_mult 0,05)
             if (loc !== null && wealth >= 1 && size > 0 && states[loc] !== undefined) {
               const c = (popWealth[states[loc]] = popWealth[states[loc]] || {});
-              c[wealth] = (c[wealth] || 0) + (wf + (known.dependentRatio ?? 0.5) * Math.max(0, size - wf)) * (known.consumptionMult?.[type] ?? 1);
+              c[wealth] = (c[wealth] || 0) + (wf + (known.dependentRatio ?? 0.5) * dep) * (known.consumptionMult?.[type] ?? 1);
             }
             if (loc !== null && type && states[loc] !== undefined) {
               const byT = (popByType[states[loc]] = popByType[states[loc]] || {});
-              const t = (byT[type] = byT[type] || { workforce: 0, size: 0, employed: 0 });
-              t.workforce += wf; t.size += size; t.employed += Math.min(wf, emp);
+              const t = (byT[type] = byT[type] || { workforce: 0, size: 0, employed: 0, qualified: 0 });
+              t.workforce += wf; t.size += size; t.employed += employed;
+              // Qualifizierte fuer einen Beruf aus ANDEREN Berufen: koennten bei Einstellung aufsteigen
+              if (qual) for (const [idx, v] of Object.entries(qual)) {
+                const target = PT_ORDER[idx];
+                if (!target || target === type) continue;
+                const tt = (byT[target] = byT[target] || { workforce: 0, size: 0, employed: 0, qualified: 0 });
+                tt.qualified += v;
+              }
             }
             if (loc === null || !type || type === "slaves") continue;
             const s = (statePop[loc] = statePop[loc] || { workforce: 0, unemployed: 0, peasants: 0 });
             s.workforce += wf;
             if (type === "peasants") s.peasants += wf;
-            else s.unemployed += Math.max(0, wf - emp);
+            else if (wp === null) s.unemployed += wf;
           }
-          diag.found.pops = { db: pdb.path, type: "0x" + K_PT.toString(16), location: "0x" + K_LOC.toString(16),
-            workforce: "0x" + K_WF.toString(16), employment: K_EMP !== undefined ? "0x" + K_EMP.toString(16) : null,
-            size: K_SIZE !== undefined ? "0x" + K_SIZE.toString(16).padStart(4, "0") : null, wealth: K_WEALTH !== undefined ? "0x" + K_WEALTH.toString(16).padStart(4, "0") : null };
+          const h4 = k => (k === undefined ? null : "0x" + k.toString(16).padStart(4, "0"));
+          diag.found.pops = { db: pdb.path, type: h4(K_PT), location: h4(K_LOC), workforce: h4(K_WF), dependents: h4(K_DEP),
+            workplace: h4(K_WP), qualifications: h4(K_QUAL), wealth: h4(K_WEALTH), culture: h4(K_CULT),
+            popNeeds: K_NEEDS === null ? null : { token: h4(K_NEEDS), states: Object.keys(stateNeeds).length,
+              needsMatched: needIdx ? needIdx.filter(Boolean).length : 0, pops: needsHit, popsWithout: needsMiss } };
         }
       }
     }
@@ -3393,13 +3603,13 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         country: hex(K_OWNER), definition: hex(K_DEF), acquired_technologies: hex(K_ACQ),
         input_goods: hex(K_IN), output_goods: hex(K_OUT), staffed_levels: hex(K_STAFFED), throughput: hex(K_THRU), revenue: hex(K_REV) },
       revenueDispersion: K_REV === null ? null : Math.round(revScore * 1000) / 1000,
-      finance: FIN ? { block: hex(FIN.block), reserves: hex(FIN.reserves), debt: hex(FIN.debt), gdp: hex(FIN.gdp), gdpHistory: hex(GDPK), gdpStepDays: gdpStep,
+      finance: FIN ? { block: hex(FIN.block), reserves: hex(FIN.reserves), debt: hex(FIN.debt), credit: hex(FIN.credit), gdpHistory: hex(GDPK), gdpStepDays: gdpStep,
         income: hex(FIN.income), expenses: hex(FIN.expenses), listCheck: FIN.listCheck ?? null, interestSlot: FIN.interestSlot ?? null, countries: Object.keys(finance).length,
         prices: hex(FIN.prices), priceMaps: Object.keys(marketPrices).length } : null,
       staffingCheck: Math.round(staffMatch * 1000) / 1000,
       stateCoverage: Math.round(sCover * 1000) / 1000, buildingsRead: buildings.length };
     return { ok: true, kind: "binary", version, date, playthrough, player: player === null ? null : Number(player),
-      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, finance, marketPrices, priceHistory, military, shipsFound,
+      countries, techs, states, stateNames, buildings, colors, marketOf, marketOwner, laws, statePop, popWealth, popByType, popGoods, finance, marketPrices, priceHistory, military, shipsFound, stateTrade,
       goodsCost: known.goodsCost || null, diag };
   }
 
@@ -3536,15 +3746,29 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       for (const t of new Set(Object.values(norm.countries))) {
         const cid = idOfTag(norm.countries, norm.states, t);
         const f = norm.finance[cid];
-        if (f) finance.push({ tag: t, gdp: r2(f.gdp), gdpChange: r2(f.gdpChange), reserves: r2(f.reserves), debt: r2(f.debt), income: r2(f.income), expenses: r2(f.expenses), balance: r2(f.balance) });
+        if (f) finance.push({ tag: t, gdp: r2(f.gdp), gdpChange: r2(f.gdpChange), reserves: r2(f.reserves), debt: r2(f.debt), credit: r2(f.credit),
+          income: r2(f.income), expenses: r2(f.expenses), balance: r2(f.balance),
+          incomeItems: f.incomeItems ? f.incomeItems.map(r2) : null, expenseItems: f.expenseItems ? f.expenseItems.map(r2) : null });
       }
     }
-    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list, finance,
+    // Handel der Handelszentren aus dem Save (Einfuhr negativ, Ausfuhr positiv): eigenes Land und ganzer Markt
+    let savedTrade = null;
+    if (norm.stateTrade && Object.keys(norm.stateTrade).length) {
+      const add = (into, m) => { for (const [g, v] of Object.entries(m)) into[g] = Math.round(((into[g] || 0) + v) * 10) / 10; };
+      const country = {}, market = {}, mk = norm.marketOf?.[id];
+      for (const [st, m] of Object.entries(norm.stateTrade)) {
+        const owner = norm.states[st];
+        if (String(owner) === String(id)) add(country, m);
+        if (mk !== undefined && owner !== undefined && norm.marketOf?.[owner] === mk) add(market, m);
+      }
+      savedTrade = { country, market };
+    }
+    return { country: tag, research: norm.techs[id] || [], existing, pms, flows: hasFlows ? { produced, consumed } : null, buildings: list, finance, savedTrade,
       priceHistory: norm.priceHistory || null,
       population: Object.keys(population).length ? population : null,
       laws: norm.laws?.[id] || null, world: worldFor(norm, id), military: militaryFor(norm, id),
       popTypes: norm.popByType?.[id] ? Object.fromEntries(Object.entries(norm.popByType[id]).map(([k, v]) =>
-        [k, { workforce: Math.round(v.workforce), size: Math.round(v.size), employed: Math.round(v.employed) }])) : null };
+        [k, { workforce: Math.round(v.workforce), size: Math.round(v.size), employed: Math.round(v.employed), qualified: Math.round(v.qualified || 0) }])) : null };
   }
 
   /**
@@ -3623,6 +3847,14 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
     };
     const popWealth = norm.popWealth && Object.keys(norm.popWealth).length
       ? { country: sumWealth([String(playerId)]), market: sumWealth(members), world: sumWealth(Object.keys(norm.popWealth)) } : null;
+    // Konsum der Bevoelkerung aus den Kaufgewichten im Save (Menge je Ware pro Woche): Summe ueber Laender
+    const sumGoods = ids => {
+      const out = {};
+      for (const c of ids) for (const [g, v] of Object.entries(norm.popGoods?.[c] || {})) out[g] = (out[g] || 0) + v;
+      return Object.fromEntries(Object.entries(out).filter(([, v]) => v >= 0.05).map(([g, v]) => [g, r1(v)]));
+    };
+    const popGoods = norm.popGoods && Object.keys(norm.popGoods).length
+      ? { country: sumGoods([String(playerId)]), market: sumGoods(members), world: sumGoods(Object.keys(norm.popGoods)) } : null;
     // Alle Maerkte (fuer "fremde Maerkte" in der Boerse): Mitglieder, gespeicherte Kurse, Angebot/Nachfrage der Gebaeude
     const markets = [];
     if (norm.marketOf) {
@@ -3648,10 +3880,11 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
           : Object.fromEntries(Object.keys(sup).concat(Object.keys(dem)).map(g => [g, estimate(m, g)]).filter(([, p]) => p));
         if (!Object.keys(prices).length) continue;
         markets.push({ id: Number(m), leader: norm.countries[head], members: tags, own: String(m) === String(market),
-          prices, estimated: !leader, supply: round(sup), demand: round(dem), popWealth: popWealth ? sumWealth(cs) : null });
+          prices, estimated: !leader, supply: round(sup), demand: round(dem), popWealth: popWealth ? sumWealth(cs) : null,
+          popGoods: popGoods ? sumGoods(cs) : null });
       }
     }
-    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length, markets, popWealth };
+    return { goods: out, marketMembers: members.map(c => norm.countries[c]).filter(Boolean), countries: Object.keys(per).length, markets, popWealth, popGoods };
   }
 
   /** Laender mit eigenen Gebaeuden, nach Gesamtstufen sortiert (fuer die Auswahl "Welches Land spielst du?"). */
@@ -3680,6 +3913,9 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       baseOutput: known?.baseOutput || null, // PM-Liste -> {Ware: Grundausstoss je Stufe}
       consumptionMult: known?.consumptionMult || null, // Beruf -> Anteil des Kaufpakets, der am Markt gekauft wird
       dependentRatio: known?.dependentRatio ?? 0.5,
+      popNeeds: known?.popNeeds || null, // Beduerfnis -> Liste der Waren (Zuordnung der pop_needs-Eintraege im Save)
+      buyPackages: known?.buyPackages || null, // Wohlstand -> {Beduerfnis: Wert je popSizePackage Verbraucher}
+      popSizePackage: known?.popSizePackage || 10000,
     };
   }
 
@@ -5150,7 +5386,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       if (scope === "world") return data.popWorld || {};
       if (scope === "foreign") {
         const fm = marketOfTag(data, state.foreign);
-        return fm?.popWealth ? root.V3.economy.popDemand(model, fm.popWealth, fm.supply || {}, data.popFactor) || {} : {};
+        if (fm?.popGoods) return fm.popGoods;
+        return fm?.popWealth && !data.popFactor?.exact ? root.V3.economy.popDemand(model, fm.popWealth, fm.supply || {}, data.popFactor) || {} : {};
       }
       return data.popMarket || {};
     }
@@ -5821,6 +6058,9 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
             h("h3", {}, t("popInCountry")),
             row(t("popWorkforce"), num(wf[k] || 0, 0)),
             data.popTypes?.[k] ? row(t("popEmployed"), num(data.popTypes[k].employed || 0, 0)) : null,
+            data.popTypes?.[k] && (wf[k] || 0) > (data.popTypes[k].employed || 0) ? row(t("popUnemployed"), num((wf[k] || 0) - (data.popTypes[k].employed || 0), 0)) : null,
+            q && data.popTypes?.[k]?.qualified !== undefined ? [row(t("popQualified"), num(data.popTypes[k].qualified, 0)),
+              h("p", { class: "muted small" }, t("popQualifiedNote"))] : null,
             data.popTypes?.[k] ? row(t("popSize"), num(data.popTypes[k].size || 0, 0)) : null,
             SUBSISTENCE.has(k) ? row(t("popJobs"), t("popSubsistence")) : row(t("popJobs"), num(jobs[k] || 0, 0)),
             h("h3", {}, t("popTraits")),
@@ -6011,8 +6251,29 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
             .filter(Boolean).join(" · ") || null),
           tile(t("finIncome"), money(own.income)),
           tile(t("finExpenses"), money(own.expenses)),
-          tile(t("finBalance"), (own.balance > 0 ? "+" : "") + money(own.balance), outlook, own.balance < 0 ? "neg" : "pos"));
+          tile(t("finBalance"), (own.balance > 0 ? "+" : "") + money(own.balance), outlook, own.balance < 0 ? "neg" : "pos"),
+          own.credit ? tile(t("finCredit"), money(own.credit), own.debt > 0 ? t("finCreditUsed", { p: num(100 * own.debt / own.credit, 0) + " %" }) : null,
+            own.debt > own.credit ? "neg" : "") : null);
       }
+      // Haushalt aufgeschluesselt: Plaetze der Wochenlisten (16 Einnahmen, 22 Ausgaben). Belegung am 1.15.3-Klartext-Save
+      // geprueft (benannte Posten der Staatsgebaeude = Platzwerte); mit * markierte Plaetze stammen aus Garibaldi (1.13).
+      const budget = own && (own.incomeItems || own.expenseItems) ? (() => {
+        const SURE = { in: new Set([1, 2, 3, 4, 8, 9, 10]), ex: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) };
+        const side = (items, key, cls) => {
+          const labels = t(key).split("|");
+          const rowsB = (items || []).map((v, i) => ({ i, v })).filter(x => x.v).sort((a, b) => b.v - a.v);
+          const max = Math.max(1, ...rowsB.map(x => x.v));
+          const sideKey = key === "finIncomeItems" ? "in" : "ex";
+          return h("div", {}, h("h3", {}, t(key === "finIncomeItems" ? "finIncome" : "finExpenses")),
+            rowsB.length ? h("table", { class: "eco-table fin-items" }, h("tbody", {}, rowsB.map(x => h("tr", { "data-slot": sideKey + x.i },
+              h("td", {}, (labels[x.i] || "#" + x.i) + (SURE[sideKey].has(x.i) ? "" : " *")),
+              h("td", { class: "num" }, money(x.v)),
+              h("td", { class: "fin-bar-cell" }, h("span", { class: "fin-bar " + cls, style: "width:" + Math.max(2, 100 * x.v / max) + "%" })))))) : h("p", { class: "muted" }, "–"));
+        };
+        return h("section", { class: "card fin-budget" }, h("h2", {}, t("finBudget")),
+          h("div", { class: "fin-budget-grid" }, side(own.incomeItems, "finIncomeItems", "pos"), side(own.expenseItems, "finExpenseItems", "neg")),
+          h("p", { class: "muted small" }, t("finBudgetNote")));
+      })() : null;
       const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const q = fold(finQuery.trim());
       const rows = list.filter(f => !q || fold(f.tag).includes(q) || fold(cName(f.tag)).includes(q))
@@ -6031,6 +6292,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
       return h("div", {},
         h("p", { class: "muted small basis" }, t("finIntro")),
         tiles,
+        budget,
         h("section", { class: "card" },
           h("div", { class: "fin-tools" }, h("h2", {}, t("finAll", { n: list.length })),
             h("input", { type: "search", placeholder: t("countrySearch"), value: finQuery, "data-key": "fin-search", "aria-label": t("countrySearch"),
@@ -6116,7 +6378,7 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
           h("td", { class: "num" }, num(r.produced, 0)),
           h("td", { class: "num" }, num(flows?.pop ? r.buildings : r.consumed, 0)),
           flows?.pop ? h("td", { class: "num muted", title: t("popColTitle") }, r.pop ? "≈ " + num(r.pop, 0) : "–") : null,
-          flows?.trade ? h("td", { class: "num muted", title: t("tradeColTitle") }, r.trade ? "≈ " + (r.trade > 0 ? "+" : "") + num(r.trade, 0) : "–") : null,
+          flows?.trade ? h("td", { class: "num muted", title: t("tradeColTitle") }, r.trade ? (flows.tradeSource === "save" ? "" : "≈ ") + (r.trade > 0 ? "+" : "") + num(r.trade, 0) : "–") : null,
           h("td", { class: "num " + (kind === "deficit" ? "neg" : "pos") }, (r.net > 0 ? "+" : "") + num(r.net, 0)),
           h("td", {}, bar(r.coverage), " ", h("small", { class: "muted" }, r.coverage === null ? "" : num(r.coverage * 100, 0) + " %")),
           priceCell(r.good),
@@ -6205,13 +6467,20 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
           produced: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mp])),
           consumed: Object.fromEntries(Object.entries(data.world.goods).map(([g, w]) => [g, w.mc])),
           pop: usePops ? data.popMarket || null : null } : null;
-        // Handel aus dem Kurs (Importe/Exporte stehen nicht im Save; der Marktpreis verraet das Verhaeltnis Kauf/Verkauf)
+        // Handel: seit 1.15 steht der Handel der Handelszentren je Staat im Save (Einfuhr negativ). Aeltere Saves:
+        // aus dem Kurs zurueckgerechnet (der Marktpreis verraet das Verhaeltnis Kauf/Verkauf). Im Atlas gilt Plus = Einfuhr.
+        const saved = data.savedTrade;
+        const asImports = m => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v).map(([g, v]) => [g, -v]));
         if (marketFlows) {
-          const tr = eco.marketTrade(model, data.world.goods, usePops ? data.popMarket || null : null);
-          if (Object.keys(tr).length) marketFlows.trade = tr;
+          if (saved) { marketFlows.trade = asImports(saved.market); marketFlows.tradeSource = "save"; }
+          else {
+            const tr = eco.marketTrade(model, data.world.goods, usePops ? data.popMarket || null : null);
+            if (Object.keys(tr).length) { marketFlows.trade = tr; marketFlows.tradeSource = "price"; }
+          }
         }
         if (scope === "market" && !(marketFlows && members.length > 1)) scope = "country";
-        const flows = scope === "market" ? marketFlows : eco.economyFlows(data, usePops);
+        let flows = scope === "market" ? marketFlows : eco.economyFlows(data, usePops);
+        if (scope !== "market" && flows && saved) flows = { ...flows, trade: asImports(saved.country), tradeSource: "save" };
         const popSwitch = data.popConsumed ? h("label", { class: "check" }, h("input", { type: "checkbox", checked: usePops, "data-key": "eco-pops",
           onchange: e => store.updatePlan(p => { p.usePops = e.target.checked; }) }), t("usePops")) : null;
         const scopeSwitch = marketFlows && members.length > 1 ? h("div", { class: "seg", role: "group", "aria-label": t("ecoScope") },
@@ -6226,8 +6495,8 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         return h("div", { class: "economy-view" }, head, tabs,
           h("div", { class: "eco-scope" }, scopeSwitch, popSwitch,
             h("p", { class: "muted small basis" }, (scope === "market" ? t("ecoBasisMarket", { members: members.map(cName).join(", ") }) : t("ecoBasis"))
-              + (usePops ? " " + t("ecoBasisPops") : scope === "market" ? " " + t("ecoNoPops") : "")
-              + (flows?.trade ? " " + t("ecoBasisTrade") : usePops || scope === "market" ? " " + t("ecoNoTrade") : ""))),
+              + (usePops ? " " + t(data.popFactor?.exact ? "ecoBasisPopsSave" : "ecoBasisPops") : scope === "market" ? " " + t("ecoNoPops") : "")
+              + (flows?.trade ? " " + t(flows.tradeSource === "save" ? "ecoBasisTradeSave" : "ecoBasisTrade") : usePops || scope === "market" ? " " + t("ecoNoTrade") : ""))),
           h("div", { class: "eco-grid" },
             h("section", { class: "card" },
               h("h2", {}, t("ecoDeficits"), " ", h("span", { class: "count" }, bal.deficits.length)),
@@ -6513,6 +6782,10 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
           names: new Map(Object.entries(model.data.countries).flatMap(([tag, c]) => [[c.de.toLowerCase(), tag], [c.en.toLowerCase(), tag]])),
           goodsOrder: model.data.goodsOrder,
           consumptionMult: Object.fromEntries(Object.entries(model.data.popTypes || {}).map(([k, p]) => [k, p.consumptionMult ?? 1])),
+          dependentRatio: model.data.defines?.dependentConsumptionRatio ?? 0.5,
+          popNeeds: model.data.popNeeds ? Object.fromEntries(Object.entries(model.data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])) : null,
+          buyPackages: model.data.buyPackages || null,
+          popSizePackage: model.data.defines?.popSizePackage || 10000,
           goodsCost: Object.fromEntries(Object.entries(model.goods).map(([g, x]) => [g, x.cost || 0])),
           outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(model.methods[pm]?.out || {}))),
           baseOutput: pms => {
@@ -6692,17 +6965,20 @@ window.V3_ICONS={"b_building_arms_industry":"data:image/webp;base64,UklGRg4OAABX
         // Bevoelkerungskonsum (Schaetzung aus Pops, Kaufpaketen und Beduerfnissen; am Weltmarkt geeicht)
         const eco = root.V3.economy;
         const worldPrices = Object.fromEntries(Object.entries(r.priceHistory?.goods || {}).map(([g, l]) => [g, l[l.length - 1]]));
-        const popFactor = r.world ? eco.popCalibration(model, r.world, worldPrices) : null;
+        // Seit 1.15 stehen die Kaufgewichte je Staat und Kultur im Save: Konsum = Verbraucher x Kaufpaket x Anteil / Grundpreis,
+        // ohne Eichung (am 1.15.3-Save gegen die Kurs-Rueckrechnung geprueft). Aeltere Saves: Schaetzung, am Weltmarkt geeicht.
+        const pg = r.world?.popGoods;
+        const popFactor = pg ? { exact: true } : r.world ? eco.popCalibration(model, r.world, worldPrices) : null;
         const mSupply = Object.fromEntries(Object.entries(r.world?.goods || {}).map(([g, w]) => [g, w.mp]));
         const wSupply = Object.fromEntries(Object.entries(r.world?.goods || {}).map(([g, w]) => [g, w.wp]));
         const pw = r.world?.popWealth;
-        const popConsumed = popFactor && pw ? eco.popDemand(model, pw.country, mSupply, popFactor) : null;
-        const popMarket = popFactor && pw ? eco.popDemand(model, pw.market, mSupply, popFactor) : null;
-        const popWorld = popFactor && pw ? eco.popDemand(model, pw.world, wSupply, popFactor) : null;
+        const popConsumed = pg ? pg.country : popFactor && pw ? eco.popDemand(model, pw.country, mSupply, popFactor) : null;
+        const popMarket = pg ? pg.market : popFactor && pw ? eco.popDemand(model, pw.market, mSupply, popFactor) : null;
+        const popWorld = pg ? pg.world : popFactor && pw ? eco.popDemand(model, pw.world, wSupply, popFactor) : null;
         if (history.length && popMarket) history[history.findIndex(s => s.date === r.date)].pop = popMarket;
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
           population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch, worldHist,
-          popConsumed, popMarket, popWorld, popFactor, military: r.military || null, popTypes: r.popTypes || null,
+          popConsumed, popMarket, popWorld, popFactor, military: r.military || null, popTypes: r.popTypes || null, savedTrade: r.savedTrade || null,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
             throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;

@@ -47,6 +47,7 @@ function encoder(seed) {
   }
   function pairs(ps) {
     for (const [k, v] of ps) {
+      if (k === null) { value(v); continue; } // Eintrag ohne Schluessel, z. B. { 15 3=x 7=y }
       if (typeof k === "number") value(u32(k)); else u16(token(k));
       u16(T.EQ);
       value(v);
@@ -72,15 +73,27 @@ const hours = (y, m, d) => {
 
 /** Baut den gamestate. Prussia (id 7) spielt; Staaten 0..199, Gebaeude verteilt auf 150 Staaten. */
 /** Felder eines Pops (auch von den Tests zur Erwartungsrechnung genutzt). */
+// Berufe in der Reihenfolge der 15er-Listen im Save (alphabetisch nach Schluessel, am echten 1.15.3-Save geprueft)
+const POP_ORDER = ["academics", "aristocrats", "bureaucrats", "capitalists", "clergymen", "clerks", "engineers", "farmers",
+  "laborers", "machinists", "officers", "peasants", "shopkeepers", "slaves", "soldiers"];
 function popOf(p) {
   const wf = 1000 + (p % 7) * 100;
-  return { wf, size: wf * 3, state: p % 150, wealth: 5 + (p % 8), emp: p % 4 === 0 ? 0 : wf * 0.8, type: p % 5 === 0 ? "peasants" : "laborers" };
+  const dep = wf * (2 + (p % 3) * 0.5);
+  const employed = p % 4 !== 0; // Pop mit Arbeitsplatz ist ganz beschaeftigt, ohne ist er arbeitslos
+  const qual = { clerks: Math.round(wf * 0.1), machinists: Math.round(wf * (0.2 + (p % 3) * 0.1)) };
+  return { wf, dep, size: wf + dep, state: p % 150, wealth: 5 + (p % 8), employed, type: p % 5 === 0 ? "peasants" : "laborers", qual };
 }
+/** Pop wie im echten binaeren Save (1.15.3): Arbeitskraefte und Angehoerige als Festkomma / 100 000, Arbeitsplatz = Gebaeude-ID
+ *  im selben Staat (fehlt bei Arbeitslosen), Qualifizierte je Ziel-Beruf { 15 <Index>=<Personen> }, dazu Koeder-Felder. */
 function popFields(p) {
   const x = popOf(p);
-  return [["type", str(x.type)], ["workforce", fix(x.wf / 1e5)], ["size", fix(x.size / 1e5)], ["location", u32(x.state)],
-    ["employment", obj([12, fix(x.emp / 1e5)])], ["culture", str("north_german")], ["wealth", i32(x.wealth)], ["wealth_target", i32(x.wealth)],
-    ["budget", obj(["items", list(fix(1), fix(2), fix(3))])]];
+  return [["type", str(x.type)], ["workforce", fix(x.wf / 1e5)], ["dependents", fix(x.dep / 1e5)], ["location", u32(x.state)],
+    ["political_movement_support", obj([33555633 + p, fix(0.00175)])], ["culture", u32(96)],
+    // Alphabetisierte: wie im echten Save oft weniger als die Qualifizierten fuer einen Beruf ohne Lesepflicht, nicht bei jedem Pop
+    ...(x.employed ? [["workplace", u32(1000 + x.state)]] : []), ...(p % 5 !== 4 ? [["num_literate", fix(x.wf * 0.25 / 1e5)]] : []),
+    ["qualifications", obj([null, i32(15)], ...Object.entries(x.qual).map(([t, v]) => [POP_ORDER.indexOf(t), fix(v)]))],
+    ["wealth", i32(x.wealth)], ["previous_quality_of_life", i32(x.wealth)], ["loyalists_and_radicals", fix(-x.wf * 0.1 / 1e5)],
+    ["weekly_budget", list(...Array.from({ length: 13 }, (_, i) => fix(i === 0 ? 1.5 : 0)))]];
 }
 // Faktoren des Kursverlaufs je Ringspeicher-Platz (Platz 2 = aeltester Wert, Platz 1 = neuester): auf und ab
 const HIST = [1.0, 1.5, 0.8, 1.1, 0.9, 1.2, 0.95, 1.05, 0.9, 1.1, 1.0, 0.85];
@@ -89,7 +102,19 @@ function gamestate(scale = 1, opts = {}) {
   const STATES = 200;
   const owner = id => (id % 3 === 0 ? 8 : 7); // jeder dritte Staat gehoert Oesterreich
   const states = [];
-  for (let i = 0; i < STATES; i++) states.push([i, obj(["region", str("STATE_" + i)], ["country", u32(owner(i))], ["infrastructure", fix(12.5)], ["provinces", list(i32(i * 3), i32(i * 3 + 1))])]);
+  // Handel der Handelszentren wie im echten 1.15.3-Save (negativ = Einfuhr): Staat 1 (Preussen) fuehrt Stahl ein und Werkzeug aus,
+  // Staat 3 (Oesterreich) fuehrt Stahl aus; dazu ein Preisbericht gleicher Form (nur positiv), der nicht gewinnen darf
+  const tradeBlock = m => obj(["goods", { t: "obj", pairs: Object.entries(m).map(([g, v]) => [ORDER.indexOf(g), obj(["value", fix(v)], ["prestige_goods", list(fix(0), fix(0), fix(0))])]) }]);
+  const TRADE = { 1: { steel: -40, tools: 12 }, 2: { steel: -5 }, 3: { steel: 30 } };
+  // Kaufgewichte je Staat und Kultur wie im echten Save: { <Kultur>={ pop_need_entry_data={ { weights={<Ware>=<Gewicht>} } ... } } },
+  // ein Eintrag je Beduerfnis, hier in umgekehrter Reihenfolge (die Zuordnung muss ueber die Warenmenge laufen)
+  const NEEDS = require("../data/gamedata.json").popNeeds;
+  const needsBlock = obj([96, obj(["pop_need_entry_data", list(...Object.values(NEEDS).reverse().map(n =>
+    obj(["weights", { t: "obj", pairs: n.entries.map((e, i) => [ORDER.indexOf(e.goods), fix(i === 0 ? 1 : 0.5)]) }])))])]);
+  for (let i = 0; i < STATES; i++) states.push([i, obj(["region", str("STATE_" + i)], ["country", u32(owner(i))], ["infrastructure", fix(12.5)],
+    ...(TRADE[i] ? [["trade", tradeBlock(TRADE[i])]] : []), ...(i < 5 ? [["price_report", tradeBlock({ steel: 60, tools: 70 })]] : []),
+    ["pop_needs", needsBlock],
+    ["provinces", list(i32(i * 3), i32(i * 3 + 1))])]);
   const buildings = [];
   let id = 1000;
   const types = [["building_steel_mill", ["pm_blister_steel_process", "pm_automation_disabled"]],
@@ -140,8 +165,8 @@ function gamestate(scale = 1, opts = {}) {
   const pricesWith = iron => Object.fromEntries(ORDER.filter(g => goodsCost[g]?.cost).map(g => [g, g === "iron" ? iron : goodsCost[g].cost * 1.1]));
   const fin = ({ gdp, reserves, debt, prev, income, expenses, withPrices }) => obj(
     ...(withPrices ? [["market_prices", flow(pricesWith(withPrices))]] : []),
-    ["avg_sol", fix(9.5)], ["gdp", fix(gdp)], ...(reserves ? [["gold_reserves", fix(reserves)]] : []), ...(debt !== undefined ? [["principal", fix(debt)]] : []),
-    ["credit", fix(gdp / 10)], ["net_history", obj(["samples", list(fix(1), fix(2))], ["value", fix(prev)])],
+    ["avg_sol", fix(9.5)], ["base_wage", fix(25)], ...(reserves ? [["gold_reserves", fix(reserves)]] : []), ...(debt !== undefined ? [["principal", fix(debt)]] : []),
+    ["credit", fix(100000 + gdp / 2)], ["net_history", obj(["samples", list(fix(1), fix(2))], ["value", fix(prev)])],
     ["income_items", posts(16, income)], ["expense_items", posts(22, expenses, debt ? { 10: Math.round(debt * 0.05 / 52) } : {})]);
   // BIP-Verlauf wie im echten Spielstand: {Takt, Groesse, {0={Datum, Anzahl, Wochenwerte}}}; das "gdp"-Feld im Finanzblock
   // weicht davon ab (im echten Save +12 %) und darf nicht gewinnen. 60 Wochen ab 1836.1.1 -> woechentlich.
@@ -223,7 +248,7 @@ function binaryAutosave(seed = 42, scale = 1, opts = {}) {
   return { file: Buffer.concat([header, meta, zipOne("gamestate", gs)]), gamestate: gs, tokens: enc.tokens };
 }
 
-module.exports = { binaryAutosave, zipOne, hours, popOf };
+module.exports = { binaryAutosave, zipOne, hours, popOf, POP_ORDER };
 
 if (require.main === module) {
   const out = process.argv[2];

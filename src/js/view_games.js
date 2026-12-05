@@ -134,6 +134,10 @@
           names: new Map(Object.entries(model.data.countries).flatMap(([tag, c]) => [[c.de.toLowerCase(), tag], [c.en.toLowerCase(), tag]])),
           goodsOrder: model.data.goodsOrder,
           consumptionMult: Object.fromEntries(Object.entries(model.data.popTypes || {}).map(([k, p]) => [k, p.consumptionMult ?? 1])),
+          dependentRatio: model.data.defines?.dependentConsumptionRatio ?? 0.5,
+          popNeeds: model.data.popNeeds ? Object.fromEntries(Object.entries(model.data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])) : null,
+          buyPackages: model.data.buyPackages || null,
+          popSizePackage: model.data.defines?.popSizePackage || 10000,
           goodsCost: Object.fromEntries(Object.entries(model.goods).map(([g, x]) => [g, x.cost || 0])),
           outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(model.methods[pm]?.out || {}))),
           baseOutput: pms => {
@@ -313,17 +317,20 @@
         // Bevoelkerungskonsum (Schaetzung aus Pops, Kaufpaketen und Beduerfnissen; am Weltmarkt geeicht)
         const eco = root.V3.economy;
         const worldPrices = Object.fromEntries(Object.entries(r.priceHistory?.goods || {}).map(([g, l]) => [g, l[l.length - 1]]));
-        const popFactor = r.world ? eco.popCalibration(model, r.world, worldPrices) : null;
+        // Seit 1.15 stehen die Kaufgewichte je Staat und Kultur im Save: Konsum = Verbraucher x Kaufpaket x Anteil / Grundpreis,
+        // ohne Eichung (am 1.15.3-Save gegen die Kurs-Rueckrechnung geprueft). Aeltere Saves: Schaetzung, am Weltmarkt geeicht.
+        const pg = r.world?.popGoods;
+        const popFactor = pg ? { exact: true } : r.world ? eco.popCalibration(model, r.world, worldPrices) : null;
         const mSupply = Object.fromEntries(Object.entries(r.world?.goods || {}).map(([g, w]) => [g, w.mp]));
         const wSupply = Object.fromEntries(Object.entries(r.world?.goods || {}).map(([g, w]) => [g, w.wp]));
         const pw = r.world?.popWealth;
-        const popConsumed = popFactor && pw ? eco.popDemand(model, pw.country, mSupply, popFactor) : null;
-        const popMarket = popFactor && pw ? eco.popDemand(model, pw.market, mSupply, popFactor) : null;
-        const popWorld = popFactor && pw ? eco.popDemand(model, pw.world, wSupply, popFactor) : null;
+        const popConsumed = pg ? pg.country : popFactor && pw ? eco.popDemand(model, pw.country, mSupply, popFactor) : null;
+        const popMarket = pg ? pg.market : popFactor && pw ? eco.popDemand(model, pw.market, mSupply, popFactor) : null;
+        const popWorld = pg ? pg.world : popFactor && pw ? eco.popDemand(model, pw.world, wSupply, popFactor) : null;
         if (history.length && popMarket) history[history.findIndex(s => s.date === r.date)].pop = popMarket;
         p.economy = r.flows ? { country: r.country, date: r.date, produced: r.flows.produced, consumed: r.flows.consumed, bonus, world: r.world || null,
           population: r.population || null, finance: r.finance || null, priceHistory: r.priceHistory || null, history, watch, worldHist,
-          popConsumed, popMarket, popWorld, popFactor, military: r.military || null, popTypes: r.popTypes || null,
+          popConsumed, popMarket, popWorld, popFactor, military: r.military || null, popTypes: r.popTypes || null, savedTrade: r.savedTrade || null,
           buildings: (r.buildings || []).map(b => ({ ...b, input: round(b.input), output: round(b.output),
             staffed: b.staffed === null ? null : Math.round(b.staffed * 100) / 100,
             throughput: b.throughput === null ? null : Math.round(b.throughput * 1000) / 1000 })) } : null;

@@ -41,7 +41,8 @@
       if (scope === "world") return data.popWorld || {};
       if (scope === "foreign") {
         const fm = marketOfTag(data, state.foreign);
-        return fm?.popWealth ? root.V3.economy.popDemand(model, fm.popWealth, fm.supply || {}, data.popFactor) || {} : {};
+        if (fm?.popGoods) return fm.popGoods;
+        return fm?.popWealth && !data.popFactor?.exact ? root.V3.economy.popDemand(model, fm.popWealth, fm.supply || {}, data.popFactor) || {} : {};
       }
       return data.popMarket || {};
     }

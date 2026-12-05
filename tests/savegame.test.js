@@ -72,7 +72,8 @@ const data = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/gamedata.j
 const known = { buildings: new Set(Object.keys(data.buildings)), methods: new Set(Object.keys(data.methods)), techs: new Set(Object.keys(data.techs)),
   goodsOrder: data.goodsOrder, outputsOf: pms => new Set(pms.flatMap(pm => Object.keys(data.methods[pm]?.out || {}))),
   goodsCost: Object.fromEntries(Object.entries(data.goods).map(([g, x]) => [g, x.cost || 0])),
-  baseOutput: pms => { const o = {}; for (const pm of pms) for (const [g, v] of Object.entries(data.methods[pm]?.out || {})) o[g] = (o[g] || 0) + v; return o; } };
+  baseOutput: pms => { const o = {}; for (const pm of pms) for (const [g, v] of Object.entries(data.methods[pm]?.out || {})) o[g] = (o[g] || 0) + v; return o; },
+  popNeeds: Object.fromEntries(Object.entries(data.popNeeds).map(([k, v]) => [k, v.entries.map(e => e.goods)])), buyPackages: data.buyPackages, popSizePackage: 10000 };
 
 function expectedPrussia() {
   let iron = 0, logging = 0;
@@ -143,7 +144,17 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.diag.found.finance.interestSlot, 10, "Zinsposten nur bei Laendern mit Schulden");
     const fin = Object.fromEntries(res.finance.map(f => [f.tag, f]));
     // BIP = letzter Wochenwert (nicht das abweichende Feld im Finanzblock), Veraenderung gegen 52 Wochen davor
-    assert.deepEqual(fin.PRU, { tag: "PRU", gdp: 27000000, gdpChange: 5200000, reserves: 500000, debt: 0, income: 200000, expenses: 220000, balance: -20000 });
+    const { incomeItems, expenseItems, ...pru } = fin.PRU;
+    assert.deepEqual(pru, { tag: "PRU", gdp: 27000000, gdpChange: 5200000, reserves: 500000, debt: 0, credit: 15100000, income: 200000, expenses: 220000, balance: -20000 });
+    assert.equal(res.diag.found.finance.credit, hex(tokens.get("credit")), "Kreditlimit, nicht BIP");
+    assert.equal(incomeItems.length, 16);
+    assert.equal(expenseItems.length, 22);
+    assert.equal(incomeItems.reduce((a, v) => a + v, 0), 200000, "Posten ergeben die Einnahmen");
+    assert.equal(fin.AUS.expenseItems[10], Math.round(300000 * 0.05 / 52), "Zinsposten (Platz 10)");
+    // Handel der Handelszentren je Staat (negativ = Einfuhr); der Preisbericht gleicher Form gewinnt nicht
+    assert.equal(res.diag.found.trade.token, hex(tokens.get("trade")));
+    assert.deepEqual(res.savedTrade, { country: { steel: -45, tools: 12 }, market: { steel: -45, tools: 12 } });
+    assert.deepEqual(res.forCountry("AUS").savedTrade.country, { steel: 30 });
     assert.equal(fin.AUS.gdp, 22000000);
     assert.equal(fin.AUS.gdpChange, null, "zu kurzer Verlauf");
     assert.equal(fin.BAV.gdp, null, "ohne Verlauf kein geratenes BIP");
@@ -174,9 +185,28 @@ for (const seed of [42, 7, 2024]) {
     assert.equal(res.priceHistory.goods.steel[0], data.goods.steel.cost * 0.8, "aeltester Wert (Index 2)");
     assert.equal(res.priceHistory.goods.steel[11], data.goods.steel.cost * 1.5, "neuester Wert (Index 1)");
     // Pops: Groesse und Wohlstand erkannt; Verbraucher = Arbeitskraefte + 0,5 x Angehoerige je Wohlstand (Land, Markt, Welt)
-    assert.equal(res.diag.found.pops.size, hex(tokens.get("size")));
-    assert.equal(res.diag.found.pops.wealth, hex(tokens.get("wealth")));
+    const pf = res.diag.found.pops;
+    assert.equal(pf.workforce, hex(tokens.get("workforce")));
+    assert.equal(pf.dependents, hex(tokens.get("dependents")), "Angehoerige (nicht Alphabetisierte, nicht Loyale/Radikale)");
+    assert.equal(pf.workplace, hex(tokens.get("workplace")), "Arbeitsplatz = Gebaeude im selben Staat (nicht Kultur, nicht Ort)");
+    assert.equal(pf.qualifications, hex(tokens.get("qualifications")), "{ 15 Index=Personen }, nicht die Bewegungs-Unterstuetzung");
+    assert.equal(pf.wealth, hex(tokens.get("wealth")));
     const { popOf } = require("./binary_fixture.js");
+    // Beschaeftigung und Qualifizierte je Beruf (Preussen): Pop mit Arbeitsplatz ist ganz beschaeftigt
+    const wantT = {};
+    for (let p = 0; p < 300; p++) {
+      const x = popOf(p);
+      if (x.state % 3 === 0) continue;
+      const t = (wantT[x.type] = wantT[x.type] || { workforce: 0, size: 0, employed: 0, qualified: 0 });
+      t.workforce += x.wf; t.size += x.size; t.employed += x.employed ? x.wf : 0;
+      for (const [target, v] of Object.entries(x.qual)) {
+        const tt = (wantT[target] = wantT[target] || { workforce: 0, size: 0, employed: 0, qualified: 0 });
+        tt.qualified += v;
+      }
+    }
+    assert.deepEqual(res.popTypes, Object.fromEntries(Object.entries(wantT).map(([k, v]) => [k, { workforce: v.workforce, size: Math.round(v.size), employed: v.employed, qualified: v.qualified }])));
+    const unemp1 = [...Array(300).keys()].map(popOf).filter(x => x.state === 1 && !x.employed && x.type !== "peasants").reduce((a, x) => a + x.wf, 0);
+    assert.equal(res.population[1].unemployed, unemp1, "Arbeitslose = Pops ohne Arbeitsplatz");
     const want = { PRU: {}, all: {} };
     for (let p = 0; p < 300; p++) {
       const x = popOf(p), c = x.wf + 0.5 * (x.size - x.wf);
@@ -186,6 +216,23 @@ for (const seed of [42, 7, 2024]) {
     const rnd = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v)]));
     assert.deepEqual(res.world.popWealth.country, rnd(want.PRU));
     assert.deepEqual(res.world.popWealth.world, rnd(want.all));
+    // Konsum aus den Kaufgewichten im Save: Verbraucher x Kaufpaket(Wohlstand, Beduerfnis) x Anteil / Grundpreis
+    assert.equal(res.diag.found.pops.popNeeds.token, hex(tokens.get("pop_needs")));
+    assert.equal(res.diag.found.pops.popNeeds.needsMatched, Object.keys(data.popNeeds).length, "alle Beduerfnisse ueber die Warenmenge zugeordnet");
+    assert.equal(res.diag.found.pops.culture, hex(tokens.get("culture")));
+    const wantG = {};
+    for (let p = 0; p < 300; p++) {
+      const x = popOf(p);
+      if (x.state % 3 === 0) continue;
+      const consumers = (x.wf + 0.5 * x.dep) / 10000, pk = data.buyPackages[x.wealth];
+      for (const [need, def] of Object.entries(data.popNeeds)) {
+        const val = pk?.[need]; if (!val) continue;
+        const w = def.entries.map((e, i) => [e.goods, i === 0 ? 1 : 0.5]), sum = w.reduce((a, [, v]) => a + v, 0);
+        for (const [g, v] of w) wantG[g] = (wantG[g] || 0) + consumers * val * (v / sum) / (data.goods[g]?.cost || 1);
+      }
+    }
+    const r1 = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v >= 0.05).map(([g, v]) => [g, Math.round(v * 10) / 10]));
+    assert.deepEqual(res.world.popGoods.country, r1(wantG));
     // gespeicherter Marktpreis des Marktfuehrers (Preussen) geht vor der Schaetzung aus Umsatz/Menge (30)
     assert.equal(res.diag.found.finance.prices, hex(tokens.get("market_prices")));
     assert.equal(res.world.goods.iron.price, 30.5);
@@ -221,11 +268,17 @@ test("Echter Spielstand (nur mit V3_REAL_SAVE)", { skip: !process.env.V3_REAL_SA
   const names = new Map(Object.entries(data.countries).flatMap(([t, c]) => [[c.de.toLowerCase(), t], [c.en.toLowerCase(), t]]));
   const res = await sg.read(new Uint8Array(fs.readFileSync(process.env.V3_REAL_SAVE)), { inflate, known: { ...known, names } });
   assert.ok(res.ok, JSON.stringify(res.diag));
-  assert.equal(res.diag.walkEnd, res.diag.bytes, "Binaer-Durchlauf vollstaendig");
-  assert.equal(res.diag.found.stateCoverage, 1);
   if (process.env.V3_REAL_TAG) assert.equal(res.detected, process.env.V3_REAL_TAG);
   assert.ok(res.research.length > 0 && Object.keys(res.existing).length > 0);
   assert.ok(res.flows && Object.keys(res.flows.produced).length > 10, "Warenfluesse gelesen");
+  if (res.kind !== "binary") return; // Klartext (Debug-Modus): die folgenden Kennzahlen gibt es nur beim Binaer-Leser
+  assert.equal(res.diag.walkEnd, res.diag.bytes, "Binaer-Durchlauf vollstaendig");
+  assert.equal(res.diag.found.stateCoverage, 1);
   assert.ok(res.diag.found.staffingCheck >= 0.9, "Gegenprobe besetzte Stufen x Durchsatz");
   assert.ok(res.buildings.length > 0 && res.buildings.every(b => b.stateName), "Gebaeude mit Staatsnamen");
+  // Pops (am Klartext-Save geprueft): Arbeitsplatz, Angehoerige und Qualifizierte erkannt; Beschaeftigte <= Arbeitskraefte
+  const pf = res.diag.found.pops;
+  assert.ok(pf && pf.workforce && pf.dependents && pf.workplace && pf.qualifications, JSON.stringify(pf));
+  const pt = Object.values(res.popTypes || {});
+  assert.ok(pt.length && pt.every(v => v.employed <= v.workforce), "Beschaeftigte <= Arbeitskraefte");
 });

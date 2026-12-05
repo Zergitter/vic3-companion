@@ -506,6 +506,14 @@ button.small { min-height: 30px; padding: .2rem .6rem; font-size: .82rem; }
 .fin-tile { display: flex; flex-direction: column; gap: .25rem; padding: .8rem 1rem; }
 .fin-tile .big.neg { color: var(--red); }
 .fin-tile .big.pos { color: var(--green, #8fbf7a); }
+.fin-budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 800px) { .fin-budget-grid { grid-template-columns: 1fr; } }
+.fin-budget h3 { margin: .2rem 0 .4rem; }
+.fin-items td:first-child { white-space: nowrap; }
+.fin-items .fin-bar-cell { width: 40%; }
+.fin-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; }
+.fin-bar.pos { background: var(--up, #0aac23); }
+.fin-bar.neg { background: var(--down, #dc3c3d); }
 .fin-tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .fin-tools h2 { margin: 0; }
 .fin-tools input[type=search] { min-width: 16rem; }

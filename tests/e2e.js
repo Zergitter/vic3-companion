@@ -334,7 +334,9 @@ function ensureFixture() {
     await page.locator(".deficit-tag").waitFor();
     const idx = await page.locator(".target-row select").evaluateAll(els => els.findIndex(e => e.value === "coal"));
     assert.ok(idx >= 0, "Kohle als Ziel");
-    assert.equal(Number(await page.locator(`[data-key="tg-amount-${idx}"]`).inputValue()), coalGap);
+    // Die Tabelle zeigt den Engpass gerundet; als Ziel wird der genaue Wert aufgerundet (1221,3 -> 1222)
+    const coalTarget = Number(await page.locator(`[data-key="tg-amount-${idx}"]`).inputValue());
+    assert.ok(coalTarget >= coalGap && coalTarget - coalGap <= 1, `Ziel ${coalTarget}, Anzeige ${coalGap}`);
     assert.equal(await page.locator(`[data-key="tg-deficit-${idx}"]`).textContent(), "= Defizit");
     await page.goto(URL + "#/wirtschaft");
     await page.getByRole("button", { name: "Als Plan öffnen" }).click();

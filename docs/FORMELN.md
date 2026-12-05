@@ -6,6 +6,8 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 - **[SD]** steht so in den Spieldateien.
 - **[SAVE]** ist am echten Spielstand nachgeprüft.
 - **[DD]** stammt aus einem Entwicklertagebuch oder aus Patchnotes.
+- **[TXT]** ist am Klartext-Save 1.15.3 (Debug-Modus) mit Feldnamen geprüft; siehe Abschnitt 13.
+- **[WIKI]** steht so im Victoria-3-Wiki (die Seiten sind laut Wiki auf Stand 1.13).
 - **[CD]** ist aus der Community oder abgeleitet; plausibel, aber nicht belegt.
 - **[?]** ist offen. Das betrifft meist Rechnungen im Programm des Spiels, die in keiner Datei stehen.
 
@@ -25,7 +27,8 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   - #101 (Arbeitszufriedenheit, Patch 1.5.5)
   - #177 und #178 (Schiffsentwurf und Seekampf, Patch 1.13)
   - #196 (Patch 1.15)
-- Wiki und Paradox-Forum waren aus der Arbeitsumgebung nicht erreichbar; davon gibt es nur Suchauszüge.
+- **Klartext-Save:** derselbe Spielstand einmal binär und einmal im Debug-Modus als Klartext gespeichert. Der parallele Durchlauf ordnet jedem Binär-Token seinen Feldnamen zu (1290 Tokens, rund 10 Mio. Paare, 2 unsichere). Die Token-Tabelle bleibt lokal und wird nicht mitgeliefert.
+- **Wiki:** vic3.paradoxwikis.com, Seiten Market, Pops, Profession, Treasury, Building (gelesen am 2026-12-05; laut Wiki Stand 1.13).
 
 ---
 
@@ -55,15 +58,19 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   - Preis = Grundpreis × (1 + 0,75 × clamp((Kauf − Verkauf) / ((F − 1) × min(Kauf, Verkauf)), −1, 1)).
   - `PRICE_RANGE` = 0,75, also Preise zwischen 25 % und 175 % des Grundpreises.
   - F = `BUY_SELL_DIFF_AT_MAX_FACTOR` = 2: Doppelt so viel Kauf wie Verkauf ergibt den Höchstpreis. `MIN_GOODS_PRICE` = 1.
-  - Mangelstrafe ab Angebot/Nachfrage < `GOODS_SHORTAGE_PENALTY_THRESHOLD` = 0,5. Sie liegt zwischen 0,05 und 0,5 und ändert sich um 0,01 pro Tag. Fehlt ein Eingang ganz, sind es 0,75. Militärgebäude reagieren 5× schneller [SD]. Die genaue Kurve ist [?].
-- **Aufträge im Save** [SAVE]:
-  - Weder Summen noch Aufschlüsselung (Gebäude, Pops, Handel) sind gespeichert.
+  - Mangelstrafe ab Angebot/Nachfrage < `GOODS_SHORTAGE_PENALTY_THRESHOLD` = 0,5, also wenn die Kaufaufträge mindestens doppelt so hoch sind wie die Verkaufsaufträge. Militärgebäude reagieren 5× schneller [SD].
+  - Verlauf [WIKI]: Beginn bei −5 % Ausstoß, dann −1 % pro Tag bis −50 %; fehlt die Ware im Staat ganz, bis −75 %. Ist der Mangel vorbei, sinkt die Strafe um 1 % pro Tag.
+- **Aufträge im Save** [SAVE, TXT]:
+  - Kauf- und Verkaufsaufträge stehen nicht im Save, weder als Summe noch aufgeschlüsselt.
   - Gespeichert sind die Ein- und Ausgänge jedes Gebäudes; die Verkaufsaufträge der Gebäude stimmen damit überein (Glas 1811 im Save, 1810 im Spiel).
   - Gespeichert sind außerdem Kurse je Markt (nicht für jeden Markt) und der Weltmarkt-Verlauf: 52 Wochen im Ringspeicher.
-- **Handel aus dem Kurs** (Atlas) [SAVE]:
-  - Kauf/Verkauf folgt aus dem Kurs.
-  - Reicht die eigene Herstellung für mindestens die Hälfte der Nachfrage, gilt Verkauf = Herstellung. Sonst gilt Kauf = Nachfrage.
-  - Gegen das Markt-Fenster meist innerhalb von 10–20 %. Ausreißer: Stahl.
+  - **Handel der Handelszentren** steht je Staat und Ware im Save (`trade/goods/<Ware>/value`, Menge pro Woche): negativ = Einfuhr, positiv = Ausfuhr [TXT]. Probe: Tee ohne eigene Herstellung hat bei den USA (1864) −51.
+  - Je Staat stehen `infrastructure` und `infrastructure_usage`; daraus folgt der Marktzugang [TXT].
+  - Je Staat und Bedürfnis stehen die Gewichte der Waren im Kaufpaket (`pop_needs/…/weights`) [TXT], nicht aber die gekauften Mengen.
+- **Handel im Atlas**:
+  - Seit 1.15 liest der Atlas den Handel direkt aus dem Save (eigenes Land und ganzer Markt) [TXT].
+  - Nur bei älteren Saves rechnet er ihn aus dem Kurs zurück: Reicht die eigene Herstellung für mindestens die Hälfte der Nachfrage, gilt Verkauf = Herstellung, sonst Kauf = Nachfrage. Gegen das Markt-Fenster meist innerhalb von 10–20 %.
+  - Der frühere Ausreißer Stahl (Atlas +47, Spiel −130 im Save von 1871) ist erklärt: Stahl wird über Handelszentren eingeführt (USA 1864: 169 pro Woche), das konnte die Rückrechnung aus dem Kurs nicht sehen.
 - **Handel in 1.15** [SD]:
   - Gehandelt wird über Handelszentren und Welthandels-Knoten (bis 4 je Marktgebiet).
   - Knoten-Wertung je Staat:
@@ -87,12 +94,15 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 - **Meerengen und Piraterie** [SD]:
   - Meerengen-Zoll: 5 / 10 / 20 % des Warenwerts, ×2 bei Kontrolle beider Ufer.
   - Piraterie: Ware zum halben Wert verkauft.
-- **Marktzugang und lokaler Preis** [SD für die Werte; die Verknüpfung ist CD]:
-  - Marktzugang = min(1, Infrastruktur / Infrastrukturbedarf).
-  - Lokaler Preis: Der Marktpreis wird mit Marktzugang × 0,75 gewichtet, der Rest ist der lokale Ausgleichspreis.
-  - Nicht eingegliederte Staaten −0,1, Naturhafen +0,05, Bankrott −0,1.
+- **Marktzugang und lokaler Preis** [SD für die Werte, WIKI für die Verknüpfung]:
+  - Marktzugang = min(1, Infrastruktur / Infrastrukturbedarf). Überseestaaten brauchen zusätzlich eine Hafenverbindung; abgeschnittene Staaten haben 0.
+  - Lokaler Preis = MAPI × Marktpreis + (1 − MAPI) × Staatspreis (als wäre der Staat ein eigener Markt). MAPI = Grundwert 0,75 × Marktzugang, dazu:
+    - nicht eingegliedert −0,10, Traditionalismus −0,15, Bankrott −0,10
+    - Börse +0,10, Zeppeline +0,05, Makroökonomie +0,05, große Flüsse +0,05
+  - Dienstleistungen, Transport und Strom haben immer nur den Staatspreis.
   - Besetzung senkt den Marktzugang um bis zu 50 %.
-- **Aufträge im Markt** [SD, Tooltip-Texte]: Kauf und Verkauf eines Staats zählen nur × seinem Marktzugang.
+  - USA 1864: 3 von 51 Staaten unter 100 % Marktzugang, der niedrigste 0,87 [TXT].
+- **Aufträge im Markt** [SD, Tooltip-Texte, WIKI]: Kauf und Verkauf eines Staats zählen nur × seinem Marktzugang.
   - **Kauf:**
     - Gebäudeeingänge (auch Regierung, Militär, Bausektor)
     - Konsum der Pops (Kleinbauern nur 5 %)
@@ -151,12 +161,19 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 
 ## 3. Produktion
 
-- **Ausstoß je Ware** [SD für die Teile; Reihenfolge CD]:
-  - Ausstoß = besetzte Stufen × Σ Verfahren `goods_output_add` × (1 + T) × (1 + `goods_output_<ware>_mult`).
+- **Ausstoß je Ware** [SD, TXT]:
+  - Ausstoß = besetzte Stufen × Σ Verfahren `goods_output_add` × (1 + T) × (1 + `goods_output_<ware>_mult`) × (1 − Mangelstrafe).
   - Eingang = besetzte Stufen × Σ `goods_input_add` × (1 + T).
   - Durchsatz T = Σ `building_throughput_add` (allgemein, Gebäudetyp, Gebäudegruppe samt Obergruppen) + Skaleneffekt.
+  - **Am Klartext-Save geprüft** (9909 Gebäude aller Länder, 24 309 Warenflüsse): Verfahren × `staffing` × `throughput` ergibt bei 91,8 % genau den gespeicherten Fluss (±0,5 %). `throughput` im Save ist 1 + T (mit Skaleneffekt), ohne Waren-Multiplikator und ohne Mangelstrafe. Die Abweichungen:
+    - Mangelstrafe (`input_goods_shortage`, 0 bis 0,75) mindert nur den Ausstoß, z. B. Waffenfabriken auf 25 %.
+    - `goods_output_<ware>_mult`: Hartholz +25 % (Technologie Druckluftwerkzeuge), Wein +7 % und Schwefel −5 % in einzelnen Staaten (Staatsmerkmale; im Atlas nicht abgebildet).
+    - Logistikzentren (Armee, Flotte) verbrauchen den Unterhalt der Einheiten (Waffen, Getreide, Artillerie, Munition …), Werften zusätzlich Waren für Schiffbau und -unterhalt. Das steht in keinem Verfahren.
+    - Bausektoren verbrauchen nur für tatsächlich genutzte Baupunkte (Median 28 % des Verfahrens); `construction` erscheint im Save nicht als Ware [WIKI: überschüssige Bauleistung braucht keine Waren].
+    - Handelszentren brauchen 7–18 % mehr Handelsflotte als ihr Verfahren.
+  - Kein Gebäude hat dieselbe Ware als Ein- und Ausgang.
 - **Skaleneffekt** [SD]:
-  - +0,01 Durchsatz je Stufe über der ersten, gerechnet mit den besetzten Stufen (Patch 1.7).
+  - +0,01 Durchsatz je besetzter Stufe, anteilig und ab 0 (`ECONOMY_OF_SCALE_START_LEVEL` = 0 in 1.15.3) [SD, TXT]. Am Save: 0,79 besetzte Stufen → Durchsatz 1,0076; 1 Stufe → 1,01; 1,92 Stufen → 1,02.
   - Obergrenze `building_economy_of_scale_level_cap_add`: Basis 20.
     - +10 durch die Technologie „Mechanisierte Werkstätten“
     - +20 durch „Schichtarbeit“
@@ -166,7 +183,7 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   - Nur für Gruppen mit `economy_of_scale = yes`: Industrie, Landwirtschaft, Viehzucht, Plantagen, Rohstoffe, Stadtzentrum, Versorger, Energie, Regierung.
   - Nicht für Subsistenz, Handel, Marine, Eigentümergebäude, Monumente.
 - **Weitere Durchsatzquellen** [SD]:
-  - Zahlungsausfall −50 %. 10 % davon wirken sofort, die volle Strafe nach 365 Tagen.
+  - Zahlungsausfall: sofort −5 %, dann −1 % pro Woche bis −50 % [WIKI].
   - Nicht eingegliederter Staat −10 % (Industrie, Regierung, Militär).
   - Verwüstung −25 %. Blockade −75 % × Blockadestufe.
   - Prestigegüter als Eingang: +20 % × ihr Anteil am Eingangswert.
@@ -195,14 +212,24 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   | Bestandteil | Wert |
   |---|---|
   | Basis | −130 |
+  | Beschäftigt [WIKI] | +100 |
   | Neu eingestellt | +1000 |
   | Je Punkt Lebensstandard über dem erwarteten | +3 |
+  | … über dem Schnitt der Schicht im Staat / im Land [WIKI] | +2 / +1 |
   | Je % Lohn über dem Normallohn | +1 |
+  | Je % Qualifikation für eine höhere Schicht [WIKI] | −1 |
   | Kaufpaket leistbar | +1000 |
   | Kaufpaket nicht leistbar | −100 |
   | Regierungsstelle | +50 |
+  | Dividenden [WIKI] | +50 × Verhältnis zum Lohn, 0 bis +250 |
 
   Davon hängt ab, wer sucht oder auswandert.
+- **Verhältnis der Berufe im Gebäude** [WIKI]: Ein Gebäude stellt nur so viele Arbeiter ein, wie es von jedem anderen Beruf mindestens 90 % besetzen kann (`EMPLOYMENT_PROPORTIONALITY_LIMIT`). Ausgenommen sind Eigentümergebäude sowie Kleinbauern und Offiziere.
+- **Beschäftigung im Save** [TXT]:
+  - Ein Pop hat einen Arbeitsplatz (`workplace` = Gebäude-ID im selben Staat) oder keinen. Mit Arbeitsplatz ist der ganze Pop beschäftigt, ohne ist er arbeitslos; ein eigenes Beschäftigungsfeld gibt es nicht.
+  - Kleinbauern haben ihren Subsistenzhof als Arbeitsplatz und werden nie arbeitslos, sondern zu Arbeitern [WIKI].
+  - Je Land führt das Spiel `population_salaried_workforce`, `…_subsisting_workforce` und `…_unemployed_workforce`; zusammen ergeben sie die Arbeitskräfte. USA 1864: 4,46 + 4,59 + 0,05 = 9,10 Mio.
+  - Die frühere Atlas-Zahl „beschäftigt“ (USA 1871: 1,26 von 3,62 Mio Arbeitern) kam aus einem falsch erkannten Block (Unterstützung politischer Bewegungen) und ist behoben.
 - **Schichten** [SD, `social_classes`]:
 
   | Schicht | Pop-Typen |
@@ -229,7 +256,10 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
     - Erlass „Soziale Mobilität fördern“ +25 %
     - Zunftsystem −20 %
     - Staatsbürgerschaftsgesetze je Akzeptanzstufe −10 % bis −50 %
-  - Im Save steht je Pop eine Liste mit 8 Einträgen, vermutlich die Qualifizierten je Ziel-Beruf; die Zuordnung ist [?].
+  - Im Save [TXT]: je Pop `qualifications={ 15 <Index>=<Personen> … }`. Die 15 ist die Zahl der Pop-Typen; der Index ist der Ziel-Beruf in alphabetischer Reihenfolge der Schlüssel (0 academics, 1 aristocrats, 2 bureaucrats, 3 capitalists, 4 clergymen, 5 clerks, 6 engineers, 7 farmers, 8 laborers, 9 machinists, 10 officers, 11 peasants, 12 shopkeepers, 13 slaves, 14 soldiers). Die Werte sind Kopfzahlen, im Median 25 % der Arbeitskräfte. Arbeiter, Kleinbauern, Sklaven und Soldaten kommen als Ziel nie vor.
+  - Dieselbe Reihenfolge gilt für alle 15er-Listen im Save (z. B. `population_by_profession` je Land und Staat).
+  - Je Land steht `population_employable_qualifications`. Es ist eine Teilmenge der Summe aller Pop-Qualifikationen (Median 30–34 %); welche Regel dahintersteht (vermutlich Akzeptanz der Kultur), ist [?].
+  - Wer für einen anderen Beruf wechselt, nimmt seinen Anteil der Qualifikationen mit, dazu die Qualifikation für den bisherigen Beruf [WIKI].
   - Beispiel: Arbeiter mit 25 % Alphabetisierung, Ziel Angestellte: V = 0,25 × 20 × 2 = 10, also 0,3 % der Arbeitskräfte pro Monat.
 - **Formeln je Beruf** [SD, `pop_types/*.txt`]:
   - A = Alphabetisierung (0–1), W = Wohlstand (1–99).
@@ -277,11 +307,13 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 
 ## 5. Bevölkerung
 
-- **Konsum** [SD, SAVE-geeicht]:
-  - Verbraucher = Arbeitskräfte + 0,5 × Angehörige.
+- **Konsum** [SD, TXT]:
+  - Verbraucher = Arbeitskräfte + 0,5 × Angehörige. Im Save stehen Arbeitskräfte (`workforce`) und Angehörige (`dependents`) getrennt; ein Feld „Größe“ gibt es nicht. Kleinbauern × 0,05.
   - Bedarf = Verbraucher / 10 000 × Kaufpaket[Wohlstand][Bedürfnis].
-  - Aufteilung auf die Waren eines Bedürfnisses nach Gewicht × Angebotsanteil, begrenzt durch min/max-Anteil.
-  - Menge = Wert / Grundpreis. Der Atlas eicht das je Ware am Weltmarkt.
+  - Aufteilung auf die Waren eines Bedürfnisses: Die tatsächlichen Gewichte stehen im Save je Staat und **Kultur** (`states/…/pop_needs/<Kultur>/pop_need_entry_data`, 15 Einträge = 15 Bedürfnisse, Zuordnung über die Warenmenge; Reihenfolge: einfache Kleidung, einfache Gegenstände, Grundnahrung, Heizung, Hausrat, Standardkleidung, Dienstleistungen, Rauschmittel, Luxusgetränke, Mobilität, Kommunikation, Luxusnahrung, Luxusgegenstände, Freizeit, Genussmittel). Anteil = Gewicht ÷ Summe der Gewichte des Bedürfnisses.
+  - Menge = Wert × Anteil / Grundpreis.
+  - **Geprüft** (USA 1864, eigener Markt): Ohne jede Eichung trifft das bei 20 von 30 Waren die aus Kurs und gespeichertem Handel zurückgerechnete Nachfrage auf ±20 %, darunter Lebensmittel 2954 / 2918, Dienstleistungen 2104 / 2102, Holz 870 / 856, Wein 42 / 43. Die frühere Schätzung über Angebotsanteile lag bei Luxusgütern bis zum 5- bis 9-Fachen daneben.
+  - Rest: Werkzeug, Gold, Blei, Sprengstoff, Munition, Dünger haben laut Kurs weitere Käufer, die weder Pops noch gespeicherter Gebäudeverbrauch sind [?]. Bei Tee und Kaffee hinken die Gewichte dem Angebot hinterher.
 - **Geburten und Sterbefälle je Monat** nach Lebensstandard (stückweise linear) [SD]:
 
   | Lebensstandard | 0 | 5 | 10 | 15 | 20 | ≥25 |
@@ -301,10 +333,11 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   - Wachstum 0,002 Basis.
   - Bildungszugang durch:
     - Pop-Typ (s. o.)
-    - Wohlstand × Technologie
-    - Religionsschulen +0,10
-    - Öffentliche Schulen +0,125 je Stufe
-  - Die genaue Gleichung ist [?].
+    - Wohlstand: Grundwert +0,5 % je Wohlstandsstufe; Rationalismus +1 %, Akademie +0,5 %, Empirismus +0,5 % je Stufe [WIKI]
+    - Religionsschulen +0,10, Öffentliche Schulen +0,125, Privatschulen +0,5 % je Wohlstandsstufe, jeweils je Stufe der Institution
+    - Erlass „Soziale Mobilität fördern“ +25 % [WIKI]
+  - Liegt die Alphabetisierung über dem Bildungszugang, sinkt sie langsam, weil Lesende sterben [WIKI].
+  - Die genaue Gleichung der Veränderung ist [?].
 - **Binnenwanderung** [SD; die Verknüpfung ist CD]:
   - Sog = 2 × Ø Lebensstandard + min(30, 30 × offene Stellen / Beschäftigte) + min(10, …) − min(50, 50 × Arbeitslose / Beschäftigte), × (1 + `state_migration_pull_mult`).
   - Ziel muss mindestens 75 % des besten Sogs haben.
@@ -322,7 +355,7 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
   | Stahlrahmen | 10 | 50 Stahl, 40 Glas, 10 Sprengstoff, 20 Werkzeuge |
   | Lichtbogen | 15 | wie Stahlrahmen, dazu Strom und Kupfer |
 
-  Dazu kostenlos: +10 Baupunkte × min(1, 0,2 + 0,8 × BIP / 2 000 000). Die genaue Rechnung ist [CD]; Spieler sind per Spielregel von dieser Skalierung ausgenommen.
+  Dazu kostenlos +10 Baupunkte je Land [WIKI]. Die Skalierung nach BIP, +10 × min(1, 0,2 + 0,8 × BIP / 2 000 000), ist [CD]; das Wiki (1.13) nennt sie nicht. Spieler sind per Spielregel davon ausgenommen. Ein Herrscher mit der Eigenschaft „Ingenieur“ gibt +5 [WIKI].
 - **Baukosten** [SD]:
 
   | Stufe | Punkte | Beispiel |
@@ -364,18 +397,17 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 
 ## 7. Staatshaushalt
 
-- **Im Save** [SAVE]:
-  - Je Land zwei Wochenlisten: Einnahmen (16 Plätze) und Ausgaben (22 Plätze).
-  - Beweis: Ausgaben-Platz 10 (Zinsen) ist in allen drei Saves genau bei den Ländern mit Schulden belegt (50 von 50) und bei keinem ohne (0 von 290).
-  - Der Verlaufswert im Finanzblock ist das Vermögen der nächsten Woche (Vermögen + Saldo).
-- **Belegung laut Garibaldi (1.13)** [CD]:
-
-  | Liste | Platz und Posten |
-  |---|---|
-  | Einnahmen | 1 Einkommensteuer · 2 Kopfsteuern · 3 Verbrauchssteuern · 4 Dividendensteuer · 5 Diplomatiepakte · 7 Investitionsfonds · 8 Gelddruck · 9 Zölle · 10 Staatsdividenden · 11 Reparationen · 12 Verträge · 13 Meerengen-Zoll · 15 Versorgungsnetz |
-  | Ausgaben | 0 Zusätzliches · 1 Regierungssklaven · 2 Regierungswaren · 3 Regierungsgehälter · 4 Militärsklaven · 5 Militärwaren · 6 Militärgehälter · 7 Bauwaren · 8 Subventionen · 9 Exportsubventionen · 10 Zinsen · 11 Diplomatiepakte · 13 Sozialhilfe · 14 Verluste Staatsanteile · 15/16 Verträge · 17/18 Schiffbau · 19/20 Schiffsunterhalt · 21 Schifffahrtswege |
-
-  USA 1871 passt dazu: Bauwaren 284 862, Zinsen 8 947, Schiffsunterhalt 769 + 329.
+- **Im Save** [SAVE, TXT]:
+  - Je Land im Block `budget` zwei Wochenlisten ohne Namen: `weekly_income` (16 Plätze) und `weekly_expenses` (22 Plätze).
+  - Daneben: `money` (Goldreserven), `principal` (Schulden), `credit` (Kreditlimit), `investment_pool`, `balance_trend`, `money_trend` (Vermögen der nächsten Woche = Vermögen + Saldo).
+  - Je Land und je Staat stehen außerdem die Posten der Staatsgebäude **mit Namen** (`country_building_budget` bzw. `state_building_budget`, `incomes`/`expenses` → `values` je Gebäudetyp). Der Landesblock ist die Summe der Staatsblöcke.
+- **Belegung der Plätze** (am Klartext-Save 1.15.3 geprüft, 335 Länder):
+  - Die benannten Posten stimmen **exakt** mit den Platzwerten überein; zugleich ist jeder Platz bei genau so vielen Ländern belegt wie der Posten. Damit belegt [TXT]:
+    - Einnahmen: 1 Einkommensteuer (`income_taxes`, 55 Länder) · 2 Kopfsteuern (`poll_taxes`, 205) · 4 Dividendensteuer (`dividends_taxes`, 5) · 9 Zölle (`tariffs`, 55) · 10 Staatsdividenden (`government_share_dividends`, 178)
+    - Ausgaben: 1 Regierungssklaven (26) · 2 Regierungswaren (110) · 3 Regierungsgehälter (174) · 4 Militärsklaven (22) · 5 Militärwaren (167) · 6 Militärgehälter (209) · 7 Bauwaren (52) · 8 Subventionen (20) · 9 Exportsubventionen (`subventions`, 32)
+  - Über die Belegung gestützt [TXT]: Einnahmen 3 Verbrauchssteuern (94 Länder = Länder mit besteuerten Waren) · 8 Gelddruck (211 = alle lebenden Länder) · Ausgaben 10 Zinsen (48 = Länder mit Schulden) · 11 Diplomatiepakte (87 = Länder mit `diplomacy_expenses`) · 14 Verluste aus Staatsanteilen (80 ≈ 79).
+  - Nur aus Garibaldi (1.13) [CD]: Einnahmen 0 Sonstiges · 5 Diplomatiepakte · 7 Übertrag aus dem Investitionsfonds (laut Wiki ein vorübergehendes Einkommen, das die Bauwaren privater Projekte ausgleicht) · 11 Reparationen · 12 Verträge · 13 Meerengen-Zoll · 15 Versorgungsnetz; Ausgaben 0 Zusätzliches · 13 Sozialhilfe · 15/16 Verträge · 17/18 Schiffbau · 19/20 Schiffsunterhalt · 21 Schifffahrtswege. Plätze 6 und 14 der Einnahmen und 12 der Ausgaben waren nie belegt.
+  - Zinsen: Ausgaben-Platz 10 / Schulden im Median 0,0041 pro Woche, also etwa 21 % im Jahr.
 - **Steuersätze nach Gesetz** (sehr niedrig → sehr hoch) [SD]:
   - Verbrauchssteuer: 15–35 %.
   - Einkommensteuer: proportional 10–30 %, progressiv 10–20 %, Kopfsteuersystem 5–15 %.
@@ -404,13 +436,14 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 
 - **Wochenfluss** [SD, SAVE]: Überschuss tilgt erst Schulden, dann füllt er die Goldreserven. Fehlbetrag leert erst die Reserven, dann wachsen die Schulden.
 - **Goldreserven-Obergrenze** [SD]: 0,2 × Jahres-BIP, mindestens 1000. Darüber bringt jedes Pfund weniger Gold.
-- **Kreditlimit** [SD]: Σ Rücklagen aller Gebäude + 100 000 + 0,5 × BIP.
+- **Kreditlimit** [SD, WIKI, TXT]: Σ Rücklagen aller Gebäude + 100 000 + 0,5 × BIP. Im Save als `credit` im Haushaltsblock (nie unter 100 000). Ab Schulden von 50 % des Limits gilt die Wirtschaft als ungesund [WIKI].
 - **Zinsen** [SD; die Verknüpfung ist CD]:
   - Jahreszins = (0,20 − 0,02 je Finanztechnologie) × (1 + Σ Mult); wöchentlich ÷ 52.
   - Rang-Mult: Großmacht −0,5, Großmacht-Anwärter −0,25, kleine Macht 0, unbedeutend +0,25, nicht anerkannt bis +1,0. Laissez-faire −0,25.
-- **Zahlungsausfall** [SD]:
+- **Zahlungsausfall** [SD, WIKI]:
   - Tritt ein, wenn die Schulden das Kreditlimit übersteigen.
-  - Durchsatz −50 %, Angriff und Verteidigung −50 % (voll nach 365 Tagen). Der Bau stoppt.
+  - Durchsatz, Angriff und Verteidigung sofort −5 %, dann −1 % pro Woche bis −50 % [WIKI]. Der Bau stoppt.
+  - Die Strafen enden, sobald der Wochensaldo wieder positiv ist [WIKI].
 - **Bankrott** [SD]:
   - Löscht die Schulden und die verliehenen Rücklagen.
   - 10 % aller Pops werden radikal.
@@ -418,7 +451,7 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 - **BIP** [SD, SAVE]:
   - Jahreswert der Produktion zu Marktpreisen abzüglich der Eingänge (laut Spieltext).
   - Im Save steht je Land ein Wochenverlauf; er ist die Kurve im BIP-Fenster. Der Atlas nimmt den letzten Wert. USA 1871: 67,4 Mio im Save, 68,0 Mio im Spiel zehn Tage später, Platz 4 wie im Spiel.
-  - Das größte Feld im Finanzblock ist nicht das BIP.
+  - Das größte Feld im Finanzblock ist nicht das BIP, sondern das Kreditlimit `credit` [TXT]. Der BIP-Verlauf heißt im Save `gdp` (Kanal mit Wochenwerten).
   - Verwendung:
     - Prestige 3 je £1 Mio
     - Kredit 0,5×
@@ -524,12 +557,26 @@ Arbeitsreferenz für den Produktionsatlas. Grundlage sind die Spieldateien von 1
 
 ## 12. Offene Punkte
 
-- **Nur am Bildschirm oder per Abgleich zu klären:**
-  - Reihenfolge der Haushaltsposten in 1.15.3. Dafür reicht ein Screenshot des aufgeklappten Haushalts in derselben Woche wie ein Save.
-  - Zuordnung der Qualifikationsliste je Pop im Save.
+- **Geklärt am 2026-12-05** (Klartext-Save und Wiki): Belegung der Haushaltsplätze (bis auf die mit [CD] markierten), Qualifikationsliste je Pop, Beschäftigung, Kurve der Mangelstrafe, Marktzugang und lokaler Preis, Handel im Save.
+- **Noch offen:**
+  - Haushaltsplätze, die im Save keinen benannten Gegenpart haben (Einnahmen 0, 5, 7, 11–13, 15; Ausgaben 0, 13, 15–21). Ein Screenshot des aufgeklappten Haushalts in derselben Woche wie ein Save würde sie belegen.
+  - Regel hinter `population_employable_qualifications`.
   - Formel für Verluste je Kampfrunde.
-  - Kurve der Mangelstrafe.
   - Gleichung der Alphabetisierung.
+  - Skalierung der kostenlosen Baupunkte nach BIP.
 - **Aus dem Save messbar:**
   - Reihenfolge von Durchsatz und Waren-Multiplikator.
   - Bataillone je Kasernenstufe.
+  - Die 13 Plätze von `weekly_budget` je Pop (Einkommen und Ausgaben eines Pops; Belegung noch nicht zugeordnet).
+
+## 13. Spielstand: wichtige Felder (1.15.3, am Klartext-Save geprüft)
+
+Der Atlas liest binäre Saves ohne Token-Tabelle und erkennt die Felder am Inhalt. Diese Liste nennt die echten Feldnamen, damit Erkennungen geprüft werden können. Alle Erkennungen des Atlas wurden am 2026-12-05 gegen die lokale Token-Tabelle geprüft; falsch war nur die frühere „Beschäftigung“ (in Wahrheit `political_movement_support`) und das frühere „BIP“ im Finanzblock (in Wahrheit `credit`), beides behoben.
+
+| Bereich | Felder |
+|---|---|
+| Pop (`pops/database`) | `type`, `location` (Staat), `workforce` und `dependents` (Festkomma ÷ 100 000), `workplace` (Gebäude-ID, fehlt bei Arbeitslosen), `qualifications` (s. Abschnitt 4), `wealth`, `num_literate`, `weekly_budget` (13 Plätze), `job_satisfaction`, `political_movement_support` |
+| Gebäude (`building_manager/database`) | `building`, `state` (0xFFFFFFFF = verwaist, ohne Staat), `levels`, `staffing`, `production_methods`, `input_goods`, `output_goods`, `goods_sales`, `throughput` |
+| Staat (`states/database`) | `country`, `region`, `infrastructure`, `infrastructure_usage`, `trade` (Handel je Ware), `traded_goods`, `trade_capacity`, `pop_needs`, `pop_statistics`, `state_building_budget` |
+| Land (`country_manager/database`) | `definition`, `budget` (s. Abschnitt 7), `gdp` (BIP-Verlauf), `literacy` (Verlauf), `pop_statistics` (u. a. Beschäftigung, Berufe, Qualifikationen je Land), `taxed_goods`, `import_tariffs`, `export_tariffs` |
+| Markt (`market_manager`) | `database/*/owner`, `world_market/price_trend` (52 Wochen), `world_market/active_world_market_hubs` |

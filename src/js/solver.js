@@ -4,7 +4,8 @@
 
    Annahmen (wie im Spiel):
    - Durchsatz skaliert Ein- UND Ausgaben eines Gebaeudes gleichermassen.
-   - Skaleneffekt: +1 % Durchsatz je Stufe ab der ersten (ECONOMY_OF_SCALE_START_LEVEL = 1), gedeckelt (Deckel + Forschung).
+   - Skaleneffekt: +1 % Durchsatz je besetzter Stufe (ECONOMY_OF_SCALE_START_LEVEL = 0, anteilig), gedeckelt (Deckel + Forschung).
+     Am echten 1.15.3-Save geprueft: Verfahren x besetzte Stufen x Durchsatz = gespeicherter Warenfluss (92 % exakt).
    - Braucht eine zweite Ware denselben Gebaeudetyp mit anderen Verfahren, bekommt sie eine eigene Konfiguration
      (Schluessel "gebaeude#ware"), statt die erste umzustellen.
    - Volle Belegschaft; Gebaeude verbrauchen ihre Eingaenge bei voller Stufenzahl.
